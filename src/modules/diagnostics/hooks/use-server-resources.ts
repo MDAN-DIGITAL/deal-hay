@@ -4,15 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { getSessionId } from "@/lib/session"
 import { loadServerResources } from "@/modules/diagnostics/resource-actions"
-import type { ServerResources } from "@/types/server-resources"
-import type { SpeedtestTarget } from "@/types/speedtest"
+import type {
+  ServerResources,
+  ServerResourceTarget,
+} from "@/types/server-resources"
 
 type ResourceState = {
   data: ServerResources | null
   error: string | null
   loading: boolean
 }
-const initial = (): Record<SpeedtestTarget, ResourceState> => ({
+const initial = (): Record<ServerResourceTarget, ResourceState> => ({
   backend: { data: null, error: null, loading: true },
   wss: { data: null, error: null, loading: true },
 })
@@ -20,7 +22,7 @@ const targets = ["backend", "wss"] as const
 
 export function useServerResources() {
   const [states, setStates] = useState(initial)
-  const requests = useRef(new Map<SpeedtestTarget, AbortController>())
+  const requests = useRef(new Map<ServerResourceTarget, AbortController>())
   const mounted = useRef(false)
   const refresh = useCallback(() => {
     if (!mounted.current) return

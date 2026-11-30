@@ -305,19 +305,6 @@ export function createSocketRealtimeClient(
         }
       },
     },
-    ping: () =>
-      new Promise<void>((resolve, reject) => {
-        socket
-          .timeout(5000)
-          .emit(
-            "realtime:ping",
-            {},
-            (error: Error | null, ack: Acknowledgement) =>
-              error || !ack?.ok
-                ? reject(new Error("Realtime ping failed"))
-                : resolve()
-          )
-      }),
     disconnect() {
       disposed = true
       clearTimeout(renewal)

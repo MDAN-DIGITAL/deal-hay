@@ -21,7 +21,6 @@ export type RealtimeClient = {
   socketId(): string | undefined
   disconnect(): void
   connectionStatus(): ConnectionStatus
-  ping: () => Promise<void>
   connector: {
     onConnectionChange(listener: (status: ConnectionStatus) => void): () => void
   }

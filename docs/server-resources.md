@@ -7,7 +7,7 @@ Trang `/diagnostics` chỉ dành cho quản trị viên, hiển thị số liệ
 | API Laravel | `GET /api/diagnostics/resources` | Chênh lệch bộ đếm trong cửa sổ thực tế khoảng 50 ms |
 | WSS NestJS | `GET /diagnostics/resources` | Chênh lệch bộ đếm giữa các mẫu nền khoảng 1 giây |
 
-Frontend đọc lại mỗi 5 giây khi tab đang hiển thị, không gửi chồng yêu cầu đến cùng máy chủ và hủy yêu cầu sau 10 giây. Khi lỗi, giữ mẫu gần nhất với nhãn **Mẫu cũ**; lỗi của một máy không ngăn máy còn lại cập nhật. Không chạy speedtest cho đến khi admin bấm bắt đầu.
+Frontend đọc lại mỗi 5 giây khi tab đang hiển thị, không gửi chồng yêu cầu đến cùng máy chủ và hủy yêu cầu sau 10 giây. Khi lỗi, giữ mẫu gần nhất với nhãn **Mẫu cũ**; lỗi của một máy không ngăn máy còn lại cập nhật.
 
 ## Ý nghĩa số đo
 

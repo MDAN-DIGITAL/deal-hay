@@ -2,8 +2,10 @@ import { z } from "zod"
 
 import { ApiError, apiFetch } from "@/api/client"
 import { wssFetch } from "@/api/wss-client"
-import type { ServerResources } from "@/types/server-resources"
-import type { SpeedtestTarget } from "@/types/speedtest"
+import type {
+  ServerResources,
+  ServerResourceTarget,
+} from "@/types/server-resources"
 
 const metric = z.number().finite().nonnegative().nullable()
 const text = z.string().max(512).nullable()
@@ -47,7 +49,7 @@ export const serverResourcesSchema = z.object({
 })
 
 export async function loadServerResources(
-  target: SpeedtestTarget,
+  target: ServerResourceTarget,
   signal: AbortSignal
 ): Promise<ServerResources> {
   try {

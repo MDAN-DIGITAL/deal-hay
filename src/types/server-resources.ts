@@ -1,3 +1,5 @@
+export type ServerResourceTarget = "backend" | "wss"
+
 export type ResourceScope = "container" | "host" | "unavailable"
 
 /** Nullable fields mean the runtime cannot expose that measurement or limit. */

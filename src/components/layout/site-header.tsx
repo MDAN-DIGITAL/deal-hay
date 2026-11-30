@@ -21,7 +21,6 @@ import {
 
 import { useSession } from "@/components/session-provider"
 import { NotificationSoundDialog } from "@/components/layout/notification-sound-toggle"
-import { ServerPing } from "@/components/layout/server-ping"
 import { SignOutButton } from "@/components/layout/sign-out-button"
 import { StorefrontSearch } from "@/components/layout/storefront-search"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
@@ -76,7 +75,7 @@ const sellerItems: AccountLink[] = [
 
 const adminItems: AccountLink[] = [
   { href: "/admin", label: "Quản trị", icon: ShieldCheckIcon },
-  { href: "/diagnostics", label: "Đo tốc độ máy chủ", icon: ActivityIcon },
+  { href: "/diagnostics", label: "Chẩn đoán hệ thống", icon: ActivityIcon },
 ]
 
 export function SiteHeader({
@@ -85,7 +84,6 @@ export function SiteHeader({
   const { user, loading } = useSession()
   const pathname = usePathname()
   const accountTriggerRef = useRef<HTMLButtonElement>(null)
-  const [accountOpen, setAccountOpen] = useState(false)
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false)
   const items = [
     ...browseItems,
@@ -143,7 +141,7 @@ export function SiteHeader({
               <span className="size-7 animate-pulse rounded-full bg-muted" />
             </div>
           ) : (
-            <DropdownMenu onOpenChange={setAccountOpen}>
+            <DropdownMenu>
               <DropdownMenuTrigger
                 render={
                   <Button
@@ -185,7 +183,6 @@ export function SiteHeader({
                         <span className="block truncate text-xs font-normal">
                           {user.email}
                         </span>
-                        <ServerPing active={accountOpen} />
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
                     </>

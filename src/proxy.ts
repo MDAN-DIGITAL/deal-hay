@@ -79,6 +79,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Exclude exact public asset paths so a file-like product slug is still checked.
-    "/((?!_next/(?:static|image|webpack-hmr)(?:/|$)|(?:browser-update|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.ico|apple-icon\\.png|icon\\.svg|notification-(?:worker\\.js|badge\\.png|icon-(?:192|512)\\.png)|dealhay-(?:logo\\.svg|home-banner\\.webp|social\\.png))$).*)",
+    "/((?!_next/(?:static|image|webpack-hmr)(?:/|$)|(?:browser-update|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.ico|apple-icon\\.png|icon\\.svg|notification-(?:worker\\.js|badge\\.png|icon-(?:192|512)\\.png)|dealhay-(?:logo\\.svg|(?:home-banner|banner-(?:shops|offers))\\.webp|social\\.png))$).*)",
   ],
 }

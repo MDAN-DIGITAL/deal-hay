@@ -62,7 +62,9 @@ export function PublicShopCard({
       <p
         className={cn(
           "leading-5 wrap-anywhere text-muted-foreground",
-          compact ? "line-clamp-1 text-xs" : "line-clamp-2 min-h-10 text-sm"
+          compact
+            ? "hidden text-xs lg:line-clamp-1"
+            : "line-clamp-2 min-h-10 text-sm"
         )}
       >
         {shop.description?.trim() || "Shop chưa cập nhật mô tả."}
@@ -71,7 +73,7 @@ export function PublicShopCard({
         <p
           className={cn(
             "flex items-start gap-2 text-xs text-muted-foreground",
-            compact && "items-center"
+            compact && "hidden items-center lg:flex"
           )}
         >
           <MapPinIcon
@@ -88,7 +90,12 @@ export function PublicShopCard({
           </span>
         </p>
       ) : (
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
+        <p
+          className={cn(
+            "flex items-start gap-2 text-xs text-muted-foreground",
+            compact && "hidden lg:flex"
+          )}
+        >
           <MapPinIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <span>Shop chưa cập nhật địa chỉ.</span>
         </p>
@@ -97,7 +104,7 @@ export function PublicShopCard({
         className={cn(
           "border-t",
           compact
-            ? "flex flex-wrap gap-x-2 gap-y-1.5 pt-2 [&>*]:basis-[calc(50%-0.25rem)]"
+            ? "hidden flex-wrap gap-x-2 gap-y-1.5 pt-2 lg:flex [&>*]:basis-[calc(50%-0.25rem)]"
             : "mt-auto grid grid-cols-2 gap-x-3 gap-y-2 pt-3"
         )}
       >
