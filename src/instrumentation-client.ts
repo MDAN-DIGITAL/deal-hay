@@ -1,3 +1,5 @@
+import { config } from "zod"
+
 // Safari 15.6 can cancel fetches, but lacks these AbortSignal factories.
 if (typeof AbortSignal.timeout !== "function") {
   AbortSignal.timeout = (milliseconds) => {
@@ -28,3 +30,7 @@ if (typeof AbortSignal.any !== "function") {
     return controller.signal
   }
 }
+
+// The site CSP intentionally blocks dynamic code evaluation. Disable Zod's
+// optional JIT schema compiler before React hydrates so validation stays CSP-safe.
+config({ jitless: true })

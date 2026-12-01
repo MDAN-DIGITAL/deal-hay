@@ -1,4 +1,4 @@
-import { LiveApiError as ApiError } from "@/api/live-client"
+import { ApiError } from "@/api/client"
 import {
   markConversationRead,
   recordPresenceHeartbeat,
@@ -57,20 +57,11 @@ export async function synchronizeChatsAction(
   }
 }
 
-function validSocketId(
-  value: FormDataEntryValue | string | null | undefined
-): string | undefined {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value)
-    ? value
-    : undefined
-}
-
 export async function markConversationReadAction(
-  conversationSlug: string,
-  socketId?: string
+  conversationSlug: string
 ): Promise<ActionState> {
   try {
-    await markConversationRead(conversationSlug, validSocketId(socketId))
+    await markConversationRead(conversationSlug)
     return { success: true, message: "Đã cập nhật trạng thái đã đọc." }
   } catch (error) {
     return {
@@ -125,7 +116,6 @@ export async function sendMessageAction(
       conversationSlug,
       payload,
       String(payload.get("client_message_id")),
-      validSocketId(formData.get("socket_id")),
       isCurrent
     )
     return { success: true, message: "Đã gửi tin nhắn.", data: message }

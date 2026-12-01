@@ -20,10 +20,8 @@ import {
   refreshUnreadCountsAction,
   refreshNotificationCountAction,
 } from "@/modules/chats/actions"
-import {
-  loadRealtimeConfigAction,
-  loadSocketSessionAction,
-} from "@/modules/realtime/actions"
+import { getRealtimeConfig } from "@/api/chats/queries"
+import { getWssSession } from "@/lib/wss-session"
 import {
   notificationMenuHref,
   requestNotificationMenu,
@@ -43,9 +41,8 @@ import {
 import type { UnreadCounts } from "@/types/auth"
 
 type RealtimeConnection = {
-  echo: RealtimeClient | null
+  client: RealtimeClient | null
   status: ConnectionStatus
-  socketId?: string
   subscriptionVersion: number
 }
 
@@ -175,7 +172,7 @@ export function RealtimeProvider({
     return refresh.pending
   }, [])
   const [connection, setConnection] = useState<RealtimeConnection>(() => ({
-    echo: null,
+    client: null,
     status: currentUserId ? (config ? "connecting" : "failed") : "disconnected",
     subscriptionVersion: 0,
   }))
@@ -188,12 +185,12 @@ export function RealtimeProvider({
     loadingConfigRequest.current = true
     setLoadingConfig(true)
     setConnection((previous) => ({
-      echo: null,
+      client: null,
       status: "connecting",
       subscriptionVersion: previous.subscriptionVersion,
     }))
 
-    void loadRealtimeConfigAction()
+    void getRealtimeConfig()
       .catch(() => null)
       .then((nextConfig) => {
         if (!mounted.current) return
@@ -201,7 +198,7 @@ export function RealtimeProvider({
         setConfigOverride({ source: config, value: nextConfig })
         setLoadingConfig(false)
         setConnection((previous) => ({
-          echo: null,
+          client: null,
           status: nextConfig ? "connecting" : "failed",
           subscriptionVersion: previous.subscriptionVersion,
         }))
@@ -261,7 +258,7 @@ export function RealtimeProvider({
     const connect = async (): Promise<RealtimeClient> => {
       const { createSocketRealtimeClient } =
         await import("@/lib/socket-realtime-client")
-      return createSocketRealtimeClient(socketUrl, loadSocketSessionAction)
+      return createSocketRealtimeClient(socketUrl, getWssSession)
     }
     void connect()
       .then((client) => {
@@ -299,15 +296,14 @@ export function RealtimeProvider({
 
           setConnection((previous) => ({
             ...previous,
-            echo: instance ?? null,
+            client: instance ?? null,
             status,
-            socketId: status === "connected" ? instance?.socketId() : undefined,
           }))
         }
 
         instance
           .private(`user-chat.${currentUserId}`)
-          .listen(".message.sent", (payload: unknown) => {
+          .listen("message.sent", (payload: unknown) => {
             if (
               disposed ||
               !payload ||
@@ -361,7 +357,7 @@ export function RealtimeProvider({
             })
             void synchronizeUnreadCounts("messages")
           })
-          .listen(".messages.read", (payload: unknown) => {
+          .listen("messages.read", (payload: unknown) => {
             if (
               !disposed &&
               payload &&
@@ -379,9 +375,8 @@ export function RealtimeProvider({
             subscriptionFailed = false
             hasSubscribed = true
             setConnection((previous) => ({
-              echo: instance ?? null,
+              client: instance ?? null,
               status: "connected",
-              socketId: instance?.socketId(),
               subscriptionVersion: previous.subscriptionVersion + 1,
             }))
             void synchronizeUnreadCounts("messages")
@@ -394,15 +389,14 @@ export function RealtimeProvider({
             void synchronizeUnreadCounts("messages")
             setConnection((previous) => ({
               ...previous,
-              echo: instance ?? null,
+              client: instance ?? null,
               status: "failed",
-              socketId: undefined,
             }))
           })
 
         instance
           .private(`user-notifications.${currentUserId}`)
-          .listen(".notification.created", (payload: unknown) => {
+          .listen("notification.created", (payload: unknown) => {
             if (
               disposed ||
               !payload ||
@@ -458,7 +452,7 @@ export function RealtimeProvider({
             })
             void synchronizeUnreadCounts("notifications")
           })
-          .listen(".notifications.read", () => {
+          .listen("notifications.read", () => {
             if (!disposed) void synchronizeUnreadCounts("notifications")
           })
           .subscribed(() => {
@@ -479,9 +473,8 @@ export function RealtimeProvider({
         void synchronizeUnreadCounts("notifications")
         setConnection((previous) => ({
           ...previous,
-          echo: null,
+          client: null,
           status: "failed",
-          socketId: undefined,
         }))
       })
 

@@ -7,7 +7,12 @@ const publicMediaPattern = publicMediaRemotePattern(
   process.env.NEXT_PUBLIC_API_URL
 )
 const development = process.env.NODE_ENV !== "production"
-const contentSecurityPolicy = [
+const loopbackHost = {
+  type: "header" as const,
+  key: "host",
+  value: "(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]+)?",
+}
+const baseContentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -15,16 +20,11 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https:${development ? " http:" : ""}`,
   "font-src 'self' data:",
-  `connect-src 'self' https: wss:${development ? " http: ws:" : ""}`,
-  `media-src 'self' blob: https:${development ? " http:" : ""}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
-  ...(development ? [] : ["upgrade-insecure-requests"]),
-].join("; ")
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+]
+const baseSecurityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   {
@@ -34,15 +34,43 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
-  ...(development
-    ? []
-    : [
-        {
-          key: "Strict-Transport-Security",
-          value: "max-age=63072000; includeSubDomains; preload",
-        },
-      ]),
 ]
+
+function securityHeaders(loopback = false) {
+  const enforceHttps = !development && !loopback
+  const httpSources = development
+    ? " http:"
+    : loopback
+      ? " http://localhost:* http://127.0.0.1:*"
+      : ""
+  const websocketSources = development
+    ? " ws:"
+    : loopback
+      ? " ws://localhost:* ws://127.0.0.1:*"
+      : ""
+
+  const contentSecurityPolicy = [
+    ...baseContentSecurityPolicy,
+    `img-src 'self' data: blob: https:${httpSources}`,
+    `connect-src 'self' https: wss:${httpSources}${websocketSources}`,
+    `media-src 'self' blob: https:${httpSources}`,
+    // Local production builds can be served over HTTP by next start.
+    ...(enforceHttps ? ["upgrade-insecure-requests"] : []),
+  ].join("; ")
+  const headers = [
+    { key: "Content-Security-Policy", value: contentSecurityPolicy },
+    ...baseSecurityHeaders,
+  ]
+
+  if (enforceHttps) {
+    headers.push({
+      key: "Strict-Transport-Security",
+      value: "max-age=63072000; includeSubDomains; preload",
+    })
+  }
+
+  return headers
+}
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -69,8 +97,18 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders,
+        ...(development ? {} : { missing: [loopbackHost] }),
+        headers: securityHeaders(),
       },
+      ...(development
+        ? []
+        : [
+            {
+              source: "/:path*",
+              has: [loopbackHost],
+              headers: securityHeaders(true),
+            },
+          ]),
       {
         source: "/notification-worker.js",
         headers: [

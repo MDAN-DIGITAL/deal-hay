@@ -27,8 +27,7 @@ export function useChatRealtime({
   selectedConversationId?: string
   counterpartId?: string
 } & ChatRealtimeCallbacks) {
-  const { echo, socketId, status, subscriptionVersion, reconnect } =
-    useRealtime()
+  const { client, status, subscriptionVersion, reconnect } = useRealtime()
   const callbacks = useRef({
     onMessage,
     onMessagesRead,
@@ -46,9 +45,9 @@ export function useChatRealtime({
   }, [onMessage, onMessagesRead, onPresenceChange, onReconnect])
 
   useEffect(() => {
-    if (!echo) return
+    if (!client) return
 
-    const channel = echo.private(`user-chat.${currentUserId}`)
+    const channel = client.private(`user-chat.${currentUserId}`)
     const messageListener = (payload: ChatMessage) => {
       if (payload?.id && payload.conversation_id && payload.sender?.id) {
         callbacks.current.onMessage(payload)
@@ -60,27 +59,27 @@ export function useChatRealtime({
       }
     }
     channel
-      .listen(".message.sent", messageListener)
-      .listen(".messages.read", readListener)
+      .listen("message.sent", messageListener)
+      .listen("messages.read", readListener)
 
     return () => {
-      channel.stopListening(".message.sent", messageListener)
-      channel.stopListening(".messages.read", readListener)
+      channel.stopListening("message.sent", messageListener)
+      channel.stopListening("messages.read", readListener)
     }
-  }, [currentUserId, echo])
+  }, [currentUserId, client])
 
   useEffect(() => {
     if (subscriptionVersion > 0) callbacks.current.onReconnect()
   }, [subscriptionVersion])
 
   useEffect(() => {
-    if (!echo || !selectedConversationId || !counterpartId) return
+    if (!client || !selectedConversationId || !counterpartId) return
 
     const onlineMemberIds = new Set<string>()
     const updatePresence = () =>
       callbacks.current.onPresenceChange(onlineMemberIds.has(counterpartId))
 
-    echo
+    client
       .join(`chat-presence.${selectedConversationId}`)
       .here((members: PresenceMember[]) => {
         onlineMemberIds.clear()
@@ -97,12 +96,12 @@ export function useChatRealtime({
       })
       .error(() => callbacks.current.onPresenceChange(false))
 
-    return () => echo.leave(`chat-presence.${selectedConversationId}`)
-  }, [counterpartId, echo, selectedConversationId])
+    return () => client.leave(`chat-presence.${selectedConversationId}`)
+  }, [counterpartId, client, selectedConversationId])
 
   useEffect(() => {
     if (status !== "connected") callbacks.current.onPresenceChange(false)
   }, [status])
 
-  return { socketId, status, reconnect }
+  return { status, reconnect }
 }

@@ -48,7 +48,7 @@ export function NotificationMenuFeed({
   userId: string
   onNavigate: () => void
 }) {
-  const { echo, unreadCounts, synchronizeUnreadCounts } = useRealtime()
+  const { client, unreadCounts, synchronizeUnreadCounts } = useRealtime()
   const [items, setItems] = useState<AppNotification[]>([])
   const [page, setPage] = useState({ current: 0, last: 1 })
   const [failedPage, setFailedPage] = useState<number | null>(null)
@@ -127,8 +127,8 @@ export function NotificationMenuFeed({
   }, [])
 
   useEffect(() => {
-    if (!echo) return
-    const channel = echo.private(`user-notifications.${userId}`)
+    if (!client) return
+    const channel = client.private(`user-notifications.${userId}`)
     const onNotification = (payload: Partial<AppNotification> | null) => {
       if (
         typeof payload?.id !== "string" ||
@@ -152,15 +152,15 @@ export function NotificationMenuFeed({
       }
     }
     const onSubscribed = () => void loadPage(1)
-    channel.listen(".notification.created", onNotification)
-    channel.listen(".notifications.read", onRead)
-    channel.listen(".pusher:subscription_succeeded", onSubscribed)
+    channel.listen("notification.created", onNotification)
+    channel.listen("notifications.read", onRead)
+    channel.subscribed(onSubscribed)
     return () => {
-      channel.stopListening(".notification.created", onNotification)
-      channel.stopListening(".notifications.read", onRead)
-      channel.stopListening(".pusher:subscription_succeeded", onSubscribed)
+      channel.stopListening("notification.created", onNotification)
+      channel.stopListening("notifications.read", onRead)
+      channel.stopSubscribed(onSubscribed)
     }
-  }, [applyRead, echo, loadPage, userId])
+  }, [applyRead, client, loadPage, userId])
 
   const readVisible = useCallback(
     async (ids: string[]) => {

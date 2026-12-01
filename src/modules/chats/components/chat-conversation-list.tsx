@@ -65,9 +65,6 @@ export function ChatConversationList({
   const renderConversation = (conversation: ConversationSummary) => {
     const selected = selectedConversationId === conversation.id
     const isSupport = conversation.is_support
-    const historicalSupport = Boolean(
-      "is_support_history" in conversation && conversation.is_support_history
-    )
     const date = conversationDate(conversation.updated_at)
     return (
       <Item
@@ -132,7 +129,6 @@ export function ChatConversationList({
             <p
               className={`min-w-0 flex-1 truncate text-[13px] leading-5 ${conversation.unread_count > 0 ? "font-medium text-foreground/85" : "text-muted-foreground"}`}
             >
-              {historicalSupport ? "Hỗ trợ trước đây · " : ""}
               {conversation.last_message?.trim() ||
                 (isSupport
                   ? "Bạn cần hỗ trợ? Nhắn tin cho chúng tôi"

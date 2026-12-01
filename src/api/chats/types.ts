@@ -2,11 +2,9 @@ import type {
   ConversationSummary,
   SelectedConversation,
   ChatMessage,
-  ConversationAlias,
 } from "@/types/chat"
 
 export type ChatsResponse = {
-  conversationAliases?: ConversationAlias[]
   conversations: ConversationSummary[]
   selectedConversation: SelectedConversation | null
   conversationSnapshots?: SelectedConversation[]
@@ -19,12 +17,10 @@ export type ChatHistoryResponse = {
   next_cursor: string | null
 }
 
-export type SocketRealtimeConfig = {
-  broadcaster: "socketio"
+export type RealtimeConfig = {
   url: string
   heartbeat_interval_seconds: number
 }
-export type RealtimeConfig = SocketRealtimeConfig
 
 export type PresenceHeartbeatResponse = {
   ok: boolean

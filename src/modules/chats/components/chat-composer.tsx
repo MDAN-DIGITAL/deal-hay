@@ -74,7 +74,6 @@ import type { ChatMessage, ChatReply } from "@/types/chat"
 
 export function ChatComposer({
   conversationSlug,
-  socketId,
   replyTo,
   onCancelReply,
   onSent,
@@ -83,7 +82,6 @@ export function ChatComposer({
 }: {
   conversationSlug: string
   admins?: { id: string; name: string }[]
-  socketId?: string
   replyTo?: ChatReply | null
   onCancelReply?: () => void
   onSent: (message: ChatMessage, replyToId?: string | null) => void
@@ -95,7 +93,7 @@ export function ChatComposer({
   const sendButtonRef = useRef<HTMLButtonElement | null>(null)
   const submittingRef = useRef(false)
   const queueRef = useRef<ReturnType<typeof createChatSendQueue> | null>(null)
-  const callbacksRef = useRef({ socketId, onSent })
+  const onSentRef = useRef(onSent)
   const [accountToken] = useState(getSessionId)
   const [outgoing, setOutgoing] = useState<ChatSendBatch[]>([])
   const [showAdminPicker, setShowAdminPicker] = useState(false)
@@ -148,9 +146,6 @@ export function ChatComposer({
             }
           )
           if (!isCurrent()) throw new Error("Phiên đăng nhập đã thay đổi.")
-          const socketId = callbacksRef.current.socketId
-          if (socketId) payload.set("socket_id", socketId)
-          else payload.delete("socket_id")
           return sendMessageAction(attempt.conversationSlug, payload, isCurrent)
         })
         if (!state.success || !state.data)
@@ -162,7 +157,7 @@ export function ChatComposer({
               "Không thể gửi tin nhắn. Vui lòng thử lại."
           )
         if (isCurrent() && isUnconfirmed())
-          callbacksRef.current.onSent(state.data, attempt.replyToId ?? null)
+          onSentRef.current(state.data, attempt.replyToId ?? null)
       },
     })
     return () => {
@@ -172,8 +167,8 @@ export function ChatComposer({
   }, [accountToken, prepareUploads])
 
   useEffect(() => {
-    callbacksRef.current = { socketId, onSent }
-  }, [socketId, onSent])
+    onSentRef.current = onSent
+  }, [onSent])
 
   useEffect(() => {
     queueRef.current?.acknowledge(confirmedClientMessageIds)

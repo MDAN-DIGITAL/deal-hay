@@ -25,7 +25,7 @@ import {
   TicketPercentIcon,
 } from "lucide-react"
 
-import { getHome } from "@/api/catalog/queries"
+import { getCatalogCategories, getHome } from "@/api/catalog/queries"
 import type {
   CatalogSort,
   HomeCatalogFilters,
@@ -83,8 +83,6 @@ import { ProductCard } from "@/modules/public/components/product-card"
 import { PublicShopCard } from "@/modules/public/components/public-shop-card"
 import { catalogUrl } from "@/modules/public/lib/catalog-url"
 import type { FeaturedShop, HomeProduct } from "@/types/catalog"
-
-const CATEGORY_PREVIEW_COUNT = 4
 
 function CatalogCategoryIcon({ category }: { category: string }) {
   const Icon = category ? TagIcon : LayoutGridIcon
@@ -176,15 +174,7 @@ function CatalogCategories({
   filters: CatalogFilterInput
 }) {
   const options = ["", ...categories]
-  const previewOptions = options.slice(0, CATEGORY_PREVIEW_COUNT)
-  const collapsedOptions =
-    category && !previewOptions.includes(category)
-      ? [...previewOptions.slice(0, -1), category]
-      : previewOptions
-  const hiddenOptions = options.filter(
-    (item) => !collapsedOptions.includes(item)
-  )
-  const desktopCategoryOptions = collapsedOptions.map((item) => (
+  const desktopCategoryOptions = options.map((item) => (
     <Button
       key={item}
       nativeButton={false}
@@ -214,7 +204,7 @@ function CatalogCategories({
           <LayoutGridIcon aria-hidden="true" className="size-4 text-primary" />
           Danh mục
         </CardTitle>
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="-m-1 flex max-h-48 min-w-0 flex-col gap-1 overflow-y-auto p-1">
           {desktopCategoryOptions}
         </div>
       </div>
@@ -258,46 +248,6 @@ function CatalogCategories({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {hiddenOptions.length > 0 ? (
-        <div className="mt-1 hidden lg:block">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  className="w-full justify-between"
-                  size="sm"
-                  type="button"
-                  variant="ghost"
-                />
-              }
-            >
-              Xem thêm ({hiddenOptions.length})
-              <ArrowRightIcon aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              side="right"
-              sideOffset={8}
-              className="w-72 max-w-[calc(100vw-2rem)]"
-            >
-              {hiddenOptions.map((item) => (
-                <DropdownMenuItem
-                  key={item}
-                  render={
-                    <Link
-                      href={catalogUrl({ category: item, search, filters })}
-                      prefetch={false}
-                    />
-                  }
-                >
-                  <CatalogCategoryIcon category={item} />
-                  <span className="min-w-0 flex-1 truncate">{item}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      ) : null}
     </nav>
   )
 }
@@ -849,6 +799,11 @@ export function HomePageContainer({
       sessionSensitive: canPersonalize,
     }
   )
+  const { data: publicCategories } = useApiQuery(
+    "public-catalog-categories",
+    getCatalogCategories,
+    { sessionSensitive: false }
+  )
 
   const data = query.data ?? initialData
   if (!data) return <QueryPlaceholder error={query.error} />
@@ -897,7 +852,9 @@ export function HomePageContainer({
       >
         <CatalogControls
           key={catalogKey}
-          categories={data.categories}
+          categories={
+            publicCategories ?? initialData?.categories ?? data.categories
+          }
           category={activeCategory}
           search={activeSearch}
           filters={data.filters}

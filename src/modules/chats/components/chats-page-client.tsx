@@ -104,7 +104,6 @@ export function ChatsPageClient({
   selectedConversation,
   currentUserId,
   conversationSnapshots = [],
-  conversationAliases = [],
   admins = [],
   embedded = false,
   active = true,
@@ -114,7 +113,6 @@ export function ChatsPageClient({
   selectedConversation: SelectedConversation | null
   currentUserId: string
   conversationSnapshots?: SelectedConversation[]
-  conversationAliases?: import("@/types/chat").ConversationAlias[]
   admins?: { id: string; name: string }[]
   embedded?: boolean
   active?: boolean
@@ -127,7 +125,6 @@ export function ChatsPageClient({
         conversations,
         selectedConversation,
         conversationSnapshots,
-        conversationAliases,
         admins,
       },
       currentUserId
@@ -173,8 +170,7 @@ export function ChatsPageClient({
     if (!navigation.target) return
     const conversation = resolveChatNavigationTarget(
       state.conversationCache,
-      navigation.target,
-      state.conversationAliases
+      navigation.target
     )
     if (
       conversation?.id === state.selectedConversation?.id &&
@@ -195,7 +191,6 @@ export function ChatsPageClient({
     navigation,
     openedConversationSlugs,
     state.conversationCache,
-    state.conversationAliases,
     state.selectedConversation?.id,
   ])
 
@@ -222,7 +217,6 @@ export function ChatsPageClient({
   const [synchronizationFailed, setSynchronizationFailed] = useState(false)
   const [replyDrafts, setReplyDrafts] = useState<Record<string, ChatReply>>({})
   const { synchronizeUnreadCounts, heartbeatIntervalSeconds } = useRealtime()
-  const socketIdRef = useRef<string | undefined>(undefined)
   const mounted = useRef(true)
   const synchronization = useRef<Promise<void> | null>(null)
   const synchronizeAgain = useRef(false)
@@ -280,8 +274,7 @@ export function ChatsPageClient({
     if (!target?.conversationId && !target?.conversationSlug) return
     const conversation = resolveChatNavigationTarget(
       state.conversationCache,
-      target,
-      state.conversationAliases
+      target
     )
     if (
       conversation &&
@@ -292,15 +285,10 @@ export function ChatsPageClient({
     if (requestedNavigation.current === navigation.requestId) return
     requestedNavigation.current = navigation.requestId
     synchronize()
-  }, [
-    navigation,
-    state.conversationCache,
-    state.conversationAliases,
-    synchronize,
-  ])
+  }, [navigation, state.conversationCache, synchronize])
 
   const markAsRead = useCallback(
-    (showConfirmation = false, socketId?: string) => {
+    (showConfirmation = false) => {
       if (
         !active ||
         !conversationId ||
@@ -311,10 +299,7 @@ export function ChatsPageClient({
       reading.current.add(conversationId)
       const revision = messageRevisions.current.get(conversationId)
       startReadTransition(async () => {
-        const result = await markConversationReadAction(
-          conversationSlug,
-          socketId
-        )
+        const result = await markConversationReadAction(conversationSlug)
         reading.current.delete(conversationId)
         if (!mounted.current) return
         if (!result.success) {
@@ -352,7 +337,7 @@ export function ChatsPageClient({
   )
 
   useEffect(() => {
-    markAsReadRef.current = () => markAsRead(false, socketIdRef.current)
+    markAsReadRef.current = () => markAsRead()
   }, [markAsRead])
 
   const handleIncomingMessage = useCallback(
@@ -374,7 +359,7 @@ export function ChatsPageClient({
         document.visibilityState === "visible" &&
         document.hasFocus()
       ) {
-        markAsRead(false, socketIdRef.current)
+        markAsRead()
       }
     },
     [
@@ -436,7 +421,7 @@ export function ChatsPageClient({
     })
   }, [])
 
-  const { socketId, status, reconnect } = useChatRealtime({
+  const { status, reconnect } = useChatRealtime({
     currentUserId,
     selectedConversationId: active ? activeConversation?.id : undefined,
     counterpartId: active ? activeConversation?.counterpart.id : undefined,
@@ -445,10 +430,6 @@ export function ChatsPageClient({
     onPresenceChange: handlePresenceChange,
     onReconnect: synchronize,
   })
-
-  useEffect(() => {
-    socketIdRef.current = socketId
-  }, [socketId])
 
   const handleSent = useCallback(
     (message: ChatMessage) => {
@@ -518,7 +499,7 @@ export function ChatsPageClient({
         document.hasFocus() &&
         activeConversation?.unread_count
       )
-        markAsRead(false, socketId)
+        markAsRead()
     }
     const timer = window.setTimeout(handleVisibilityChange, 300)
     document.addEventListener("visibilitychange", handleVisibilityChange)
@@ -528,7 +509,7 @@ export function ChatsPageClient({
       document.removeEventListener("visibilitychange", handleVisibilityChange)
       window.removeEventListener("focus", handleVisibilityChange)
     }
-  }, [activeConversation?.unread_count, markAsRead, socketId])
+  }, [activeConversation?.unread_count, markAsRead])
 
   useEffect(() => {
     if (embedded) return
@@ -694,9 +675,7 @@ export function ChatsPageClient({
                             align="end"
                             className="chat-surface min-w-56"
                           >
-                            <DropdownMenuItem
-                              onClick={() => markAsRead(true, socketId)}
-                            >
+                            <DropdownMenuItem onClick={() => markAsRead(true)}>
                               <CheckCheckIcon /> Đánh dấu đã đọc
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={synchronize}>
@@ -799,7 +778,6 @@ export function ChatsPageClient({
                         )}
                         conversationSlug={conversation.slug}
                         replyTo={replyDrafts[id] ?? null}
-                        socketId={socketId}
                         onCancelReply={() =>
                           setReplyDrafts((current) => {
                             const next = { ...current }

@@ -11,7 +11,7 @@ Mọi control và cách trình bày bề mặt được định nghĩa trong `sr
 | Nút, link dạng nút, bộ lọc | `Button`, `buttonVariants`, variant `filter` |
 | Ô nhập, tìm kiếm, soạn tin | `Input`, `Textarea`, `InputGroup` variant `search`/`composer` |
 | Chọn ngày, ngày và giờ | `DatePicker`, prop `withTime` để chọn cả giờ/phút; ghép `Calendar` + `Popover` + `Select`, không dùng picker native |
-| Checkbox và lựa chọn | `Checkbox`, `RadioGroup`, `Select`, `NativeSelect`, `Combobox` |
+| Checkbox và lựa chọn | `Checkbox`, `RadioGroup`, `Select` |
 | Thẻ nội dung có tiêu đề | `Card` và các phần `CardHeader`, `CardContent`, `CardFooter`; hoặc `Section` |
 | Khung nhỏ, form, hàng danh sách | `Surface` với variant `default`, `muted`, `inset`, `dashed`, `danger` |
 | Chỉ số tổng quan | `StatCard`; `compact` cho hàng chỉ số trên mobile |
@@ -19,7 +19,7 @@ Mọi control và cách trình bày bề mặt được định nghĩa trong `sr
 | Hàng tương tác | `Item` variant `interactive`, prop `selected` |
 | Tình trạng | `Badge` variant `success`, `warning`, `info`, `destructive` |
 | Tin nhắn và trích dẫn | `Message`, `MessageBubble`, `MessageQuote` |
-| Modal, khung trượt, chat nổi | `Dialog`, `DialogContent`, `DialogPopup`, `Sheet`, `Drawer` |
+| Modal, khung trượt, chat nổi | `Dialog`, `DialogContent`, `DialogPopup`, `Sheet` |
 | Danh sách dài và phân trang | `Table`, `ScrollArea`, `Pagination` |
 | Loading, trống, lỗi | `Skeleton`, `Spinner`, `Empty`, `Alert` |
 
@@ -31,19 +31,11 @@ Nút mặc định, input và select cao 40px. Ô nhập giữ chữ 16px trên 
 
 ## shadcn/ui
 
-Đã cài toàn bộ component của registry shadcn Base UI/Vega bằng:
-
-```sh
-npx shadcn@latest add --all --yes
-```
-
-CLI yêu cầu xác nhận riêng cho file có sẵn, vì vậy lần đồng bộ ban đầu dùng thêm `--overwrite`, sau đó tùy chỉnh trực tiếp các file trong `components/ui`. Các component mới như calendar, chart, carousel, combobox, command, drawer, sidebar, OTP, resizable và code block đã có sẵn. Chúng được import trực tiếp theo nhu cầu; không có barrel import kéo toàn bộ vào mọi trang.
-
-Khi bổ sung hoặc cập nhật shadcn, xem lại diff trước khi giữ thay đổi để bảo toàn API và cách trình bày đã tùy chỉnh. `Pagination` của dự án hỗ trợ link Next.js và trạng thái vô hiệu hóa; chat nổi dùng `DialogPopup` cùng primitive chung.
+Chỉ thêm các component shadcn được dùng trong ứng dụng. Import trực tiếp từ `components/ui` và kiểm tra diff của component đã tùy chỉnh trước khi cập nhật. `Pagination` hỗ trợ link Next.js và trạng thái vô hiệu hóa. Chat nổi dùng `DialogPopup`.
 
 ## Kiểm tra tính thống nhất
 
-Email giao dịch dùng bản chuyển sang HTML email của `Brand`, `Card`, `Button`, `Surface`, `Badge` và `InputOTP` trong `src/components/ui/email-theme.css`. File này dùng cùng token trong `globals.css`; màu và bo góc được xuất sang theme Laravel, không cần tải Tailwind hoặc JavaScript trong email. Khi cập nhật giao diện email, chạy trong repo API đặt cạnh frontend:
+Email giao dịch dùng các kiểu thương hiệu, thẻ, nút, badge và mã OTP trong `src/components/ui/email-theme.css`. Các kiểu này dựa trên token từ `globals.css`. Khi cập nhật giao diện email, chạy các lệnh sau trong repo API đặt cạnh frontend.
 
 ```sh
 php scripts/sync-mail-theme.php

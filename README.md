@@ -1,6 +1,6 @@
 # Deal Hay frontend
 
-Next.js App Router dùng cho giao diện và điều hướng, deploy trên Vercel. Trang chủ, gian hàng và chi tiết sản phẩm tải snapshot công khai trên server để phục vụ SEO và tránh bắt người dùng chờ database ở xa; dữ liệu cá nhân hóa được kiểm tra lại trên trình duyệt sau khi đăng nhập. Các trang tài khoản/nghiệp vụ tải dữ liệu trực tiếp trên trình duyệt; các thao tác tương tác gọi `deal-hay-api` qua HTTP, chat dùng `deal-hay-wss` qua Socket.IO. Dự án không chứa Server Actions, proxy backend hoặc WebSocket server. `robots.txt` và `sitemap.xml` là metadata routes của Next.js.
+Next.js App Router dùng cho giao diện và điều hướng, deploy trên Vercel. Trang chủ, gian hàng và chi tiết sản phẩm tải dữ liệu công khai trên server để phục vụ SEO. Trình duyệt gọi `deal-hay-api` cho tài khoản và nghiệp vụ mua bán, gọi `deal-hay-wss` cho chat, thông báo và presence. `robots.txt` và `sitemap.xml` là metadata routes của Next.js.
 
 ## Phát triển
 
@@ -31,7 +31,7 @@ Mở frontend local tại `http://localhost:3000` để dùng cùng hostname v�
 - `src/modules`: UI và request handlers chạy trên browser; schema phía client hỗ trợ nhập liệu, API vẫn kiểm tra lại.
 - `useApiQuery`: nhận snapshot SSR công khai nếu có, tiếp tục kiểm tra lại trên browser, xử lý loading/lỗi/retry, bỏ kết quả request đã cũ và cập nhật sau mutation.
 - `SessionProvider`/`AuthGuard`: khôi phục người dùng qua `/api/auth/me`. Laravel đặt cookie phiên `HttpOnly`. Chọn **Ghi nhớ đăng nhập** để trình duyệt giữ cookie khi đóng. Ticket WSS chỉ sống trong bộ nhớ của trang, nên tải lại trang hoặc mở tab mới cần Laravel cấp ticket mới.
-- Socket.IO và HTTP chat dùng phiên opaque do WSS lưu/xác thực trong SQLite. API bootstrap danh tính và dữ liệu chat ban đầu; FE ghi nhớ phiên WSS tối đa 24 giờ trên cùng trình duyệt, gắn với fingerprint của credential đăng nhập và kiểm tra hạn dùng trước khi sử dụng. Tab chat mới dùng lại phiên hợp lệ, kể cả khi mở bằng menu chuột phải, liên kết `noopener` hoặc thông báo. Reconnect, gửi tin, tải lịch sử, đánh dấu đã đọc và presence đi thẳng tới WSS, tiếp tục hoạt động khi API mất kết nối. Đăng nhập mới/cấp lại phiên hết hạn và mở cuộc trò chuyện từ nghiệp vụ sản phẩm vẫn cần API.
+- Laravel cấp ticket realtime từ phiên HTTP. Socket.IO và các thao tác chat, thông báo, presence dùng ticket này trực tiếp với WSS. Khi API gián đoạn, trang đang mở có thể tiếp tục dùng ticket còn hạn.
 - Ảnh được resize/nén WebP trong browser và upload trực tiếp lên storage bằng URL có thời hạn. WSS cấp phiên upload ảnh/tệp chat và phục vụ attachment bằng credential WSS; file riêng tư hiển thị bằng object URL, thu hồi khi unmount. Các ảnh sản phẩm/avatar/review vẫn dùng API chính.
 - Diagnostics lấy CPU/RAM/ổ đĩa/OS từ API và WSS độc lập mỗi 5 giây, tạm ngừng khi tab bị ẩn. Số liệu có thời điểm, cửa sổ lấy mẫu và phạm vi container/host/filesystem; chỉ admin được gọi endpoint. Không suy đoán hạn mức của gói hosting khi nhà cung cấp không công bố. Xem [server-resources.md](docs/server-resources.md).
 
@@ -41,11 +41,9 @@ Trang `/chats` dùng giao diện riêng toàn màn hình, có tìm kiếm và l�
 
 **Deal Hay Admin** luôn đứng đầu danh sách, kể cả khi tìm kiếm. WSS tạo phòng hỗ trợ riêng với các tài khoản quản trị thật đang hoạt động; nếu chưa đồng bộ được quản trị viên, hàng hỗ trợ hiển thị chưa sẵn sàng. Người chưa đăng nhập có thể mở bong bóng và đăng nhập để bắt đầu.
 
-WSS chỉ dùng SQLite trong RAM (`WSS_SQLITE_PATH=:memory:`); cấu hình từ chối đường dẫn file. Mỗi lần tiến trình khởi động lại sẽ mất tin chỉ lưu ở WSS, phiên WSS và đăng ký Web Push; frontend xin lại phiên WSS một lần khi credential cũ bị từ chối, nhưng không thể khôi phục lịch sử chưa lưu ở nơi khác. Xem [README WSS](../deal-hay-wss/README.md).
-
 ## Xác minh thay đổi
 
-Hệ giao diện dùng chung và quy tắc `components/ui`: [design-system.md](docs/design-system.md). Toàn bộ shadcn/ui đã được cài và tùy chỉnh theo phong cách chat; màu sắc dùng token toàn cục, các trang ghép từ primitive chung.
+Các trang ghép từ primitive chung trong `components/ui` và dùng token màu toàn cục. [Hệ giao diện](docs/design-system.md)
 
 ```sh
 npm run typecheck

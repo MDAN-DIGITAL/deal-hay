@@ -1,31 +1,25 @@
-import { wssFetch } from "@/api/wss-client"
-import { getChats as getChatSnapshot } from "@/api/chats/browser"
+import {
+  getChatHistory,
+  getChats as getChatSnapshot,
+} from "@/api/chats/browser"
 import { getWssSession } from "@/lib/wss-session"
-import { chatRoutes } from "@/api/chats/routes"
-import type {
-  ChatHistoryResponse,
-  ChatsResponse,
-  RealtimeConfig,
-} from "@/api/chats/types"
+import type { ChatsResponse, RealtimeConfig } from "@/api/chats/types"
 
 export async function getChats(
   conversationSlug?: string,
   limit?: number
 ): Promise<ChatsResponse> {
   const data = await getChatSnapshot()
-  const canonicalSlug =
-    data.conversationAliases?.find(({ slug }) => slug === conversationSlug)
-      ?.target_slug ?? conversationSlug
   const cached = data.conversationSnapshots?.find(
-    ({ slug }) => slug === canonicalSlug
+    ({ slug }) => slug === conversationSlug
   )
   if (cached || !conversationSlug)
     return { ...data, selectedConversation: cached ?? null }
   const conversation = data.conversations.find(
-    ({ slug }) => slug === canonicalSlug
+    ({ slug }) => slug === conversationSlug
   )
   const history = conversation
-    ? await getChatHistory(canonicalSlug!, undefined, limit)
+    ? await getChatHistory(conversationSlug, undefined, limit)
     : null
   return {
     ...data,
@@ -43,21 +37,9 @@ export async function getChats(
   }
 }
 
-export function getChatHistory(
-  conversationSlug: string,
-  cursor?: string,
-  limit?: number
-): Promise<ChatHistoryResponse> {
-  return wssFetch({
-    path: chatRoutes.history(encodeURIComponent(conversationSlug)),
-    searchParams: { cursor, limit },
-  })
-}
-
 export async function getRealtimeConfig(): Promise<RealtimeConfig> {
   const session = await getWssSession()
   return {
-    broadcaster: "socketio",
     url: session.url,
     heartbeat_interval_seconds: 30,
   }

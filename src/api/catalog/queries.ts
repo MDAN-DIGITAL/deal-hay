@@ -9,6 +9,17 @@ import type {
   ShopResponse,
 } from "@/api/catalog/types"
 
+export async function getCatalogCategories(): Promise<string[]> {
+  const { categories } = await apiFetch<{
+    categories: { name: string }[]
+  }>({
+    path: catalogRoutes.categories,
+    credentials: "omit",
+    cache: "default",
+  })
+  return categories.map(({ name }) => name)
+}
+
 export function getHome({
   category,
   categorySlug,

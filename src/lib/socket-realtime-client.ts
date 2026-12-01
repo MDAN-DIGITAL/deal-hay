@@ -31,26 +31,23 @@ class SocketChannel implements RealtimePresenceChannel {
     readonly name: string,
     private socket: Socket
   ) {}
-  get subscription() {
-    return { subscribed: this.subscribedNow }
-  }
   listen<T>(event: string, listener: (payload: T) => void): this {
-    const key = event.replace(/^\./, "")
-    const callbacks = this.listeners.get(key) ?? new Set<Listener>()
+    const callbacks = this.listeners.get(event) ?? new Set<Listener>()
     callbacks.add(listener as Listener)
-    this.listeners.set(key, callbacks)
+    this.listeners.set(event, callbacks)
     return this
   }
   stopListening<T>(event: string, listener?: (payload: T) => void): this {
-    const key = event.replace(/^\./, "")
-    if (listener) this.listeners.get(key)?.delete(listener as Listener)
-    else this.listeners.delete(key)
+    if (listener) this.listeners.get(event)?.delete(listener as Listener)
+    else this.listeners.delete(event)
     return this
   }
   subscribed(listener: () => void): this {
     this.subscribers.add(listener)
-    if (this.subscribedNow) queueMicrotask(listener)
     return this
+  }
+  stopSubscribed(listener: () => void) {
+    this.subscribers.delete(listener)
   }
   error(listener: () => void): this {
     this.errors.add(listener)
@@ -88,8 +85,7 @@ class SocketChannel implements RealtimePresenceChannel {
   }
   dispatch(event: string, payload: unknown) {
     if (!this.subscribedNow) return
-    for (const listener of this.listeners.get(event.replace(/^\./, "")) ?? [])
-      listener(payload)
+    for (const listener of this.listeners.get(event) ?? []) listener(payload)
   }
   reset() {
     this.subscribedNow = false
@@ -112,7 +108,6 @@ class SocketChannel implements RealtimePresenceChannel {
           }
           this.subscribedNow = true
           for (const listener of this.subscribers) listener()
-          this.dispatch("pusher:subscription_succeeded", {})
         }
       )
   }
@@ -295,7 +290,6 @@ export function createSocketRealtimeClient(
       if (socket.connected)
         socket.emit("realtime:unsubscribe", { channel: name })
     },
-    socketId: () => socket.id,
     connectionStatus: () => status,
     connector: {
       onConnectionChange(listener) {

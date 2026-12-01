@@ -7,7 +7,7 @@ const sessionSchema = z.object({
   url: z.url(),
   expires_at: z.number().int().positive(),
 })
-export type WssSession = z.infer<typeof sessionSchema>
+type WssSession = z.infer<typeof sessionSchema>
 let cached: { owner: string; session: WssSession } | undefined
 let pending: { owner: string; request: Promise<WssSession> } | undefined
 
@@ -22,11 +22,7 @@ function validateSession(value: unknown): WssSession {
     url.hash ||
     url.pathname !== "/" ||
     (url.protocol !== "https:" &&
-      !(
-        process.env.NODE_ENV !== "production" &&
-        url.protocol === "http:" &&
-        local
-      )) ||
+      !(url.protocol === "http:" && local)) ||
     session.expires_at <= Date.now() / 1000 ||
     session.expires_at > Date.now() / 1000 + 86410
   )

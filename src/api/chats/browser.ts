@@ -80,7 +80,6 @@ export async function sendChatMessage(
   slug: string,
   body: FormData,
   idempotencyKey: string,
-  socketId?: string,
   isCurrent?: () => boolean
 ): Promise<ChatMessage> {
   if (isCurrent && !isCurrent()) throw new Error("Phiên đăng nhập đã thay đổi.")
@@ -107,21 +106,16 @@ export async function sendChatMessage(
       },
       headers: {
         "Idempotency-Key": idempotencyKey,
-        ...(socketId ? { "X-Socket-ID": socketId } : {}),
       },
     },
     isCurrent
   )
 }
 
-export function markConversationRead(
-  slug: string,
-  socketId?: string
-): Promise<{ ok: boolean }> {
+export function markConversationRead(slug: string): Promise<{ ok: boolean }> {
   return wssFetch({
     path: chatRoutes.read(encodeURIComponent(slug)),
     method: "PATCH",
-    headers: socketId ? { "X-Socket-ID": socketId } : undefined,
   })
 }
 
