@@ -38,6 +38,7 @@ const carouselOptions = {
 
 const banners = [
   {
+    eyebrow: "Khám phá cùng Deal Hay",
     title: "Mua sắm thông minh, tiết kiệm hơn",
     description: "Chọn sản phẩm và áp dụng ưu đãi do cửa hàng cung cấp.",
     action: "Khám phá sản phẩm",
@@ -45,6 +46,7 @@ const banners = [
     image: "/dealhay-home-banner.webp",
   },
   {
+    eyebrow: "Kết nối với cửa hàng",
     title: "Khám phá các gian hàng",
     description:
       "Xem thông tin cửa hàng và tìm sản phẩm đang bán tại từng gian hàng.",
@@ -53,6 +55,7 @@ const banners = [
     image: "/dealhay-banner-shops.webp",
   },
   {
+    eyebrow: "Thêm lựa chọn, thêm ưu đãi",
     title: "Ưu đãi từ các gian hàng",
     description: "Duyệt sản phẩm đang giảm giá để tìm món phù hợp.",
     action: "Xem sản phẩm giảm giá",
@@ -144,31 +147,37 @@ export function HomeBannerCarousel() {
           }
         }}
       >
-        <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-between gap-2 px-5 sm:px-8 lg:px-10">
-          <Button
-            aria-label={
-              playing ? "Tạm dừng tự chuyển banner" : "Bật tự chuyển banner"
-            }
-            disabled={!api}
-            size="icon-sm"
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setPlayback(!playing)
-              if (!playing) setIsHovered(false)
-            }}
+        <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-between gap-2 px-5 sm:px-8">
+          <span
+            aria-hidden="true"
+            className="text-xs font-medium text-muted-foreground tabular-nums"
           >
-            {playing ? (
-              <PauseIcon aria-hidden="true" />
-            ) : (
-              <PlayIcon aria-hidden="true" />
-            )}
-          </Button>
+            0{selectedSlide + 1} / 0{banners.length}
+          </span>
           <div
             className="flex items-center gap-0.5"
             role="group"
             aria-label="Chọn banner"
           >
+            <Button
+              aria-label={
+                playing ? "Tạm dừng tự chuyển banner" : "Bật tự chuyển banner"
+              }
+              disabled={!api}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setPlayback(!playing)
+                if (!playing) setIsHovered(false)
+              }}
+            >
+              {playing ? (
+                <PauseIcon aria-hidden="true" />
+              ) : (
+                <PlayIcon aria-hidden="true" />
+              )}
+            </Button>
             <CarouselPrevious
               aria-label="Banner trước"
               className="static m-0"
@@ -179,7 +188,7 @@ export function HomeBannerCarousel() {
                 key={banner.title}
                 aria-current={index === selectedSlide ? "true" : undefined}
                 aria-label={`Xem banner ${banner.title}`}
-                className="w-8"
+                className="w-6"
                 disabled={!api}
                 size="icon-sm"
                 type="button"
@@ -215,8 +224,11 @@ export function HomeBannerCarousel() {
               className="flex pl-0"
               inert={index !== selectedSlide}
             >
-              <CardContent className="grid min-h-68 w-full items-center gap-2 px-5 pt-5 pb-14 sm:min-h-72 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] sm:gap-6 sm:px-8 lg:min-h-80 lg:px-10">
-                <div className="min-w-0 space-y-3 sm:space-y-4">
+              <CardContent className="grid min-h-72 w-full items-center gap-4 px-5 pt-6 pb-16 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] sm:gap-6 sm:px-8 lg:min-h-76">
+                <div className="min-w-0 space-y-3">
+                  <p className="text-xs font-semibold tracking-wide text-primary">
+                    {banner.eyebrow}
+                  </p>
                   <CardTitle
                     as="h2"
                     className="max-w-xl text-2xl leading-tight text-balance sm:text-3xl lg:text-4xl"
@@ -226,16 +238,26 @@ export function HomeBannerCarousel() {
                   <CardDescription className="max-w-md leading-relaxed sm:text-base">
                     {banner.description}
                   </CardDescription>
-                  <Button
-                    nativeButton={false}
-                    render={<Link href={banner.href} />}
-                    size="sm"
-                  >
-                    {banner.action}
-                    <ArrowRightIcon aria-hidden="true" />
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Button
+                      nativeButton={false}
+                      render={<Link href={banner.href} />}
+                    >
+                      {banner.action}
+                      <ArrowRightIcon aria-hidden="true" />
+                    </Button>
+                    {index === 0 ? (
+                      <Button
+                        nativeButton={false}
+                        render={<Link href="/shops" />}
+                        variant="ghost"
+                      >
+                        Xem gian hàng
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="relative h-24 w-full max-w-88 justify-self-center sm:h-40 sm:max-w-108 sm:justify-self-end lg:h-52">
+                <div className="relative hidden h-44 w-full max-w-88 justify-self-end sm:block lg:h-52">
                   <Image
                     src={banner.image}
                     alt=""

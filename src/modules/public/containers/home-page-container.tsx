@@ -1,6 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react"
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -14,13 +21,11 @@ import {
   CircleDollarSignIcon,
   LayoutGridIcon,
   PackageCheckIcon,
-  PackageSearchIcon,
   RotateCcwIcon,
   RotateCwIcon,
   ShoppingBagIcon,
   SlidersHorizontalIcon,
   StarIcon,
-  StoreIcon,
   TagIcon,
   TicketPercentIcon,
 } from "lucide-react"
@@ -35,28 +40,18 @@ import type {
 import { AppSelect } from "@/components/app-select"
 import { EmptyState } from "@/components/layout/empty-state"
 import NotFound from "@/components/layout/page-not-found"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
+  CardDescription,
   CardFooter,
+  CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Field,
   FieldError,
@@ -77,6 +72,7 @@ import {
 } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { QueryPlaceholder, useApiQuery } from "@/hooks/use-api-query"
+import { formatCurrency } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { HomeBannerCarousel } from "@/modules/public/components/home-banner-carousel"
 import { ProductCard } from "@/modules/public/components/product-card"
@@ -173,82 +169,43 @@ function CatalogCategories({
   search: string
   filters: CatalogFilterInput
 }) {
+  if (categories.length === 0) return null
   const options = ["", ...categories]
-  const desktopCategoryOptions = options.map((item) => (
-    <Button
-      key={item}
-      nativeButton={false}
-      render={
-        <Link
-          href={catalogUrl({ category: item, search, filters })}
-          prefetch={false}
-          aria-current={item === category ? "page" : undefined}
-        />
-      }
-      size="sm"
-      variant={item === category ? "secondary" : "ghost"}
-      className="w-full min-w-0 justify-start"
-    >
-      <CatalogCategoryIcon category={item} />
-      <span className="truncate">{item || "Tất cả sản phẩm"}</span>
-      {item === category ? (
-        <CheckIcon aria-hidden="true" className="ml-auto" />
-      ) : null}
-    </Button>
-  ))
 
   return (
-    <nav aria-label="Danh mục sản phẩm" className="min-w-0">
-      <div className="hidden flex-col gap-2 lg:flex">
+    <Card size="sm" className="gap-3">
+      <CardHeader>
         <CardTitle as="h2" className="flex items-center gap-2">
           <LayoutGridIcon aria-hidden="true" className="size-4 text-primary" />
-          Danh mục
+          Mua sắm theo danh mục
         </CardTitle>
-        <div className="-m-1 flex max-h-48 min-w-0 flex-col gap-1 overflow-y-auto p-1">
-          {desktopCategoryOptions}
-        </div>
-      </div>
-      <div className="min-w-0 lg:hidden">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                size="sm"
-                variant={category ? "secondary" : "outline"}
-                className="w-full min-w-0 justify-start max-sm:px-2"
-                aria-label={
-                  category ? `Danh mục hiện tại: ${category}` : "Danh mục"
-                }
-              />
-            }
-          >
-            <CatalogCategoryIcon category={category} />
-            <span className="truncate">{category || "Danh mục"}</span>
-            <ChevronDownIcon aria-hidden="true" className="ml-auto" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-64 max-w-[calc(100vw-2rem)]">
+      </CardHeader>
+      <CardContent>
+        <nav aria-label="Danh mục sản phẩm" className="min-w-0">
+          <ul className="-m-1 flex gap-2 overflow-x-auto p-1">
             {options.map((item) => (
-              <DropdownMenuItem
-                key={item}
-                render={
-                  <Link
-                    href={catalogUrl({ category: item, search, filters })}
-                    aria-current={item === category ? "true" : undefined}
-                    prefetch={false}
-                  />
-                }
-              >
-                <CatalogCategoryIcon category={item} />
-                <span className="min-w-0 flex-1 wrap-anywhere">
+              <li key={item} className="shrink-0">
+                <Button
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href={catalogUrl({ category: item, search, filters })}
+                      prefetch={false}
+                      aria-current={item === category ? "page" : undefined}
+                    />
+                  }
+                  variant={item === category ? "default" : "outline"}
+                  className="rounded-full"
+                >
+                  <CatalogCategoryIcon category={item} />
                   {item || "Tất cả sản phẩm"}
-                </span>
-                {item === category ? <CheckIcon aria-hidden="true" /> : null}
-              </DropdownMenuItem>
+                </Button>
+              </li>
             ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </nav>
+          </ul>
+        </nav>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -263,21 +220,20 @@ function priceValue(value: string): number | undefined {
 }
 
 function CatalogControls({
-  categories,
   category,
   search,
   filters,
-  shops,
 }: {
-  categories: string[]
   category: string
   search: string
   filters: HomeCatalogFilters
-  shops: FeaturedShop[]
 }) {
   const router = useRouter()
   const current = filterInput(filters)
-  const currentCount = activeProductFilterCount(current)
+  const currentCount = activeProductFilterCount({
+    ...current,
+    sort: "recommended",
+  })
   const [draft, setDraft] = useState(current)
   const [minPrice, setMinPrice] = useState(
     current.minPrice === undefined ? "" : String(current.minPrice)
@@ -288,6 +244,7 @@ function CatalogControls({
   const [priceError, setPriceError] = useState("")
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const displayed = filtersOpen ? draft : current
 
   const navigate = (next: CatalogFilterInput) => {
     startTransition(() => {
@@ -325,45 +282,92 @@ function CatalogControls({
   }
 
   return (
-    <Card
-      size="sm"
-      className="sticky top-32 z-30 max-h-[max(5rem,calc(50svh-4rem))] gap-3 overflow-y-auto py-3 sm:top-20 sm:max-h-[max(5rem,calc(50svh-2.5rem))] lg:top-24 lg:max-h-[calc(100svh-7rem)]"
-    >
-      <CardContent className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 lg:flex lg:flex-col lg:items-stretch">
-        <CatalogCategories
-          categories={categories}
-          category={category}
-          search={search}
-          filters={current}
-        />
-        <Button
-          size="sm"
-          type="button"
-          variant="outline"
-          aria-controls="catalog-product-filters"
-          aria-expanded={filtersOpen}
-          onClick={() => setFiltersOpen((value) => !value)}
-          className="lg:self-stretch"
+    <Card size="sm" className="gap-0 py-3">
+      <CardContent className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="flex min-w-0 flex-wrap items-center gap-1"
+          aria-label="Lọc nhanh"
         >
-          <SlidersHorizontalIcon aria-hidden="true" />
-          Bộ lọc
-          {currentCount > 0 ? (
-            <Badge variant="secondary">{currentCount}</Badge>
+          {(
+            [
+              { key: "onSale", label: "Đang giảm giá", icon: BadgePercentIcon },
+              { key: "inStock", label: "Còn hàng", icon: PackageCheckIcon },
+              { key: "liked", label: "Đánh giá tốt", icon: StarIcon },
+            ] as const
+          ).map(({ key, label, icon: Icon }) => (
+            <Button
+              key={key}
+              size="sm"
+              variant="filter"
+              aria-pressed={displayed[key]}
+              disabled={isPending}
+              onClick={() => {
+                const next = { ...displayed, [key]: !displayed[key] }
+                if (filtersOpen) setDraft(next)
+                else navigate(next)
+              }}
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </Button>
+          ))}
+          {current.minPrice !== undefined || current.maxPrice !== undefined ? (
+            <Badge
+              variant="secondary"
+              className="h-auto py-1.5 whitespace-normal"
+            >
+              {current.maxPrice === undefined
+                ? `Từ ${formatCurrency(current.minPrice ?? 0)}`
+                : current.minPrice === undefined
+                  ? `Đến ${formatCurrency(current.maxPrice)}`
+                  : `${formatCurrency(current.minPrice)} – ${formatCurrency(current.maxPrice)}`}
+            </Badge>
           ) : null}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className={cn(
-              "transition-transform lg:ml-auto",
-              filtersOpen && "rotate-180"
-            )}
+        </div>
+        <div className="flex min-w-0 items-center gap-2 max-[359px]:flex-wrap lg:shrink-0">
+          <AppSelect
+            id="catalog-sort"
+            aria-label="Sắp xếp sản phẩm"
+            placeholder="Chọn cách sắp xếp"
+            options={catalogSortOptions}
+            startIcon={<ArrowUpDownIcon />}
+            value={displayed.sort}
+            onValueChange={(sort) => {
+              const next = { ...displayed, sort: sort as CatalogSort }
+              if (filtersOpen) setDraft(next)
+              else navigate(next)
+            }}
+            disabled={isPending}
+            className="flex-1 max-[359px]:basis-full lg:w-52"
           />
-        </Button>
+          <Button
+            type="button"
+            className="max-[359px]:w-full"
+            variant={filtersOpen || currentCount > 0 ? "secondary" : "outline"}
+            aria-controls="catalog-product-filters"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((value) => !value)}
+          >
+            <SlidersHorizontalIcon aria-hidden="true" />
+            Bộ lọc
+            {currentCount > 0 ? (
+              <Badge variant="outline">{currentCount}</Badge>
+            ) : null}
+            <ChevronDownIcon
+              aria-hidden="true"
+              className={cn(
+                "transition-transform",
+                filtersOpen && "rotate-180"
+              )}
+            />
+          </Button>
+        </div>
       </CardContent>
       <form
         id="catalog-product-filters"
         aria-label="Bộ lọc sản phẩm"
         className={cn(
-          "flex flex-col gap-3 border-t pt-3",
+          "mt-3 flex flex-col gap-4 border-t pt-4",
           !filtersOpen && "hidden"
         )}
         onSubmit={(event) => {
@@ -372,25 +376,10 @@ function CatalogControls({
         }}
       >
         <CardContent>
-          <FieldGroup className="gap-4">
-            <Field className="gap-2">
-              <FieldLabel htmlFor="catalog-sort">Sắp xếp theo</FieldLabel>
-              <AppSelect
-                id="catalog-sort"
-                options={catalogSortOptions}
-                placeholder="Chọn cách sắp xếp"
-                size="sm"
-                startIcon={<ArrowUpDownIcon />}
-                value={draft.sort}
-                onValueChange={(sort) =>
-                  setDraft((value) => ({
-                    ...value,
-                    sort: sort as CatalogSort,
-                  }))
-                }
-              />
-            </Field>
-
+          <p className="text-sm text-muted-foreground">
+            Chọn điều kiện rồi bấm Áp dụng để cập nhật sản phẩm.
+          </p>
+          <FieldGroup className="grid gap-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <Field className="gap-2" data-invalid={Boolean(priceError)}>
               <FieldTitle>
                 <CircleDollarSignIcon
@@ -399,10 +388,13 @@ function CatalogControls({
                 />
                 Khoảng giá
               </FieldTitle>
-              <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Input
                   aria-label="Giá tối thiểu"
                   aria-invalid={Boolean(priceError)}
+                  aria-describedby={
+                    priceError ? "catalog-price-error" : undefined
+                  }
                   className="h-11"
                   inputMode="numeric"
                   min={0}
@@ -414,6 +406,9 @@ function CatalogControls({
                 <Input
                   aria-label="Giá tối đa"
                   aria-invalid={Boolean(priceError)}
+                  aria-describedby={
+                    priceError ? "catalog-price-error" : undefined
+                  }
                   className="h-11"
                   inputMode="numeric"
                   min={0}
@@ -437,8 +432,8 @@ function CatalogControls({
                   return (
                     <Button
                       key={preset.label}
-                      className="h-auto min-h-7 px-2 py-1 text-[11px] whitespace-normal"
-                      size="xs"
+                      className="h-auto min-h-9 px-3 py-1.5 text-xs whitespace-normal"
+                      size="sm"
                       type="button"
                       variant={selected ? "secondary" : "outline"}
                       onClick={() => {
@@ -460,13 +455,11 @@ function CatalogControls({
                   )
                 })}
               </div>
-              <FieldError className="text-xs">{priceError}</FieldError>
+              <FieldError id="catalog-price-error">{priceError}</FieldError>
             </Field>
 
-            <FieldSet className="gap-3 border-t pt-3">
-              <FieldLegend className="sr-only" variant="label">
-                Tình trạng sản phẩm
-              </FieldLegend>
+            <FieldSet className="gap-3 border-t pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5">
+              <FieldLegend variant="label">Tình trạng sản phẩm</FieldLegend>
               {[
                 {
                   id: "catalog-in-stock",
@@ -516,7 +509,7 @@ function CatalogControls({
             </FieldSet>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="grid grid-cols-2 gap-2 border-t">
+        <CardFooter className="justify-end gap-2 border-t">
           <Button
             disabled={isPending}
             size="sm"
@@ -537,45 +530,88 @@ function CatalogControls({
           </Button>
         </CardFooter>
       </form>
-      <FeaturedShops shops={shops} />
     </Card>
   )
 }
 
 function FeaturedShops({ shops }: { shops: FeaturedShop[] }) {
+  if (shops.length === 0) return null
+
   return (
-    <section aria-labelledby="featured-shops-heading" className="border-t pt-2">
-      <CardContent className="gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-2">
+    <section aria-labelledby="featured-shops-heading" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
           <CardTitle
             as="h2"
             id="featured-shops-heading"
-            className="flex items-center gap-2"
+            className="text-xl sm:text-2xl"
           >
-            <StoreIcon aria-hidden="true" className="size-4 text-primary" />
             Shop nổi bật
           </CardTitle>
-          <Button
-            nativeButton={false}
-            render={<Link href="/shops" />}
-            size="xs"
-            variant="link"
-            className="px-0"
-          >
-            Xem thêm shop
-            <ArrowRightIcon aria-hidden="true" />
-          </Button>
+          <p className="text-sm text-muted-foreground">
+            Khám phá thêm những gian hàng trên Deal Hay.
+          </p>
         </div>
-        {shops.length > 0 ? (
-          <ul className="flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 lg:max-h-48 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
-            {shops.map((shop) => (
-              <li key={shop.code} className="w-44 shrink-0 lg:w-full">
-                <PublicShopCard shop={shop} compact />
-              </li>
+        <Button
+          nativeButton={false}
+          render={<Link href="/shops" />}
+          size="sm"
+          variant="ghost"
+        >
+          Xem thêm shop
+          <ArrowRightIcon aria-hidden="true" />
+        </Button>
+      </div>
+      <ul className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shops.map((shop) => (
+          <li key={shop.code} className="min-w-0">
+            <PublicShopCard shop={shop} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function ShoppingGuide() {
+  return (
+    <section
+      id="cach-thuc-hoat-dong"
+      aria-labelledby="shopping-guide-heading"
+      className="scroll-mt-36 sm:scroll-mt-24"
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle as="h2" id="shopping-guide-heading" className="text-lg">
+            Mua sắm dễ dàng trên Deal Hay
+          </CardTitle>
+          <CardDescription>
+            Chọn món bạn thích, kiểm tra ưu đãi và đặt hàng.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ItemGroup className="grid gap-3 md:grid-cols-3">
+            {shoppingSteps.map(({ icon: Icon, title, description }, index) => (
+              <Item
+                key={title}
+                size="sm"
+                variant="muted"
+                className="flex-nowrap items-start"
+              >
+                <ItemMedia variant="icon" className="text-primary">
+                  <Icon aria-hidden="true" />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle className="line-clamp-none">
+                    {index + 1}. {title}
+                  </ItemTitle>
+                  <ItemDescription>{description}</ItemDescription>
+                </ItemContent>
+              </Item>
             ))}
-          </ul>
-        ) : null}
-      </CardContent>
+          </ItemGroup>
+        </CardContent>
+      </Card>
     </section>
   )
 }
@@ -586,12 +622,14 @@ function InfiniteProductCatalog({
   title,
   headingAs,
   filtered,
+  controls,
 }: {
   initialProducts: HomeResponse["products"]
   request: Omit<HomeCatalogRequest, "page">
   title: string
   headingAs: "h1" | "h2"
   filtered: boolean
+  controls: ReactNode
 }) {
   const [items, setItems] = useState(initialProducts.data)
   const [currentPage, setCurrentPage] = useState(initialProducts.current_page)
@@ -663,17 +701,13 @@ function InfiniteProductCatalog({
 
   return (
     <section className="min-w-0 space-y-4" aria-labelledby="products-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <CardTitle
             as={headingAs}
             id="products-heading"
-            className="flex items-center gap-2 font-heading text-xl font-semibold tracking-tight wrap-anywhere sm:text-2xl"
+            className="font-heading text-xl font-semibold tracking-tight wrap-anywhere sm:text-2xl"
           >
-            <PackageSearchIcon
-              aria-hidden="true"
-              className="size-5 shrink-0 text-primary sm:size-6"
-            />
             {title}
           </CardTitle>
           <p aria-live="polite" className="text-sm text-muted-foreground">
@@ -695,12 +729,15 @@ function InfiniteProductCatalog({
         ) : null}
       </div>
 
+      {controls}
+
       {items.length > 0 ? (
         <>
           <div
             className={cn(
-              "grid gap-4",
-              !singleProduct && "grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3"
+              "grid gap-3 sm:gap-4",
+              !singleProduct &&
+                "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5"
             )}
           >
             {items.map((product, index) => (
@@ -708,6 +745,7 @@ function InfiniteProductCatalog({
                 key={product.id}
                 cartShopCode={product.shop.code}
                 layout={singleProduct ? "single" : "grid"}
+                headingAs={headingAs === "h1" ? "h2" : "h3"}
                 eyebrow={product.shop.name}
                 href={productHref(product)}
                 priorityImage={index === 0}
@@ -762,6 +800,16 @@ function InfiniteProductCatalog({
               ? "Thử thay đổi khoảng giá, điều kiện lọc hoặc danh mục."
               : "Các sản phẩm đang bán sẽ xuất hiện tại đây."
           }
+          action={
+            <Button
+              nativeButton={false}
+              render={<Link href={filtered ? "/" : "/shops"} />}
+              variant="outline"
+            >
+              {filtered ? "Xem tất cả sản phẩm" : "Khám phá gian hàng"}
+              <ArrowRightIcon aria-hidden="true" />
+            </Button>
+          }
         />
       )}
     </section>
@@ -806,7 +854,16 @@ export function HomePageContainer({
   )
 
   const data = query.data ?? initialData
-  if (!data) return <QueryPlaceholder error={query.error} />
+  if (!data)
+    return (
+      <div className="min-w-0 space-y-6 sm:space-y-8">
+        {canPersonalize ? <HomeBannerCarousel /> : null}
+        <div id="san-pham" className="scroll-mt-36 sm:scroll-mt-24">
+          <QueryPlaceholder error={query.error} />
+        </div>
+        {canPersonalize ? <ShoppingGuide /> : null}
+      </div>
+    )
   if (categorySlug && data.filters.category === "") return <NotFound />
 
   const activeCategory = data.filters.category
@@ -837,7 +894,7 @@ export function HomePageContainer({
   const productTitle = activeSearch
     ? `Kết quả cho “${activeSearch}”`
     : activeCategory ||
-      (data.personalized ? "Sản phẩm dành cho bạn" : "Tất cả sản phẩm")
+      (data.personalized ? "Sản phẩm dành cho bạn" : "Khám phá sản phẩm")
 
   return (
     <div
@@ -846,20 +903,16 @@ export function HomePageContainer({
     >
       {isFirstBrowsePage ? <HomeBannerCarousel /> : null}
 
-      <div
-        id="san-pham"
-        className="grid min-w-0 scroll-mt-32 items-start gap-4 sm:scroll-mt-20 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6"
-      >
-        <CatalogControls
-          key={catalogKey}
-          categories={
-            publicCategories ?? initialData?.categories ?? data.categories
-          }
-          category={activeCategory}
-          search={activeSearch}
-          filters={data.filters}
-          shops={data.featuredShops}
-        />
+      <CatalogCategories
+        categories={
+          publicCategories ?? initialData?.categories ?? data.categories
+        }
+        category={activeCategory}
+        search={activeSearch}
+        filters={activeFilters}
+      />
+
+      <div id="san-pham" className="min-w-0 scroll-mt-36 sm:scroll-mt-24">
         <InfiniteProductCatalog
           key={productFeedKey}
           initialProducts={products}
@@ -867,41 +920,20 @@ export function HomePageContainer({
           title={productTitle}
           headingAs={isFirstBrowsePage ? "h2" : "h1"}
           filtered={filtered}
+          controls={
+            <CatalogControls
+              key={catalogKey}
+              category={activeCategory}
+              search={activeSearch}
+              filters={data.filters}
+            />
+          }
         />
       </div>
 
-      {isFirstBrowsePage ? (
-        <Accordion
-          id="cach-thuc-hoat-dong"
-          className="scroll-mt-32 border-t sm:scroll-mt-20"
-        >
-          <AccordionItem value="shopping-guide">
-            <AccordionTrigger>Cách mua hàng</AccordionTrigger>
-            <AccordionContent>
-              <p className="text-muted-foreground">
-                Chọn sản phẩm và áp dụng ưu đãi do cửa hàng cung cấp.
-              </p>
-              <ItemGroup className="grid gap-2 md:grid-cols-3">
-                {shoppingSteps.map(({ icon: Icon, title, description }) => (
-                  <Item
-                    key={title}
-                    size="sm"
-                    className="flex-nowrap items-start"
-                  >
-                    <ItemMedia variant="icon" className="text-primary">
-                      <Icon aria-hidden="true" />
-                    </ItemMedia>
-                    <ItemContent className="min-w-0">
-                      <ItemTitle>{title}</ItemTitle>
-                      <ItemDescription>{description}</ItemDescription>
-                    </ItemContent>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      ) : null}
+      <FeaturedShops shops={data.featuredShops} />
+
+      {isFirstBrowsePage ? <ShoppingGuide /> : null}
     </div>
   )
 }

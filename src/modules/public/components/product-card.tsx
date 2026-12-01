@@ -19,6 +19,7 @@ type ProductCardProps = {
   layout?: "default" | "grid" | "single"
   priorityImage?: boolean
   cartShopCode?: string
+  headingAs?: "h2" | "h3"
 }
 
 export function ProductCard({
@@ -29,17 +30,19 @@ export function ProductCard({
   layout = "default",
   priorityImage = false,
   cartShopCode,
+  headingAs: ProductTitle = "h3",
 }: ProductCardProps) {
   const { salePrice, originalPrice } = productPricing(product)
   const compact = layout !== "default"
   const single = layout === "single"
-  const ProductTitle = compact ? "h2" : "h3"
   const className = cn(
     "group block min-w-0 rounded-xl",
     single && "w-full max-w-sm sm:max-w-80"
   )
-  const actionClassName =
-    "h-auto min-h-9 min-w-0 gap-1 px-2 py-1.5 text-center text-xs whitespace-normal sm:text-sm"
+  const actionClassName = cn(
+    "h-auto min-h-9 min-w-0 gap-1 px-2 py-1.5 text-center text-xs whitespace-normal sm:text-sm",
+    compact && "min-h-10 leading-snug"
+  )
 
   const body = (
     <>
@@ -59,7 +62,7 @@ export function ProductCard({
             {
               single:
                 "(min-width: 640px) 320px, (min-width: 416px) 384px, calc(100vw - 2rem)",
-              grid: "(min-width: 1280px) 230px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw",
+              grid: "(min-width: 1536px) 282px, (min-width: 1024px) calc((100vw - 7rem) / 4), (min-width: 640px) calc((100vw - 5rem) / 3), calc((100vw - 3rem) / 2)",
               default:
                 "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw",
             }[layout]
@@ -85,6 +88,7 @@ export function ProductCard({
         className={cn(
           "min-w-0 flex-1 gap-2",
           cartShopCode ? "py-3" : "p-3",
+          compact && cartShopCode && "px-3",
           !compact && !cartShopCode && "sm:p-4",
           single && "sm:py-4"
         )}
@@ -161,7 +165,12 @@ export function ProductCard({
         body
       )}
       {cartShopCode ? (
-        <CardFooter className="grid auto-rows-fr grid-cols-1 items-stretch gap-2 border-t pb-4">
+        <CardFooter
+          className={cn(
+            "grid auto-rows-fr grid-cols-1 items-stretch gap-2 border-t pb-4",
+            compact && "px-3 pt-3 pb-3"
+          )}
+        >
           <Button
             size="sm"
             variant="outline"
