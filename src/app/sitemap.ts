@@ -9,7 +9,8 @@ import { catalogCategorySlug } from "@/modules/public/lib/catalog-url"
 export const dynamic = "force-dynamic"
 
 const MAX_CATALOG_PAGES = 50
-const MAX_SHOP_REQUESTS = 32
+const MAX_SHOPS = 32
+const MAX_SHOP_PRODUCT_PAGES = 5
 const CATALOG_BUDGET_MS = 4_000
 
 function pathSegment(value: unknown): string | null {
@@ -84,21 +85,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const result of results)
         if (result.status === "fulfilled") addHome(result.value)
     }
-    const publicShops = [...shops].slice(0, MAX_SHOP_REQUESTS)
-    for (
-      let index = 0;
-      index < publicShops.length && !signal.aborted;
-      index += 4
-    ) {
+    const shopPages = [...shops]
+      .slice(0, MAX_SHOPS)
+      .map((code) => ({ code, page: 1 }))
+    while (shopPages.length > 0 && !signal.aborted) {
+      const batch = shopPages.splice(0, 4)
       const results = await Promise.allSettled(
-        publicShops
-          .slice(index, index + 4)
-          .map((code) => request<ShopResponse>(`/shops/${code}`))
+        batch.map(({ code, page }) =>
+          request<ShopResponse>(`/shops/${code}`, page)
+        )
       )
-      for (const result of results) {
+      for (const [index, result] of results.entries()) {
         if (result.status !== "fulfilled") continue
         for (const product of result.value.products ?? [])
           addProduct(result.value.shop?.code, product.slug)
+        if (batch[index].page === 1) {
+          const last = Math.min(
+            MAX_SHOP_PRODUCT_PAGES,
+            Math.max(1, Number(result.value.product_pagination?.last_page) || 1)
+          )
+          for (let page = 2; page <= last; page++) {
+            shopPages.push({ code: batch[index].code, page })
+          }
+        }
       }
     }
   } catch {

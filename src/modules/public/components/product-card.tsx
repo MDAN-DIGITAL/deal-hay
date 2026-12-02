@@ -19,7 +19,7 @@ type ProductCardProps = {
   layout?: "default" | "grid" | "single"
   priorityImage?: boolean
   cartShopCode?: string
-  headingAs?: "h2" | "h3"
+  headingAs?: "h2" | "h3" | "h4"
 }
 
 export function ProductCard({

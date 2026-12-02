@@ -1,7 +1,8 @@
 "use client"
 
-import { useApiQuery, QueryPlaceholder } from "@/hooks/use-api-query"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { useState } from "react"
 import {
   BadgeCheckIcon,
   HeartIcon,
@@ -14,6 +15,8 @@ import {
 } from "lucide-react"
 
 import { getShop } from "@/api/catalog/queries"
+import { ApiError } from "@/api/client"
+import type { ShopResponse } from "@/api/catalog/types"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -28,17 +31,47 @@ import { Separator } from "@/components/ui/separator"
 import { StatCard } from "@/components/ui/section"
 import { buttonVariants } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
+import { useApiQuery, QueryPlaceholder } from "@/hooks/use-api-query"
+import { routeQueryValue } from "@/lib/route-query"
+import { getSessionId } from "@/lib/session"
 import { ShopCategoryFilter } from "@/modules/public/components/shop-category-filter"
 import { ShopOffers } from "@/modules/public/components/shop-offers"
 import { ShopEngagement } from "@/modules/public/components/shop-engagement"
+import { catalogPage, catalogSearch } from "@/modules/public/lib/catalog-query"
 
 export function ShopPageContainer({ shopUserCode }: { shopUserCode: string }) {
-  const { data, error } = useApiQuery(
-    JSON.stringify(["shop", shopUserCode]),
-    () => getShop(shopUserCode),
+  const searchParams = useSearchParams()
+  const category = catalogSearch(routeQueryValue(searchParams, "category"))
+  const page = catalogPage(routeQueryValue(searchParams, "page"))
+  const query = useApiQuery(
+    JSON.stringify(["shop", shopUserCode, category, page]),
+    () => getShop(shopUserCode, category, page),
     { revalidateOnMount: false }
   )
-  if (!data) return <QueryPlaceholder error={error} />
+  const sessionId = getSessionId()
+  const [previous, setPrevious] = useState<{
+    shopUserCode: string
+    sessionId: string | null
+    data: ShopResponse
+  }>()
+
+  if (query.data && previous?.data !== query.data) {
+    setPrevious({ shopUserCode, sessionId, data: query.data })
+  }
+
+  // Keep the shop header in place while the requested product page loads.
+  // A different shop, session or permanent error must not reuse that snapshot.
+  const canRetainHeader =
+    previous?.shopUserCode === shopUserCode &&
+    previous.sessionId === sessionId &&
+    !(
+      query.error instanceof ApiError &&
+      query.error.status >= 400 &&
+      query.error.status < 500
+    )
+  const data = query.data ?? (canRetainHeader ? previous?.data : undefined)
+
+  if (!data) return <QueryPlaceholder error={query.error} />
 
   const shopStats = [
     { icon: PackageIcon, value: data.shop.products_count, label: "Sản phẩm" },
@@ -156,18 +189,28 @@ export function ShopPageContainer({ shopUserCode }: { shopUserCode: string }) {
 
       <ShopOffers shopCode={shopUserCode} />
 
-      <section className="space-y-5">
+      <section
+        id="san-pham"
+        aria-labelledby="shop-products-heading"
+        className="scroll-mt-32 space-y-5 sm:scroll-mt-20"
+      >
         <div>
           <p className="mb-1 text-sm font-medium text-primary">
             Danh mục cửa hàng
           </p>
-          <h2 className="font-heading text-2xl font-semibold">
+          <h2
+            id="shop-products-heading"
+            className="font-heading text-2xl font-semibold"
+          >
             Sản phẩm đang bán
           </h2>
         </div>
         <ShopCategoryFilter
           categories={data.categories}
-          products={data.products}
+          products={query.data?.products}
+          pagination={query.data?.product_pagination}
+          activeCategory={category}
+          error={query.error}
           shopUserCode={shopUserCode}
         />
       </section>

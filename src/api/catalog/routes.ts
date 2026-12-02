@@ -1,5 +1,6 @@
 export const catalogRoutes = {
   home: "/",
+  discover: "/discover",
   categories: "/categories",
   shops: "/shops",
   shop: (shopUserCode: string) => `/shops/${shopUserCode}`,

@@ -30,17 +30,28 @@ import {
   TicketPercentIcon,
 } from "lucide-react"
 
-import { getCatalogCategories, getHome } from "@/api/catalog/queries"
+import {
+  getCatalogCategories,
+  getHome,
+  getShopDiscovery,
+} from "@/api/catalog/queries"
 import type {
   CatalogSort,
   HomeCatalogFilters,
   HomeCatalogRequest,
   HomeResponse,
+  ShopDiscoveryResponse,
 } from "@/api/catalog/types"
 import { AppSelect } from "@/components/app-select"
 import { EmptyState } from "@/components/layout/empty-state"
 import NotFound from "@/components/layout/page-not-found"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -76,9 +87,10 @@ import { formatCurrency } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { HomeBannerCarousel } from "@/modules/public/components/home-banner-carousel"
 import { ProductCard } from "@/modules/public/components/product-card"
-import { PublicShopCard } from "@/modules/public/components/public-shop-card"
+import { ShopDiscoveryFeed } from "@/modules/public/components/shop-discovery-feed"
+import { isShopDiscoveryRequest } from "@/modules/public/lib/public-catalog-query"
 import { catalogUrl } from "@/modules/public/lib/catalog-url"
-import type { FeaturedShop, HomeProduct } from "@/types/catalog"
+import type { HomeProduct } from "@/types/catalog"
 
 function CatalogCategoryIcon({ category }: { category: string }) {
   const Icon = category ? TagIcon : LayoutGridIcon
@@ -534,46 +546,48 @@ function CatalogControls({
   )
 }
 
-function FeaturedShops({ shops }: { shops: FeaturedShop[] }) {
-  if (shops.length === 0) return null
-
-  return (
-    <section aria-labelledby="featured-shops-heading" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <CardTitle
-            as="h2"
-            id="featured-shops-heading"
-            className="text-xl sm:text-2xl"
-          >
-            Shop nổi bật
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Khám phá thêm những gian hàng trên Deal Hay.
-          </p>
-        </div>
-        <Button
-          nativeButton={false}
-          render={<Link href="/shops" />}
+function ShoppingGuide({ compact = false }: { compact?: boolean } = {}) {
+  const steps = (
+    <ItemGroup className="grid gap-3 md:grid-cols-3">
+      {shoppingSteps.map(({ icon: Icon, title, description }, index) => (
+        <Item
+          key={title}
           size="sm"
-          variant="ghost"
+          variant="muted"
+          className="flex-nowrap items-start"
         >
-          Xem thêm shop
-          <ArrowRightIcon aria-hidden="true" />
-        </Button>
-      </div>
-      <ul className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {shops.map((shop) => (
-          <li key={shop.code} className="min-w-0">
-            <PublicShopCard shop={shop} />
-          </li>
-        ))}
-      </ul>
-    </section>
+          <ItemMedia variant="icon" className="text-primary">
+            <Icon aria-hidden="true" />
+          </ItemMedia>
+          <ItemContent className="min-w-0">
+            <ItemTitle className="line-clamp-none">
+              {index + 1}. {title}
+            </ItemTitle>
+            <ItemDescription>{description}</ItemDescription>
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
   )
-}
-
-function ShoppingGuide() {
+  if (compact)
+    return (
+      <section
+        id="cach-thuc-hoat-dong"
+        aria-label="Cách mua hàng"
+        className="scroll-mt-36 sm:scroll-mt-24"
+      >
+        <Card size="sm" className="py-0">
+          <Accordion>
+            <AccordionItem value="shopping-guide">
+              <AccordionTrigger className="px-4">
+                Mua sắm trên Deal Hay như thế nào?
+              </AccordionTrigger>
+              <AccordionContent className="px-4">{steps}</AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </Card>
+      </section>
+    )
   return (
     <section
       id="cach-thuc-hoat-dong"
@@ -589,28 +603,7 @@ function ShoppingGuide() {
             Chọn món bạn thích, kiểm tra ưu đãi và đặt hàng.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <ItemGroup className="grid gap-3 md:grid-cols-3">
-            {shoppingSteps.map(({ icon: Icon, title, description }, index) => (
-              <Item
-                key={title}
-                size="sm"
-                variant="muted"
-                className="flex-nowrap items-start"
-              >
-                <ItemMedia variant="icon" className="text-primary">
-                  <Icon aria-hidden="true" />
-                </ItemMedia>
-                <ItemContent className="min-w-0">
-                  <ItemTitle className="line-clamp-none">
-                    {index + 1}. {title}
-                  </ItemTitle>
-                  <ItemDescription>{description}</ItemDescription>
-                </ItemContent>
-              </Item>
-            ))}
-          </ItemGroup>
-        </CardContent>
+        <CardContent>{steps}</CardContent>
       </Card>
     </section>
   )
@@ -806,7 +799,7 @@ function InfiniteProductCatalog({
               render={<Link href={filtered ? "/" : "/shops"} />}
               variant="outline"
             >
-              {filtered ? "Xem tất cả sản phẩm" : "Khám phá gian hàng"}
+              {filtered ? "Về trang khám phá" : "Khám phá gian hàng"}
               <ArrowRightIcon aria-hidden="true" />
             </Button>
           }
@@ -816,7 +809,7 @@ function InfiniteProductCatalog({
   )
 }
 
-export function HomePageContainer({
+function ProductCatalogPageContainer({
   categorySlug,
   search,
   filters,
@@ -931,9 +924,97 @@ export function HomePageContainer({
         />
       </div>
 
-      <FeaturedShops shops={data.featuredShops} />
-
       {isFirstBrowsePage ? <ShoppingGuide /> : null}
+    </div>
+  )
+}
+
+type HomePageContainerProps = {
+  categorySlug?: string
+  search?: string
+  filters: CatalogFilterInput
+  initialData?: HomeResponse
+  initialError?: string
+  initialDiscovery?: ShopDiscoveryResponse
+  initialDiscoveryError?: string
+}
+
+export function HomePageContainer(props: HomePageContainerProps) {
+  if (
+    isShopDiscoveryRequest({
+      categorySlug: props.categorySlug,
+      q: props.search,
+      ...props.filters,
+    })
+  ) {
+    return (
+      <ShopDiscoveryHomePage
+        initialData={props.initialDiscovery}
+        initialError={props.initialDiscoveryError}
+      />
+    )
+  }
+  return <ProductCatalogPageContainer {...props} />
+}
+
+function ShopDiscoveryHomePage({
+  initialData,
+  initialError,
+}: {
+  initialData?: ShopDiscoveryResponse
+  initialError?: string
+}) {
+  const query = useApiQuery(
+    "home-shop-discovery-v2",
+    () => getShopDiscovery(),
+    {
+      initialData,
+      initialError,
+      revalidateOnMount: "authenticated",
+      sessionSensitive: true,
+    }
+  )
+  const { data: publicCategories } = useApiQuery(
+    "public-catalog-categories",
+    getCatalogCategories,
+    { sessionSensitive: false }
+  )
+  const data = query.data
+  const filters: HomeCatalogFilters = {
+    sort: "recommended",
+    min_price: null,
+    max_price: null,
+    in_stock: false,
+    on_sale: false,
+    liked: false,
+  }
+  return (
+    <div
+      className="min-w-0 space-y-6 sm:space-y-8"
+      data-catalog-content={data ? "ready" : undefined}
+    >
+      <HomeBannerCarousel />
+      <CatalogCategories
+        categories={publicCategories ?? data?.categories ?? []}
+        category=""
+        search=""
+        filters={filterInput(filters)}
+      />
+      <ShoppingGuide compact />
+      <div id="san-pham" className="min-w-0 scroll-mt-36 sm:scroll-mt-24">
+        {data ? (
+          <ShopDiscoveryFeed
+            key={JSON.stringify([data.personalized, data.shops])}
+            initialShops={data.shops}
+            personalized={data.personalized}
+            controls={
+              <CatalogControls category="" search="" filters={filters} />
+            }
+          />
+        ) : (
+          <QueryPlaceholder error={query.error} />
+        )}
+      </div>
     </div>
   )
 }

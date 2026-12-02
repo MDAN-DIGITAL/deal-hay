@@ -52,6 +52,19 @@ export type HomeResponse = {
   personalized?: boolean
 }
 
+export type DiscoveryShop = FeaturedShop & {
+  products: PublicProductSummary[]
+}
+
+export type ShopDiscoveryResponse = {
+  shops: PaginatedResponse<DiscoveryShop> & {
+    current_page: number
+    last_page: number
+  }
+  categories: string[]
+  personalized: boolean
+}
+
 export type PublicShopsResponse = {
   shops: PaginatedResponse<FeaturedShop>
   filters: { q: string }
@@ -60,9 +73,19 @@ export type PublicShopsResponse = {
 export type ShopResponse = {
   shop: PublicShop
   products: PublicProductSummary[]
+  product_pagination: ShopProductPagination
   categories: string[]
   metrics?: Record<string, unknown>
   viewerState?: Record<string, unknown>
+}
+
+export type ShopProductPagination = {
+  current_page: number
+  last_page: number
+  per_page: number
+  from: number | null
+  to: number | null
+  total: number
 }
 
 export type CheckoutProductResponse = {

@@ -1,8 +1,15 @@
 import { notFound } from "next/navigation"
 
-import { getPublicHome, PUBLIC_CATALOG_ERROR } from "@/api/catalog/server"
+import {
+  getPublicHome,
+  getPublicShopDiscovery,
+  PUBLIC_CATALOG_ERROR,
+} from "@/api/catalog/server"
 import { HomePageContainer } from "@/modules/public/containers/home-page-container"
-import type { ParsedPublicCatalogQuery } from "@/modules/public/lib/public-catalog-query"
+import {
+  isShopDiscoveryRequest,
+  type ParsedPublicCatalogQuery,
+} from "@/modules/public/lib/public-catalog-query"
 
 export async function PublicCatalogPage({
   query,
@@ -11,6 +18,22 @@ export async function PublicCatalogPage({
   query: ParsedPublicCatalogQuery
   categorySlug?: string
 }) {
+  if (
+    isShopDiscoveryRequest({ categorySlug, q: query.search, ...query.filters })
+  ) {
+    const result = await getPublicShopDiscovery()
+
+    return (
+      <HomePageContainer
+        filters={query.filters}
+        initialDiscovery={result.status === "ready" ? result.data : undefined}
+        initialDiscoveryError={
+          result.status === "ready" ? undefined : PUBLIC_CATALOG_ERROR
+        }
+      />
+    )
+  }
+
   const result = await getPublicHome({
     categorySlug,
     page: "1",

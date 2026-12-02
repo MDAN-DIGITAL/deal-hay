@@ -91,6 +91,8 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return
       if (event.key === "ArrowLeft") {
         event.preventDefault()
         scrollPrev()

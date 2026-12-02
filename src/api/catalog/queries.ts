@@ -7,7 +7,15 @@ import type {
   ProductResponse,
   PublicShopsResponse,
   ShopResponse,
+  ShopDiscoveryResponse,
 } from "@/api/catalog/types"
+
+export function getShopDiscovery(page = 1): Promise<ShopDiscoveryResponse> {
+  return apiFetch({
+    path: catalogRoutes.discover,
+    searchParams: { page, discovery_schema: 2 },
+  })
+}
 
 export async function getCatalogCategories(): Promise<string[]> {
   const { categories } = await apiFetch<{
@@ -57,7 +65,7 @@ export function getShop(
 ): Promise<ShopResponse> {
   return apiFetch({
     path: catalogRoutes.shop(shopUserCode),
-    searchParams: { category, page },
+    searchParams: { category, page, shop_schema: 2 },
   })
 }
 

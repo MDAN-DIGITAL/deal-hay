@@ -1,4 +1,7 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
+
+import PageLoading from "@/components/layout/page-loading"
 
 import { PublicShopPageContent } from "./content"
 
@@ -9,5 +12,9 @@ export function generateStaticParams() {
 }
 
 export default function ShopPage() {
-  return <PublicShopPageContent />
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <PublicShopPageContent />
+    </Suspense>
+  )
 }

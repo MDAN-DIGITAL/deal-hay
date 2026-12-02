@@ -18,6 +18,20 @@ export type PublicCatalogSearchParams = {
   liked?: string | string[]
 }
 
+export function isShopDiscoveryRequest(request: HomeCatalogRequest): boolean {
+  return (
+    !request.category &&
+    !request.categorySlug &&
+    !request.q &&
+    (!request.sort || request.sort === "recommended") &&
+    request.minPrice === undefined &&
+    request.maxPrice === undefined &&
+    !request.inStock &&
+    !request.onSale &&
+    !request.liked
+  )
+}
+
 export type ParsedPublicCatalogQuery = {
   search?: string
   filters: Required<
