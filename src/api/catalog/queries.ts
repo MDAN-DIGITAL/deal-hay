@@ -23,7 +23,6 @@ export async function getCatalogCategories(): Promise<string[]> {
   }>({
     path: catalogRoutes.categories,
     credentials: "omit",
-    cache: "default",
   })
   return categories.map(({ name }) => name)
 }
