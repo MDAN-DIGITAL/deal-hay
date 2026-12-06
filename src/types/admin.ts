@@ -31,6 +31,7 @@ export type AdminShopCategory = {
 export type AdminShopProduct = {
   id: string
   name: string
+  slug?: string
   category: string
   description: string | null
   price: number

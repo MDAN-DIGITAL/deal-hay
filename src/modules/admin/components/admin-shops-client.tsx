@@ -77,6 +77,7 @@ import {
   deleteShopProductSchema,
   type DeleteShopProductValues,
 } from "@/modules/admin/schemas/admin"
+import { productDetailHref } from "@/modules/public/lib/product-checkout"
 import type { AdminShop, AdminShopProduct } from "@/types/admin"
 import type { PaginatedResponse } from "@/types/common"
 
@@ -342,10 +343,34 @@ function ShopDetails({ shopId }: { shopId: string }) {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <ShopProductDeleteForm
-                        shopId={shop.id}
-                        product={product}
-                      />
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {shop.is_active && product.is_active && product.slug ? (
+                          <Button
+                            aria-label={`Xem sản phẩm ${product.name} (mở trong tab mới)`}
+                            variant="outline"
+                            size="sm"
+                            nativeButton={false}
+                            startIcon={<ExternalLinkIcon />}
+                            render={
+                              <Link
+                                href={productDetailHref(
+                                  shop.user_code,
+                                  product.slug
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                prefetch={false}
+                              />
+                            }
+                          >
+                            Xem sản phẩm
+                          </Button>
+                        ) : null}
+                        <ShopProductDeleteForm
+                          shopId={shop.id}
+                          product={product}
+                        />
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
