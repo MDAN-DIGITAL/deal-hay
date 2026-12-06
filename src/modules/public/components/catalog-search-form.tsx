@@ -1,9 +1,31 @@
+"use client"
+
 import Form from "next/form"
 import { SearchIcon } from "lucide-react"
+import { useFormStatus } from "react-dom"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { CATALOG_SEARCH_MAX_LENGTH } from "@/modules/public/lib/catalog-query"
+
+function SearchSubmit({ compact }: { compact: boolean }) {
+  const { pending } = useFormStatus()
+
+  return (
+    <Button
+      type="submit"
+      size={compact ? "search" : "default"}
+      aria-busy={pending}
+      disabled={pending}
+      startIcon={pending ? <Spinner /> : <SearchIcon />}
+    >
+      <span className={compact ? "sr-only lg:not-sr-only" : undefined}>
+        {pending ? "Đang tìm…" : "Tìm kiếm"}
+      </span>
+    </Button>
+  )
+}
 
 export function CatalogSearchForm({
   action,
@@ -29,28 +51,14 @@ export function CatalogSearchForm({
         autoComplete="off"
         aria-label={label}
         defaultValue={search}
+        enterKeyHint="search"
         maxLength={CATALOG_SEARCH_MAX_LENGTH}
         name="q"
         placeholder={placeholder}
         startIcon={<SearchIcon />}
         type="search"
       />
-      {compact ? (
-        <Button
-          aria-label="Tìm kiếm"
-          type="submit"
-          size="icon"
-          className="lg:hidden"
-        >
-          <SearchIcon aria-hidden="true" />
-        </Button>
-      ) : null}
-      <Button
-        type="submit"
-        className={compact ? "hidden lg:inline-flex" : undefined}
-      >
-        Tìm kiếm
-      </Button>
+      <SearchSubmit compact={compact} />
     </Form>
   )
 }

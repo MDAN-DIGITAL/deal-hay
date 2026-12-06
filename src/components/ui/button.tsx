@@ -38,6 +38,7 @@ const buttonVariants = cva(
         compact:
           "h-10 gap-1 px-1.5 text-xs sm:gap-1.5 sm:px-3 sm:text-sm [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-11 gap-2 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        search: "h-10 w-10 gap-2 lg:w-auto lg:px-4",
         wrap: "h-auto min-h-10 max-w-full gap-2 px-3 py-2 wrap-anywhere whitespace-normal",
         thumbnail: "h-auto w-16 overflow-hidden p-1 sm:w-20",
         icon: "size-10",
