@@ -63,7 +63,7 @@ export function getShop(
   page?: string
 ): Promise<ShopResponse> {
   return apiFetch({
-    path: catalogRoutes.shop(shopUserCode),
+    path: catalogRoutes.shop(encodeURIComponent(shopUserCode)),
     searchParams: { category, page, shop_schema: 2 },
   })
 }

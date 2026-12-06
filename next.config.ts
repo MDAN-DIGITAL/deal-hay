@@ -75,6 +75,8 @@ function securityHeaders(loopback = false) {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: false,
+  // Link preview crawlers need the final metadata in the initial head.
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: publicMediaPattern ? [publicMediaPattern] : [],
     qualities: [75],

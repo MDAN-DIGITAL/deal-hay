@@ -1,6 +1,10 @@
+import type { Metadata } from "next"
+
 import type { ProductResponse } from "@/api/catalog/types"
-import { apiAssetUrl } from "@/config/env"
+import { apiAssetUrl, env } from "@/config/env"
 import { SITE_URL } from "@/config/site"
+import { isPublicMediaAssetUrl } from "@/lib/public-media-url"
+import { productPricing } from "@/modules/public/lib/product-pricing"
 import { defaultProductVariant } from "@/modules/public/lib/variant-selection"
 
 export const SITE_NAME = "Deal Hay"
@@ -14,6 +18,74 @@ export function absoluteSiteUrl(path = "/"): string {
 
 export const BRAND_OPEN_GRAPH_IMAGE = absoluteSiteUrl("/dealhay-social.png")
 export const BRAND_TWITTER_IMAGE = BRAND_OPEN_GRAPH_IMAGE
+
+export function publicPageMetadata({
+  path,
+  title,
+  description,
+  image,
+  imageAlt,
+}: {
+  path: string
+  title: string
+  description: string
+  image?: string
+  imageAlt?: string
+}): Metadata {
+  const canonical = absoluteSiteUrl(path)
+  const socialTitle = `${title} | ${SITE_NAME}`
+  const alt = imageAlt ?? title
+  const shareImage =
+    image && isPublicMediaAssetUrl(image, env.API_URL)
+      ? new URL("/share-image.jpg", SITE_URL)
+      : undefined
+  if (shareImage && image) {
+    shareImage.searchParams.set("asset", new URL(image).pathname)
+  }
+  const images = [
+    ...(shareImage
+      ? [
+          {
+            url: shareImage.href,
+            alt,
+            width: 1200,
+            height: 630,
+            type: "image/jpeg",
+          },
+        ]
+      : image && image !== BRAND_OPEN_GRAPH_IMAGE
+        ? [{ url: image, alt }]
+        : []),
+    {
+      url: BRAND_OPEN_GRAPH_IMAGE,
+      width: 1200,
+      height: 630,
+      type: "image/png",
+      alt: SITE_NAME,
+    },
+  ]
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: SITE_NAME,
+      url: canonical,
+      title: socialTitle,
+      description,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      images: images.map(({ url, alt }) => ({ url, alt })),
+    },
+  }
+}
 
 export function shopPath(shopUserCode: string): string {
   return `/shops/${encodeURIComponent(shopUserCode)}`
@@ -29,10 +101,20 @@ export function seoImageUrl(value: string | null | undefined): string | null {
 
   try {
     const url = new URL(normalized)
+    const hasPublicPhotoQuery =
+      url.protocol === "https:" &&
+      !url.port &&
+      ((url.hostname === "images.pexels.com" &&
+        url.pathname.startsWith("/photos/")) ||
+        (url.hostname === "images.unsplash.com" &&
+          url.pathname.startsWith("/photo-"))) &&
+      Array.from(url.searchParams.keys()).every((parameter) =>
+        ["auto", "crop", "cs", "fit", "h", "q", "w"].includes(parameter)
+      )
     return ["http:", "https:"].includes(url.protocol) &&
       !url.username &&
       !url.password &&
-      !url.search &&
+      (!url.search || hasPublicPhotoQuery) &&
       !url.hash
       ? url.href
       : null
@@ -86,10 +168,10 @@ export function productStructuredData(
   const { product, shop } = data
   const shopUrl = absoluteSiteUrl(shopPath(shop.code))
   const selectedVariant = defaultProductVariant(product.variants)
-  const price = selectedVariant?.price ?? product.price
+  const { salePrice } = productPricing(product, selectedVariant)
   const inStock = selectedVariant
     ? selectedVariant.stock > 0
-    : product.stock > 0
+    : !product.has_variants && product.stock > 0
   const images = Array.from(
     new Set(
       [product.image_url, ...product.images.map((image) => image.image_url)]
@@ -103,10 +185,12 @@ export function productStructuredData(
     url: canonicalUrl,
     name: product.name,
     category: product.category,
-    offers: {
+  }
+  if (Number.isFinite(salePrice) && salePrice > 0) {
+    productNode.offers = {
       "@type": "Offer",
       url: canonicalUrl,
-      price: Number.isFinite(price) && price >= 0 ? price : product.price,
+      price: salePrice,
       priceCurrency: "VND",
       availability: inStock
         ? "https://schema.org/InStock"
@@ -116,7 +200,7 @@ export function productStructuredData(
         name: shop.name,
         url: shopUrl,
       },
-    },
+    }
   }
   const description = product.description?.trim().replace(/\s+/g, " ")
   if (description) productNode.description = description

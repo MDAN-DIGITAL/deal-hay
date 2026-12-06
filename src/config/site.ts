@@ -1,20 +1,11 @@
 type SiteEnvironment = {
   NEXT_PUBLIC_SITE_URL?: string
-  VERCEL_PROJECT_PRODUCTION_URL?: string
 }
 
-function parseOrigin(
-  value: string | undefined,
-  hostnameOnly = false
-): URL | null {
+function parseOrigin(value: string | undefined): URL | null {
   if (!value?.trim()) return null
   try {
-    const input = value.trim()
-    if (hostnameOnly && !input.includes("://") && /[\\/\s]/.test(input))
-      return null
-    const url = new URL(
-      hostnameOnly && !input.includes("://") ? `https://${input}` : input
-    )
+    const url = new URL(value.trim())
     if (
       !["http:", "https:"].includes(url.protocol) ||
       url.username ||
@@ -34,12 +25,10 @@ function parseOrigin(
 export function resolveSiteUrl(environment: SiteEnvironment): URL {
   return (
     parseOrigin(environment.NEXT_PUBLIC_SITE_URL) ??
-    parseOrigin(environment.VERCEL_PROJECT_PRODUCTION_URL, true) ??
-    new URL("https://dealhay.vercel.app")
+    new URL("https://dealhay.store")
   )
 }
 
 export const SITE_URL = resolveSiteUrl({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
 })

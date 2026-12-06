@@ -59,11 +59,9 @@ export const siteMetadata: Metadata = {
 export function SiteDocument({
   children,
   storefront,
-  serverRenderedPaths,
 }: Readonly<{
   children: React.ReactNode
   storefront?: boolean
-  serverRenderedPaths?: readonly string[]
 }>) {
   return (
     <html lang="vi" className={`antialiased ${siteFontVariables}`}>
@@ -74,7 +72,7 @@ export function SiteDocument({
               <Suspense fallback={null}>
                 <NavigationScroll />
               </Suspense>
-              <ClientRenderBoundary serverRenderedPaths={serverRenderedPaths}>
+              <ClientRenderBoundary storefront={storefront}>
                 <SiteShell storefront={storefront}>{children}</SiteShell>
               </ClientRenderBoundary>
               <Toaster position="top-right" />

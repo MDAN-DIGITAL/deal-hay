@@ -21,7 +21,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api
 
 Vercel dùng Root Directory `deal-hay`, preset Next.js và cùng biến `NEXT_PUBLIC_API_URL` trỏ tới API HTTPS thật. Biến này được đưa vào bundle khi build. Đổi địa chỉ cần build lại. `engines.node` chọn Node.js `26.x` cho build và Functions. Vercel tự quản lý các bản minor và patch. [Tài liệu phiên bản Node.js của Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 
-Đặt thêm `NEXT_PUBLIC_SITE_URL=https://ten-mien-chinh.example` cho origin canonical/sitemap. Nếu bỏ trống hoặc không hợp lệ, dùng `VERCEL_PROJECT_PRODUCTION_URL`, cuối cùng là `https://dealhay.vercel.app`.
+Canonical, sitemap và ảnh chia sẻ dùng `https://dealhay.store` theo mặc định. Đặt `NEXT_PUBLIC_SITE_URL` nếu triển khai lên một tên miền chính khác. Khi phát hành sitemap, triển khai `deal-hay-api` với endpoint `/api/sitemap` trước frontend. Sau khi triển khai, gửi `https://dealhay.store/sitemap.xml` trong Google Search Console và dùng URL Inspection cho trang chủ cùng các sản phẩm quan trọng.
 
 Mở frontend local tại `http://localhost:3000` để dùng cùng hostname với API. API phải cho phép origin frontend trong CORS; WSS phải cho phép cùng origin đó. R2/S3 cần bucket CORS cho phép frontend upload bằng URL PUT có thời hạn. Khóa storage, khóa ký ticket và service secret chỉ cấu hình ở API/WSS.
 

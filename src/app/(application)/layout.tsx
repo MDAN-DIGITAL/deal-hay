@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 export default function ApplicationLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <SiteDocument serverRenderedPaths={[]}>{children}</SiteDocument>
+  return <SiteDocument>{children}</SiteDocument>
 }

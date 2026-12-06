@@ -19,14 +19,22 @@ const ClientRenderContent = dynamic(
 
 export function ClientRenderBoundary({
   children,
-  serverRenderedPaths = [],
+  storefront = false,
 }: {
   children: ReactNode
-  serverRenderedPaths?: readonly string[]
+  storefront?: boolean
 }) {
   const pathname = usePathname()
 
-  if (serverRenderedPaths.includes(pathname)) return children
+  if (
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
+    (storefront &&
+      (pathname === "/" ||
+        /^\/categories\/[^/]+$/.test(pathname) ||
+        /^\/shops(?:\/[^/]+(?:\/products\/[^/]+)?)?$/.test(pathname)))
+  )
+    return children
 
   return <ClientRenderContent>{children}</ClientRenderContent>
 }

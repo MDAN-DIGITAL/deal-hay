@@ -8,7 +8,14 @@ import {
   type ApiRequestOptions,
 } from "@/api/client"
 import { catalogRoutes } from "@/api/catalog/routes"
-import type { HomeResponse, HomeCatalogRequest } from "@/api/catalog/types"
+import type {
+  HomeCatalogRequest,
+  HomeResponse,
+  ProductResponse,
+  PublicShopsResponse,
+  ShopResponse,
+} from "@/api/catalog/types"
+import { catalogCategorySlug } from "@/modules/public/lib/catalog-url"
 
 export type PublicCatalogResult<T> =
   | { status: "ready"; data: T }
@@ -35,6 +42,32 @@ function isHome(value: unknown): value is HomeResponse {
   )
 }
 
+function isShop(value: unknown): value is ShopResponse {
+  return (
+    object(value) &&
+    object(value.shop) &&
+    typeof value.shop.code === "string" &&
+    typeof value.shop.name === "string" &&
+    typeof value.shop.products_count === "number" &&
+    object(value.shop.viewer) &&
+    Array.isArray(value.products) &&
+    object(value.product_pagination) &&
+    typeof value.product_pagination.last_page === "number" &&
+    Array.isArray(value.categories)
+  )
+}
+
+function isShops(value: unknown): value is PublicShopsResponse {
+  return (
+    object(value) &&
+    object(value.shops) &&
+    Array.isArray(value.shops.data) &&
+    typeof value.shops.last_page === "number" &&
+    object(value.filters) &&
+    typeof value.filters.q === "string"
+  )
+}
+
 async function readPublicCatalog<T>(
   request: Pick<ApiRequestOptions, "path" | "searchParams">,
   valid: (value: unknown) => value is T
@@ -57,6 +90,48 @@ async function readPublicCatalog<T>(
 }
 
 // React cache deduplicates metadata/page reads only within the current request.
+export const getPublicShop = cache(
+  (shopUserCode: string, category?: string, page?: string) =>
+    readPublicCatalog(
+      {
+        path: catalogRoutes.shop(encodeURIComponent(shopUserCode)),
+        searchParams: { category, page, shop_schema: 2 },
+      },
+      isShop
+    )
+)
+
+export const getPublicShops = cache((q?: string, page?: string) =>
+  readPublicCatalog(
+    {
+      path: catalogRoutes.shops,
+      searchParams: { q, page, catalog_schema: 3 },
+    },
+    isShops
+  )
+)
+
+export const getPublicCategory = cache(async (slug: string) => {
+  const result = await readPublicCatalog(
+    { path: catalogRoutes.categories },
+    (value): value is { categories: Array<{ name: string }> } =>
+      object(value) &&
+      Array.isArray(value.categories) &&
+      value.categories.every(
+        (item) => object(item) && typeof item.name === "string"
+      )
+  )
+
+  if (result.status !== "ready") return result
+
+  const category = result.data.categories.find(
+    ({ name }) => catalogCategorySlug(name) === slug
+  )
+  return category
+    ? { status: "ready" as const, data: category }
+    : { status: "not-found" as const }
+})
+
 export const getPublicHome = cache(
   ({
     category,
@@ -88,5 +163,38 @@ export const getPublicHome = cache(
         },
       },
       isHome
+    )
+)
+
+function isProduct(value: unknown): value is ProductResponse {
+  return (
+    object(value) &&
+    object(value.shop) &&
+    typeof value.shop.code === "string" &&
+    typeof value.shop.name === "string" &&
+    object(value.product) &&
+    typeof value.product.id === "string" &&
+    typeof value.product.slug === "string" &&
+    typeof value.product.name === "string" &&
+    typeof value.product.price === "number" &&
+    Array.isArray(value.product.images) &&
+    Array.isArray(value.product.variants) &&
+    Array.isArray(value.product.options) &&
+    Array.isArray(value.relatedProducts) &&
+    Array.isArray(value.reviews) &&
+    object(value.reviewSummary)
+  )
+}
+
+export const getPublicProduct = cache(
+  (shopUserCode: string, productSlug: string) =>
+    readPublicCatalog(
+      {
+        path: catalogRoutes.product(
+          encodeURIComponent(shopUserCode),
+          encodeURIComponent(productSlug)
+        ),
+      },
+      isProduct
     )
 )

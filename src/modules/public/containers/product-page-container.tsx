@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { getProduct } from "@/api/catalog/queries"
+import type { ProductResponse } from "@/api/catalog/types"
 import { ImagePreview } from "@/components/image-preview"
 import { EmptyState } from "@/components/layout/empty-state"
 import { MARKETPLACE_PRODUCT_GRID_CLASS_NAME } from "@/components/layout/site-container"
@@ -34,12 +35,7 @@ import { Surface } from "@/components/ui/surface"
 import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import { formatDate } from "@/lib/format"
-import {
-  absoluteSiteUrl,
-  productPath,
-  productStructuredData,
-  serializeJsonLd,
-} from "@/lib/seo"
+import { productPath } from "@/lib/seo"
 import { ProductCard } from "@/modules/public/components/product-card"
 import { ProductDescriptionContent } from "@/modules/public/components/product-description-content"
 import { ProductGallery } from "@/modules/public/components/product-gallery"
@@ -48,33 +44,25 @@ import { ProductInteractions } from "@/modules/public/components/product-interac
 export function ProductPageContainer({
   shopUserCode,
   productSlug,
-  initialDiscountCode,
+  initialData,
   initialShopCouponCode,
   initialVariantId,
 }: {
   shopUserCode: string
   productSlug: string
-  initialDiscountCode?: string
+  initialData?: ProductResponse
   initialShopCouponCode?: string
   initialVariantId?: string
 }) {
   const { data, error } = useApiQuery(
     JSON.stringify(["product", shopUserCode, productSlug]),
     () => getProduct(shopUserCode, productSlug),
-    { revalidateOnMount: false }
+    { initialData, revalidateOnMount: "authenticated" }
   )
   if (!data) return <QueryPlaceholder error={error} />
 
-  const canonical = absoluteSiteUrl(productPath(shopUserCode, productSlug))
-
   return (
     <div className="min-w-0 space-y-10" data-catalog-content="ready">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(productStructuredData(data, canonical)),
-        }}
-      />
       <Breadcrumb>
         <BreadcrumbList className="min-w-0">
           <BreadcrumbItem>
@@ -114,7 +102,6 @@ export function ProductPageContainer({
           canReview={data.canReview}
           hasReview={Boolean(data.viewerReview)}
           viewerReview={data.viewerReview}
-          initialDiscountCode={initialDiscountCode}
           initialShopCouponCode={initialShopCouponCode}
           initialVariantId={initialVariantId}
         />

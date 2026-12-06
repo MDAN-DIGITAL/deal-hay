@@ -1,24 +1,29 @@
 "use client"
 
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
 
 import { getShopDiscovery, getShops } from "@/api/catalog/queries"
+import type { PublicShopsResponse } from "@/api/catalog/types"
 import { DataPagination } from "@/components/layout/data-pagination"
 import { EmptyState } from "@/components/layout/empty-state"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Typography } from "@/components/ui/typography"
 import { QueryPlaceholder, useApiQuery } from "@/hooks/use-api-query"
-import { routeQueryValue } from "@/lib/route-query"
 import { CatalogSearchForm } from "@/modules/public/components/catalog-search-form"
 import { PublicShopCard } from "@/modules/public/components/public-shop-card"
 import { ShopDiscoveryFeed } from "@/modules/public/components/shop-discovery-feed"
-import { catalogPage, catalogSearch } from "@/modules/public/lib/catalog-query"
 
-export function PublicShopsPageContainer() {
-  const searchParams = useSearchParams()
-  const discovering = routeQueryValue(searchParams, "view") === "discover"
-
+export function PublicShopsPageContainer({
+  discovering,
+  requestedSearch,
+  page,
+  initialData,
+}: {
+  discovering: boolean
+  requestedSearch?: string
+  page?: string
+  initialData?: PublicShopsResponse
+}) {
   return (
     <div
       id="danh-sach"
@@ -63,8 +68,10 @@ export function PublicShopsPageContainer() {
         <PublicShopDiscovery />
       ) : (
         <PublicShopDirectory
-          requestedSearch={catalogSearch(routeQueryValue(searchParams, "q"))}
-          page={catalogPage(routeQueryValue(searchParams, "page"))}
+          key={JSON.stringify([requestedSearch, page])}
+          requestedSearch={requestedSearch}
+          page={page}
+          initialData={initialData}
         />
       )}
     </div>
@@ -92,14 +99,16 @@ function PublicShopDiscovery() {
 function PublicShopDirectory({
   requestedSearch,
   page,
+  initialData,
 }: {
   requestedSearch?: string
   page?: string
+  initialData?: PublicShopsResponse
 }) {
   const query = useApiQuery(
     JSON.stringify(["public-shops", requestedSearch, page]),
     () => getShops(requestedSearch, page),
-    { sessionSensitive: false }
+    { initialData, revalidateOnMount: false, sessionSensitive: false }
   )
 
   if (!query.data) return <QueryPlaceholder error={query.error} />

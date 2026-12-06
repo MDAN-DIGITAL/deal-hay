@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import {
   BadgeCheckIcon,
@@ -32,21 +31,26 @@ import { Separator } from "@/components/ui/separator"
 import { buttonVariants } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
 import { useApiQuery, QueryPlaceholder } from "@/hooks/use-api-query"
-import { routeQueryValue } from "@/lib/route-query"
 import { getSessionId } from "@/lib/session"
 import { ShopCategoryFilter } from "@/modules/public/components/shop-category-filter"
 import { ShopOffers } from "@/modules/public/components/shop-offers"
 import { ShopEngagement } from "@/modules/public/components/shop-engagement"
-import { catalogPage, catalogSearch } from "@/modules/public/lib/catalog-query"
 
-export function ShopPageContainer({ shopUserCode }: { shopUserCode: string }) {
-  const searchParams = useSearchParams()
-  const category = catalogSearch(routeQueryValue(searchParams, "category"))
-  const page = catalogPage(routeQueryValue(searchParams, "page"))
+export function ShopPageContainer({
+  shopUserCode,
+  category,
+  page,
+  initialData,
+}: {
+  shopUserCode: string
+  category?: string
+  page?: string
+  initialData?: ShopResponse
+}) {
   const query = useApiQuery(
     JSON.stringify(["shop", shopUserCode, category, page]),
     () => getShop(shopUserCode, category, page),
-    { revalidateOnMount: false }
+    { initialData, revalidateOnMount: "authenticated" }
   )
   const sessionId = getSessionId()
   const [previous, setPrevious] = useState<{
