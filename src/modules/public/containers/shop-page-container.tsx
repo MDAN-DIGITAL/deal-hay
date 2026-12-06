@@ -27,8 +27,8 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
+import { Typography } from "@/components/ui/typography"
 import { Separator } from "@/components/ui/separator"
-import { StatCard } from "@/components/ui/section"
 import { buttonVariants } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
 import { useApiQuery, QueryPlaceholder } from "@/hooks/use-api-query"
@@ -102,86 +102,113 @@ export function ShopPageContainer({ shopUserCode }: { shopUserCode: string }) {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{data.shop.name}</BreadcrumbPage>
+            <BreadcrumbLink render={<Link href="/shops" />}>
+              Gian hàng
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="truncate">
+              {data.shop.name}
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
 
       <Card>
         <CardContent className="gap-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 items-start gap-3 md:items-center md:gap-4">
               <UserAvatar
-                className="size-16 shrink-0 sm:size-20"
                 name={data.shop.name}
                 size="lg"
                 src={data.shop.avatar_url}
               />
-              <div className="min-w-0 flex-1 pb-1">
+              <div className="min-w-0 space-y-2">
+                <Typography as="h1" variant="page" className="wrap-anywhere">
+                  {data.shop.name}
+                </Typography>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="min-w-0 font-heading text-2xl font-semibold wrap-anywhere sm:text-3xl">
-                    {data.shop.name}
-                  </h1>
-                  <BadgeCheckIcon className="size-5 shrink-0 text-primary" />
-                  <Badge variant="outline">
-                    <span
-                      className={
-                        data.shop.is_online
-                          ? "size-1.5 rounded-full bg-emerald-400"
-                          : "size-1.5 rounded-full bg-muted-foreground/50"
-                      }
-                    />
+                  <Badge
+                    variant={data.shop.is_online ? "success" : "secondary"}
+                  >
+                    <BadgeCheckIcon aria-hidden="true" />
                     {data.shop.is_online ? "Đang hoạt động" : "Ngoại tuyến"}
                   </Badge>
+                  {data.shop.address ? (
+                    <Typography
+                      variant="metadata"
+                      tone="muted"
+                      className="flex items-start gap-1"
+                    >
+                      <MapPinIcon
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                      />
+                      <span className="min-w-0 wrap-anywhere">
+                        {data.shop.address}
+                      </span>
+                    </Typography>
+                  ) : null}
                 </div>
-                <p className="mt-1.5 flex items-start gap-1.5 text-sm text-muted-foreground">
-                  <MapPinIcon className="mt-0.5 size-4 shrink-0" />{" "}
-                  <span className="min-w-0 wrap-anywhere">
-                    {data.shop.address || "Cửa hàng chưa cập nhật địa chỉ."}
-                  </span>
-                </p>
               </div>
+            </div>
+
+            <div className="flex min-w-0 flex-wrap gap-2 lg:max-w-md">
+              {data.shop.email ? (
+                <a
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "max-w-full min-w-0",
+                  })}
+                  href={`mailto:${data.shop.email}`}
+                  title={data.shop.email}
+                >
+                  <MailIcon aria-hidden="true" />
+                  <span className="min-w-0 truncate">{data.shop.email}</span>
+                </a>
+              ) : null}
+              {data.shop.phone_number ? (
+                <a
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "max-w-full min-w-0",
+                  })}
+                  href={`tel:${data.shop.phone_number}`}
+                >
+                  <PhoneIcon aria-hidden="true" />
+                  <span className="min-w-0 truncate">
+                    {data.shop.phone_number}
+                  </span>
+                </a>
+              ) : null}
             </div>
           </div>
 
           <Separator />
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {shopStats.map((stat) => (
-              <StatCard
-                key={stat.label}
-                icon={<stat.icon />}
-                value={stat.value}
-                label={stat.label}
-              />
+          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {shopStats.map(({ icon: Icon, label, value }) => (
+              <div key={label} className="min-w-0 space-y-1">
+                <Typography
+                  as="dt"
+                  variant="metadata"
+                  tone="muted"
+                  className="flex items-center gap-1.5"
+                >
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  {label}
+                </Typography>
+                <Typography as="dd" variant="store">
+                  {typeof value === "number"
+                    ? value.toLocaleString("vi-VN")
+                    : value}
+                </Typography>
+              </div>
             ))}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <a
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "max-w-full min-w-0",
-              })}
-              href={`mailto:${data.shop.email}`}
-              title={data.shop.email}
-            >
-              <MailIcon className="size-4" />
-              <span className="min-w-0 truncate">{data.shop.email}</span>
-            </a>
-            <a
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "max-w-full min-w-0",
-              })}
-              href={`tel:${data.shop.phone_number}`}
-            >
-              <PhoneIcon className="size-4" />
-              <span className="min-w-0 truncate">{data.shop.phone_number}</span>
-            </a>
-          </div>
+          </dl>
 
           <ShopEngagement shop={data.shop} />
         </CardContent>
@@ -192,19 +219,11 @@ export function ShopPageContainer({ shopUserCode }: { shopUserCode: string }) {
       <section
         id="san-pham"
         aria-labelledby="shop-products-heading"
-        className="scroll-mt-32 space-y-5 sm:scroll-mt-20"
+        className="scroll-mt-36 space-y-4 md:scroll-mt-28"
       >
-        <div>
-          <p className="mb-1 text-sm font-medium text-primary">
-            Danh mục cửa hàng
-          </p>
-          <h2
-            id="shop-products-heading"
-            className="font-heading text-2xl font-semibold"
-          >
-            Sản phẩm đang bán
-          </h2>
-        </div>
+        <Typography as="h2" variant="section" id="shop-products-heading">
+          Sản phẩm đang bán
+        </Typography>
         <ShopCategoryFilter
           categories={data.categories}
           products={query.data?.products}

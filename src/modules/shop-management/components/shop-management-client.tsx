@@ -1,6 +1,7 @@
 "use client"
 
 import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
@@ -382,15 +383,13 @@ function ReviewReplyForm({ review }: { review: ShopProductReview }) {
   })
 
   return (
-    <AccordionItem
-      className="rounded-xl border px-4"
-      value={`review-${review.id}`}
-    >
-      <AccordionTrigger className="items-center py-3 hover:no-underline">
+    <AccordionItem variant="outlined" value={`review-${review.id}`}>
+      <AccordionTrigger>
         <span className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <MediaImage
             alt={review.product.name}
-            className="size-12 shrink-0 rounded-md border"
+            className="size-12 shrink-0"
+            variant="thumbnail"
             fallbackLabel="Chưa có ảnh"
             sizes="48px"
             src={review.product.image_url}
@@ -430,7 +429,8 @@ function ReviewReplyForm({ review }: { review: ShopProductReview }) {
         {review.image_url ? (
           <MediaImage
             alt={`Ảnh đánh giá của ${review.customer.name}`}
-            className="aspect-video w-full max-w-md rounded-lg border"
+            className="aspect-video w-full max-w-md"
+            variant="thumbnail"
             fallbackLabel="Không thể tải ảnh đánh giá"
             sizes="(max-width: 768px) 100vw, 480px"
             src={review.image_url}
@@ -820,7 +820,8 @@ function ProductListItem({ product }: { product: ShopProduct }) {
       <div className="flex min-w-0 gap-3">
         <MediaImage
           alt={product.name}
-          className="size-16 shrink-0 rounded-lg border"
+          className="size-16 shrink-0"
+          variant="thumbnail"
           fallbackLabel="Chưa có ảnh"
           sizes="64px"
           src={product.image_url}
@@ -1431,10 +1432,10 @@ export function ShopManagementClient({
 
       {activeTab === "settings" ? (
         <div className="space-y-6">
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(22rem,0.65fr)]">
-            <Card>
+          <div className="grid items-start gap-6 xl:grid-cols-3">
+            <Card className="xl:col-span-2">
               <CardHeader>
-                <CardTitle>Thông tin cửa hàng</CardTitle>
+                <CardTitle as="h2">Thông tin cửa hàng</CardTitle>
                 <CardDescription>
                   Cập nhật ảnh đại diện và thông tin hiển thị công khai.
                 </CardDescription>
@@ -1447,7 +1448,7 @@ export function ShopManagementClient({
 
             <Card>
               <CardHeader>
-                <CardTitle>Trưng bày danh mục</CardTitle>
+                <CardTitle as="h2">Trưng bày danh mục</CardTitle>
                 <CardDescription>
                   Sắp xếp thứ tự danh mục trên trang cửa hàng.
                 </CardDescription>
@@ -1465,16 +1466,17 @@ export function ShopManagementClient({
                   if (!category) return null
                   return (
                     <Surface
-                      padding="none"
+                      padding="sm"
                       key={category.id}
-                      className="flex items-center gap-3 p-2.5"
+                      className="flex items-center gap-3"
                     >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold">
-                        {index + 1}
-                      </span>
-                      <p className="min-w-0 flex-1 truncate font-medium">
+                      <Badge variant="secondary">{index + 1}</Badge>
+                      <Typography
+                        variant="product"
+                        className="min-w-0 flex-1 truncate"
+                      >
                         {category.name}
-                      </p>
+                      </Typography>
                       <ButtonGroup>
                         <Button
                           aria-label={`Đưa ${category.name} lên trên`}
@@ -1508,7 +1510,7 @@ export function ShopManagementClient({
                   </p>
                 ) : null}
               </CardContent>
-              <CardFooter className="justify-end gap-2 border-t pt-4">
+              <CardFooter divided className="flex-wrap justify-end gap-2">
                 <Button
                   startIcon={<RotateCcwIcon />}
                   disabled={pending || !categoryOrderHasChanged}
@@ -1562,7 +1564,7 @@ export function ShopManagementClient({
         <div className="space-y-6">
           <Card className="min-w-0">
             <CardHeader>
-              <CardTitle>Danh sách sản phẩm</CardTitle>
+              <CardTitle as="h2">Danh sách sản phẩm</CardTitle>
               <CardDescription>
                 Quản lý trạng thái và thông tin cơ bản của sản phẩm.
               </CardDescription>
@@ -1603,9 +1605,9 @@ export function ShopManagementClient({
                   </SelectContent>
                 </Select>
               </div>
-              <p className="text-xs text-muted-foreground" role="status">
+              <Typography variant="metadata" tone="muted" role="status">
                 {visibleProducts.length} / {products.length} sản phẩm
-              </p>
+              </Typography>
               {visibleProducts.length > 0 ? (
                 <ProductList
                   key={`${productSearch}:${productStatus}`}
@@ -1658,10 +1660,10 @@ export function ShopManagementClient({
 
       {!sectionPlaceholder && activeTab === "inventory" ? (
         <div className="space-y-6">
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(22rem,0.8fr)]">
-            <Card>
+          <div className="grid items-start gap-6 xl:grid-cols-3">
+            <Card className="xl:col-span-2">
               <CardHeader>
-                <CardTitle>Điều chỉnh tồn kho</CardTitle>
+                <CardTitle as="h2">Điều chỉnh tồn kho</CardTitle>
                 <CardDescription>
                   Chọn sản phẩm hoặc biến thể cần nhập thêm hay xuất bớt.
                 </CardDescription>
@@ -1703,22 +1705,23 @@ export function ShopManagementClient({
                     </SelectContent>
                   </Select>
                 </div>
-                <p className="text-xs text-muted-foreground" role="status">
+                <Typography variant="metadata" tone="muted" role="status">
                   {visibleInventoryProducts.length} / {inventoryProducts.length}{" "}
                   sản phẩm
-                </p>
+                </Typography>
                 <Accordion className="gap-3" multiple>
                   {visibleInventoryProducts.map((product) => (
                     <AccordionItem
                       key={product.id}
-                      className="rounded-xl border px-4"
+                      variant="outlined"
                       value={`inventory-${product.id}`}
                     >
-                      <AccordionTrigger className="min-w-0 items-center gap-2 py-3 hover:no-underline">
+                      <AccordionTrigger>
                         <span className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden pr-1 text-left">
                           <MediaImage
                             alt={product.name}
-                            className="size-12 shrink-0 rounded-md border"
+                            className="size-12 shrink-0"
+                            variant="thumbnail"
                             fallbackLabel="Chưa có ảnh"
                             sizes="48px"
                             src={product.image_url}
@@ -1754,7 +1757,7 @@ export function ShopManagementClient({
 
             <Card className="min-w-0">
               <CardHeader>
-                <CardTitle>Lịch sử gần đây</CardTitle>
+                <CardTitle as="h2">Lịch sử gần đây</CardTitle>
                 <CardDescription>
                   Theo dõi tối đa 100 lần điều chỉnh mới nhất.
                 </CardDescription>
@@ -1777,7 +1780,7 @@ export function ShopManagementClient({
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Đánh giá sản phẩm</CardTitle>
+              <CardTitle as="h2">Đánh giá sản phẩm</CardTitle>
               <CardDescription>
                 Hiển thị tối đa 100 đánh giá gần nhất. Mở từng đánh giá để phản
                 hồi hoặc cập nhật câu trả lời.
@@ -1830,7 +1833,7 @@ export function ShopManagementClient({
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Đơn hàng</CardTitle>
+              <CardTitle as="h2">Đơn hàng</CardTitle>
               <CardDescription>
                 Hiển thị tối đa 100 đơn gần nhất; mỗi đơn chỉ có các bước xử lý
                 hợp lệ tiếp theo.
@@ -1872,9 +1875,9 @@ export function ShopManagementClient({
                   </SelectContent>
                 </Select>
               </div>
-              <p className="text-xs text-muted-foreground" role="status">
+              <Typography variant="metadata" tone="muted" role="status">
                 {visibleOrders.length} / {orders.length} đơn hàng gần đây
-              </p>
+              </Typography>
               {visibleOrders.map((order) => (
                 <OrderCard key={order.id} order={order} />
               ))}
@@ -1913,8 +1916,8 @@ export function ShopManagementClient({
         </div>
       ) : null}
       <Sheet open={createProductOpen} onOpenChange={setCreateProductOpen}>
-        <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
-          <SheetHeader>
+        <SheetContent size="2xl" scrollable>
+          <SheetHeader divided>
             <SheetTitle>Đăng sản phẩm mới</SheetTitle>
             <SheetDescription>
               Tải ảnh và nhập thông tin để đưa sản phẩm lên cửa hàng.

@@ -1,9 +1,8 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge"
-
 import { useState, useTransition } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
+import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -14,6 +13,7 @@ import {
   MapPinIcon,
   ImageIcon,
   KeyRoundIcon,
+  SlidersHorizontalIcon,
   StoreIcon,
   UserRoundIcon,
 } from "lucide-react"
@@ -23,6 +23,7 @@ import { AddressFields } from "@/components/address-fields"
 import { PageHeader } from "@/components/layout/page-header"
 import { PasswordInput } from "@/components/password-input"
 import { SelectedFilePreview } from "@/components/selected-file-preview"
+import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
@@ -41,7 +42,9 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Surface } from "@/components/ui/surface"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import {
   appendOptionalFile,
@@ -451,26 +454,38 @@ export function ProfilePageClient({ tab, user }: { tab?: string; user: User }) {
         : "profile"
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
       <PageHeader
         title="Tài khoản của tôi"
-        description="Quản lý hồ sơ, bảo mật và quyền bán hàng của bạn tại một nơi."
+        description="Cập nhật thông tin cá nhân, ảnh đại diện và mật khẩu."
+        actions={
+          <Button
+            nativeButton={false}
+            render={<Link href="/profile/interests?redirect=%2Fprofile" />}
+            startIcon={<SlidersHorizontalIcon />}
+            variant="outline"
+          >
+            Sở thích mua sắm
+          </Button>
+        }
       />
-      <Card>
-        <CardContent className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          <UserAvatar
-            className="size-16"
-            name={user.full_name}
-            size="lg"
-            src={user.avatar_url}
-          />
+      <Surface render={<section aria-label="Thông tin tài khoản" />}>
+        <div className="flex flex-wrap items-center gap-4">
+          <UserAvatar name={user.full_name} size="lg" src={user.avatar_url} />
           <div className="min-w-0 flex-1">
-            <p className="text-xl font-semibold tracking-tight">
+            <Typography as="h2" variant="store" className="wrap-anywhere">
               {user.full_name}
-            </p>
-            <p className="mt-1 text-sm break-all text-muted-foreground">
-              {user.email} · {user.user_code}
-            </p>
+            </Typography>
+            <Typography variant="body" tone="muted" className="wrap-anywhere">
+              {user.email}
+            </Typography>
+            <Typography
+              variant="metadata"
+              tone="muted"
+              className="wrap-anywhere"
+            >
+              Mã tài khoản {user.user_code}
+            </Typography>
           </div>
           <Badge variant="secondary">
             {user.role === "shop_owner"
@@ -479,11 +494,15 @@ export function ProfilePageClient({ tab, user }: { tab?: string; user: User }) {
                 ? "Quản trị viên"
                 : "Khách hàng"}
           </Badge>
-        </CardContent>
-      </Card>
+        </div>
+      </Surface>
 
       <Tabs key={defaultTab} defaultValue={defaultTab}>
-        <TabsList className="grid w-full auto-cols-fr grid-flow-col sm:w-fit">
+        <TabsList
+          aria-label="Cài đặt tài khoản"
+          variant="line"
+          className="grid w-full auto-cols-fr grid-flow-col sm:w-fit"
+        >
           <TabsTrigger value="profile">
             <UserRoundIcon /> Hồ sơ
           </TabsTrigger>
@@ -498,40 +517,28 @@ export function ProfilePageClient({ tab, user }: { tab?: string; user: User }) {
         </TabsList>
 
         <TabsContent className="pt-4" value="profile">
-          <div className="grid gap-6 xl:grid-cols-[1fr_0.7fr]">
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle as="h2">Thông tin cá nhân</CardTitle>
+                  <CardDescription>
+                    Thông tin dùng để liên hệ và hiển thị trên tài khoản.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ProfileInfoForm user={user} />
+                </CardContent>
+              </Card>
+            </div>
             <Card>
               <CardHeader>
-                <CardTitle>Thông tin cá nhân</CardTitle>
+                <CardTitle as="h2">Ảnh đại diện</CardTitle>
                 <CardDescription>
-                  Thông tin dùng để liên hệ và hiển thị trên tài khoản.
+                  Chọn ảnh dùng cho hồ sơ và tin nhắn của bạn.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <ProfileInfoForm user={user} />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Ảnh đại diện</CardTitle>
-                <CardDescription>
-                  Ảnh rõ nét giúp người bán dễ nhận biết bạn hơn.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-4">
-                  <UserAvatar
-                    className="size-20"
-                    name={user.full_name}
-                    size="lg"
-                    src={user.avatar_url}
-                  />
-                  <div>
-                    <p className="font-medium">{user.full_name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Ảnh đại diện hiện tại
-                    </p>
-                  </div>
-                </div>
                 <AvatarForm />
               </CardContent>
             </Card>
@@ -541,7 +548,7 @@ export function ProfilePageClient({ tab, user }: { tab?: string; user: User }) {
         <TabsContent className="pt-4" value="security">
           <Card className="max-w-2xl">
             <CardHeader>
-              <CardTitle>Đổi mật khẩu</CardTitle>
+              <CardTitle as="h2">Đổi mật khẩu</CardTitle>
               <CardDescription>
                 Dùng mật khẩu mới đúng định dạng và không chia sẻ với người
                 khác.
@@ -555,9 +562,9 @@ export function ProfilePageClient({ tab, user }: { tab?: string; user: User }) {
 
         {user.role === "customer" ? (
           <TabsContent className="pt-4" value="seller">
-            <Card>
+            <Card className="max-w-3xl">
               <CardHeader>
-                <CardTitle>Đăng ký trở thành người bán</CardTitle>
+                <CardTitle as="h2">Đăng ký trở thành người bán</CardTitle>
                 <CardDescription>
                   Gửi thông tin cửa hàng để quản trị viên xem xét và kích hoạt.
                 </CardDescription>

@@ -2,7 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@theme {
+  --breakpoint-desktop: 90rem;
+  --container-marketplace: 90rem;
+}
 
 @theme inline {
   --font-heading: var(--font-inter);
@@ -16,6 +19,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
   --color-action-foreground: var(--action-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -24,6 +28,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -44,97 +49,73 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.5rem;
   --radius-4xl: 2rem;
 }
 
+@utility pt-safe {
+  padding-top: max(calc(var(--spacing) * 3), env(safe-area-inset-top, 0px));
+}
+
+@utility pb-safe {
+  padding-bottom: max(calc(var(--spacing) * 3), env(safe-area-inset-bottom, 0px));
+}
+
+@utility bottom-safe {
+  bottom: calc(var(--spacing) * 4 + env(safe-area-inset-bottom, 0px));
+}
+
 /* Shared Deal Hay design tokens. All UI components and pages use this palette. */
 :root {
-  --background: #f7f8fa;
-  --foreground: #20232b;
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #20232b;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #20232b;
-  --primary: #c84b1f;
+  --popover-foreground: #111827;
+  --primary: #c2410c;
   --primary-foreground: #ffffff;
   --action: #c84b1f;
+  --action-hover: #c2410c;
   --action-foreground: #ffffff;
-  --secondary: #f0f2f5;
-  --secondary-foreground: #333842;
-  --muted: #f0f2f5;
-  --muted-foreground: #687181;
-  --accent: #f8ede7;
-  --accent-foreground: #a83e1d;
-  --destructive: #c63535;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f1f5f9;
+  --muted-foreground: #5f6f84;
+  --accent: #fff1e7;
+  --accent-foreground: #9a3412;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
   --success: #15803d;
   --warning: #a65d0b;
   --info: #2563eb;
-  --border: #e7e9ed;
-  --input: #dce1e7;
-  --ring: #c84b1f;
+  --border: #e5e7eb;
+  --input: #808c9c;
+  --ring: #c2410c;
   --chart-1: #c84b1f;
   --chart-2: #15803d;
   --chart-3: #2563eb;
   --chart-4: #b77915;
   --chart-5: #8052c7;
   --radius: 0.75rem;
-  --control-radius: 0.75rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #20232b;
-  --sidebar-primary: #c84b1f;
+  --sidebar-foreground: #111827;
+  --sidebar-primary: #c2410c;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f0f2f5;
-  --sidebar-accent-foreground: #20232b;
-  --sidebar-border: #e7e9ed;
-  --sidebar-ring: #c84b1f;
-  --chat-outgoing: var(--action);
-}
-
-.dark {
-  --background: #15171c;
-  --foreground: #eef0f4;
-  --card: #1c1f26;
-  --card-foreground: #eef0f4;
-  --popover: #23262e;
-  --popover-foreground: #eef0f4;
-  --primary: #f08c65;
-  --primary-foreground: #1a1b20;
-  --secondary: #272b34;
-  --secondary-foreground: #e4e7ee;
-  --muted: #252932;
-  --muted-foreground: #9da5b4;
-  --accent: #3a2a26;
-  --accent-foreground: #f8ad8f;
-  --destructive: #f08080;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --info: #7eafff;
-  --border: #2b3039;
-  --input: #343b47;
-  --ring: #f08c65;
-  --chart-1: #f08c65;
-  --chart-2: #4ade80;
-  --chart-3: #7eafff;
-  --chart-4: #fbbf24;
-  --chart-5: #b797f1;
-  --sidebar: #1c1f26;
-  --sidebar-foreground: #eef0f4;
-  --sidebar-primary: #f08c65;
-  --sidebar-primary-foreground: #1a1b20;
-  --sidebar-accent: #252932;
-  --sidebar-accent-foreground: #eef0f4;
-  --sidebar-border: #2b3039;
-  --sidebar-ring: #f08c65;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #111827;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: #c2410c;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/40;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -147,7 +128,13 @@
   }
 }
 
-/* Compatibility marker for the chat layout; its tokens are now shared globally. */
-.chat-surface {
-  color: var(--foreground);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
+  }
 }

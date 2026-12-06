@@ -63,14 +63,23 @@ const inputGroupAddonVariants = cva(
 function InputGroupAddon({
   className,
   align = "inline-start",
+  variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof inputGroupAddonVariants> & {
+    variant?: "default" | "composer"
+  }) {
   return (
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
-      className={cn(inputGroupAddonVariants({ align }), className)}
+      className={cn(
+        inputGroupAddonVariants({ align }),
+        variant === "composer" &&
+          "gap-0 self-end p-0.5 has-[>button]:mr-0 has-[>button]:ml-0",
+        className
+      )}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("button")) {
           return
@@ -141,7 +150,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0",
         className
       )}
       {...props}
@@ -151,13 +160,16 @@ function InputGroupInput({
 
 function InputGroupTextarea({
   className,
+  variant = "default",
   ...props
-}: React.ComponentProps<"textarea">) {
+}: React.ComponentProps<"textarea"> & { variant?: "default" | "composer" }) {
   return (
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0",
+        variant === "composer" &&
+          "max-h-32 min-h-11 min-w-0 px-2 py-2.5 md:text-base",
         className
       )}
       {...props}

@@ -18,7 +18,9 @@ export type PublicCatalogSearchParams = {
   liked?: string | string[]
 }
 
-export function isShopDiscoveryRequest(request: HomeCatalogRequest): boolean {
+export function isUnfilteredCatalogRequest(
+  request: HomeCatalogRequest
+): boolean {
   return (
     !request.category &&
     !request.categorySlug &&

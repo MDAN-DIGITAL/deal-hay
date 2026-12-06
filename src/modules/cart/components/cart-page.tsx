@@ -21,18 +21,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group"
-import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { PageHeading } from "@/components/ui/page-heading"
 import { Section } from "@/components/ui/section"
+import { Typography } from "@/components/ui/typography"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { formatCurrency } from "@/lib/format"
 import {
@@ -126,32 +118,40 @@ function CartRow({
   return (
     <Card role="listitem" size="sm">
       <CardContent>
-        <Item className="flex-nowrap items-start p-0">
-          <ItemMedia>
-            <Link href={href} className="rounded-lg">
-              <MediaImage
-                src={snapshot?.product.image_url}
-                alt={line.productName}
-                className="size-16 rounded-lg sm:size-20"
-                imageClassName="object-contain"
-                sizes="80px"
-              />
-            </Link>
-          </ItemMedia>
-          <ItemContent className="min-w-0">
-            <CardTitle as="h2" className="wrap-anywhere">
+        <div className="flex items-start gap-4">
+          <Link href={href} className="shrink-0" aria-label={label}>
+            <MediaImage
+              src={snapshot?.product.image_url}
+              alt=""
+              variant="thumbnail"
+              fit="contain"
+              className="size-16 sm:size-24"
+              sizes="(min-width: 640px) 96px, 64px"
+            />
+          </Link>
+          <div className="min-w-0 flex-1 space-y-2">
+            <Typography as="h2" variant="product">
               <Link href={href} className="hover:text-primary">
                 {snapshot?.product.name ?? line.productName}
               </Link>
-            </CardTitle>
-            <ItemDescription className="wrap-anywhere">
+            </Typography>
+            <Typography
+              variant="metadata"
+              tone="muted"
+              className="wrap-anywhere"
+            >
               {snapshot?.shop.name ?? line.shopName}
               {variantLabel ? ` · ${variantLabel}` : ""}
-            </ItemDescription>
+            </Typography>
             {livePrice !== undefined ? (
-              <ItemTitle className="text-primary">
-                {formatCurrency(livePrice)} / sản phẩm
-              </ItemTitle>
+              <div className="flex flex-wrap items-baseline gap-1">
+                <Typography as="span" variant="price">
+                  {formatCurrency(livePrice)}
+                </Typography>
+                <Typography as="span" variant="metadata" tone="muted">
+                  / sản phẩm
+                </Typography>
+              </div>
             ) : null}
             <Badge
               variant={
@@ -169,12 +169,12 @@ function CartRow({
                     : "Đang kiểm tra tồn kho"}
             </Badge>
             {available && canOrder ? (
-              <ItemDescription aria-live="polite">
+              <Typography variant="metadata" tone="muted" aria-live="polite">
                 Có thể thêm {available.remaining} sản phẩm
-              </ItemDescription>
+              </Typography>
             ) : null}
-          </ItemContent>
-        </Item>
+          </div>
+        </div>
         {available && available.stock > 0 && !canOrder ? (
           <Alert variant="warning" role="status">
             <TriangleAlertIcon aria-hidden="true" />
@@ -187,12 +187,12 @@ function CartRow({
         ) : null}
       </CardContent>
 
-      <CardFooter className="flex-wrap justify-between gap-2 border-t">
-        <ItemActions>
+      <CardFooter divided className="flex-wrap justify-between gap-3">
+        <div className="flex items-center gap-2">
           <ButtonGroup aria-label={`Điều chỉnh số lượng ${label}`}>
             <Button
               type="button"
-              size="icon-sm"
+              size="icon"
               variant="outline"
               aria-label={`Giảm số lượng ${label}`}
               tooltip="Giảm số lượng"
@@ -209,7 +209,7 @@ function CartRow({
             </ButtonGroupText>
             <Button
               type="button"
-              size="icon-sm"
+              size="icon"
               variant="outline"
               aria-label={`Tăng số lượng ${label}`}
               tooltip="Tăng số lượng"
@@ -233,7 +233,7 @@ function CartRow({
           </ButtonGroup>
           <Button
             type="button"
-            size="icon-sm"
+            size="icon"
             variant="ghost"
             aria-label={`Xóa ${label} khỏi giỏ`}
             tooltip="Xóa khỏi giỏ"
@@ -242,10 +242,10 @@ function CartRow({
           >
             <Trash2Icon aria-hidden="true" />
           </Button>
-        </ItemActions>
+        </div>
         {canOrder && !pending ? (
           <Button
-            size="sm"
+            className="w-full sm:w-auto"
             nativeButton={false}
             startIcon={<ShoppingBagIcon />}
             render={
@@ -263,7 +263,7 @@ function CartRow({
         ) : (
           <Button
             type="button"
-            size="sm"
+            className="w-full sm:w-auto"
             startIcon={<ShoppingBagIcon />}
             disabled
           >
@@ -331,8 +331,12 @@ function CartItems({ lines }: { lines: readonly CartLine[] }) {
   }, 0)
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-      <ItemGroup>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div
+        role="list"
+        aria-label="Sản phẩm trong giỏ"
+        className="grid min-w-0 gap-4"
+      >
         {lines.map((line) => (
           <CartRow
             key={cartLineKey(line)}
@@ -342,15 +346,33 @@ function CartItems({ lines }: { lines: readonly CartLine[] }) {
             onInventoryChange={updateInventory}
           />
         ))}
-      </ItemGroup>
-      <Section title="Tạm tính các dòng đủ hàng">
-        <ItemTitle className="text-xl text-primary" aria-live="polite">
-          {data ? formatCurrency(subtotal) : "Đang kiểm tra…"}
-        </ItemTitle>
-        <ItemDescription className="line-clamp-none">
-          Đặt từng sản phẩm để xác nhận phí giao hàng và áp dụng ưu đãi.
-        </ItemDescription>
-      </Section>
+      </div>
+      <aside
+        className="lg:sticky lg:top-40"
+        aria-labelledby="cart-summary-title"
+      >
+        <Section title={<h2 id="cart-summary-title">Tóm tắt giỏ hàng</h2>}>
+          <dl className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <Typography as="dt" variant="metadata" tone="muted">
+                Số mặt hàng
+              </Typography>
+              <dd>{lines.length}</dd>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <Typography as="dt" variant="metadata" tone="muted">
+                Tạm tính hàng đủ kho
+              </Typography>
+              <Typography as="dd" variant="price" aria-live="polite">
+                {data ? formatCurrency(subtotal) : "Đang kiểm tra…"}
+              </Typography>
+            </div>
+          </dl>
+          <Typography variant="metadata" tone="muted">
+            Đặt từng sản phẩm để xác nhận phí giao hàng và áp dụng ưu đãi.
+          </Typography>
+        </Section>
+      </aside>
     </div>
   )
 }
@@ -359,11 +381,24 @@ export function CartPage() {
   const lines = useCart()
   return (
     <section
-      className="mx-auto max-w-5xl space-y-5"
+      className="mx-auto max-w-6xl space-y-6 sm:space-y-8"
       id="cart-heading"
       aria-label="Giỏ hàng"
     >
-      <PageHeading title="Giỏ hàng" />
+      <PageHeading
+        title="Giỏ hàng"
+        actions={
+          lines.length ? (
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/" />}
+            >
+              Tiếp tục mua sắm <ArrowRightIcon aria-hidden="true" />
+            </Button>
+          ) : undefined
+        }
+      />
       {lines.length ? (
         <CartItems lines={lines} />
       ) : (

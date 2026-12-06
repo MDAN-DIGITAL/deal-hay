@@ -3,7 +3,6 @@
 import { useState, type RefObject } from "react"
 import { SmileIcon } from "lucide-react"
 
-import { InputGroupButton } from "@/components/ui/input-group"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -12,6 +11,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Typography } from "@/components/ui/typography"
 
 const EMOJI = [
   ["😀", "Vui vẻ"],
@@ -71,12 +71,13 @@ export function ChatEmojiPicker({
     <Popover open={open && !disabled} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <InputGroupButton
+          <Button
             aria-label="Chọn emoji"
             tooltip="Chọn emoji"
             disabled={disabled}
-            size="icon-sm"
+            size="icon"
             type="button"
+            variant="ghost"
           />
         }
       >
@@ -84,20 +85,19 @@ export function ChatEmojiPicker({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="max-h-(--available-height) w-[min(22rem,calc(100vw-2rem))] gap-3 overflow-y-auto p-3"
         finalFocus={focusTarget}
         side="top"
+        size="wide"
       >
         <PopoverTitle>Emoji</PopoverTitle>
-        <div className="grid grid-cols-8 gap-1">
+        <div className="grid grid-cols-6 gap-1 sm:grid-cols-8">
           {EMOJI.map(([emoji, label]) => (
             <Button
               key={emoji}
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={label}
               tooltip={label}
-              className="aspect-square h-auto w-full min-w-0 p-0 text-2xl"
               disabled={disabled}
               title={label}
               type="button"
@@ -107,19 +107,13 @@ export function ChatEmojiPicker({
                 setOpen(false)
               }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  fontFamily:
-                    '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
-                }}
-              >
+              <Typography as="span" variant="store" aria-hidden="true">
                 {emoji}
-              </span>
+              </Typography>
             </Button>
           ))}
         </div>
-        <PopoverDescription className="text-xs">
+        <PopoverDescription>
           Emoji hiển thị theo hệ điều hành. Mở bàn phím emoji hệ thống bằng
           Windows + . hoặc Ctrl + ⌘ + Space trên macOS; điện thoại dùng phím
           emoji trên bàn phím.

@@ -20,7 +20,7 @@ function ProductSearch({
       action={action}
       search={search}
       label="Tìm sản phẩm"
-      placeholder="Tên hoặc mã sản phẩm"
+      placeholder="Tìm theo tên hoặc mã sản phẩm"
     />
   )
 }

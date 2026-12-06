@@ -37,13 +37,13 @@ Mở frontend local tại `http://localhost:3000` để dùng cùng hostname v�
 
 ## Khung chat và hỗ trợ
 
-Trang `/chats` dùng giao diện riêng toàn màn hình, có tìm kiếm và lọc chưa đọc; nền sáng/tối trung tính, vùng tin nhắn và ô nhập cùng chiều rộng dễ đọc. Các liên kết mở trang tin nhắn và nút mở rộng khung nổi mở tab mới, giữ đúng tài khoản của tab nguồn và không đưa token vào URL. Chuyển cuộc trò chuyện bên trong trang chat vẫn dùng dữ liệu đã tải. Trên điện thoại, khung tự điều chỉnh theo bàn phím; nút `+` mở gửi ảnh/tệp và tag admin. Bong bóng ở góc dưới mọi trang mở cùng chức năng chat trong khung nổi; trên điện thoại khung này mở toàn màn hình. Thu nhỏ giữ cuộc trò chuyện, bản nháp và dữ liệu đã tải; tin mới chỉ được đánh dấu đã đọc khi khung đang mở. Các trang và form không tự kéo vị trí cuộn; khung chat vẫn cuộn theo tin nhắn mới.
+Trang `/chats` dùng giao diện sáng toàn màn hình, có tìm kiếm và lọc chưa đọc, với vùng tin nhắn và ô nhập cùng chiều rộng dễ đọc. Các liên kết mở trang tin nhắn và nút mở rộng khung nổi mở tab mới, giữ đúng tài khoản của tab nguồn và không đưa token vào URL. Chuyển cuộc trò chuyện bên trong trang chat vẫn dùng dữ liệu đã tải. Trên điện thoại, khung tự điều chỉnh theo bàn phím; nút `+` mở gửi ảnh/tệp và tag admin. Bong bóng ở góc dưới mọi trang mở cùng chức năng chat trong khung nổi; trên điện thoại khung này mở toàn màn hình. Thu nhỏ giữ cuộc trò chuyện, bản nháp và dữ liệu đã tải; tin mới chỉ được đánh dấu đã đọc khi khung đang mở. Các trang và form không tự kéo vị trí cuộn; khung chat vẫn cuộn theo tin nhắn mới.
 
 **Deal Hay Admin** luôn đứng đầu danh sách, kể cả khi tìm kiếm. WSS tạo phòng hỗ trợ riêng với các tài khoản quản trị thật đang hoạt động; nếu chưa đồng bộ được quản trị viên, hàng hỗ trợ hiển thị chưa sẵn sàng. Người chưa đăng nhập có thể mở bong bóng và đăng nhập để bắt đầu.
 
 ## Xác minh thay đổi
 
-Các trang ghép từ primitive chung trong `components/ui` và dùng token màu toàn cục. [Hệ giao diện](docs/design-system.md)
+Các trang ghép từ primitive chung trong `src/components/ui` và dùng token màu toàn cục. [Design System DealHay](DESIGN_SYSTEM.md)
 
 ```sh
 npm run typecheck

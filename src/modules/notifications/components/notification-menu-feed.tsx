@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CheckCheckIcon } from "lucide-react"
+import { BellIcon, CheckCheckIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { getNotifications } from "@/api/notifications/queries"
@@ -9,11 +9,13 @@ import {
   markAllNotificationsRead,
   markVisibleNotificationsRead,
 } from "@/api/notifications/mutations"
+import { EmptyState } from "@/components/layout/empty-state"
 import { useRealtime } from "@/components/realtime-provider"
 import { Button } from "@/components/ui/button"
 import { PopoverHeader, PopoverTitle } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Typography } from "@/components/ui/typography"
 import { getSessionId } from "@/lib/session"
 import { NotificationItem } from "@/modules/notifications/components/notification-item"
 import { useVisibleNotifications } from "@/modules/notifications/hooks/use-visible-notifications"
@@ -237,9 +239,9 @@ export function NotificationMenuFeed({
         ) : null}
       </PopoverHeader>
       {items.length > 0 ? (
-        <ScrollArea className="flex min-h-8 flex-col *:data-[slot=scroll-area-viewport]:max-h-[min(30rem,55dvh)] *:data-[slot=scroll-area-viewport]:overscroll-contain">
-          <div ref={listRef} className="pe-4">
-            <ul className="divide-y divide-border">
+        <ScrollArea className="flex min-h-8 flex-col" layout="feed">
+          <div ref={listRef} className="pe-3">
+            <ul className="space-y-2">
               {items.map((item) => (
                 <NotificationItem
                   key={item.id}
@@ -263,16 +265,20 @@ export function NotificationMenuFeed({
           <Skeleton className="h-16 w-full" />
         </div>
       ) : failedPage === null ? (
-        <p className="py-6 text-center text-muted-foreground">
-          Bạn chưa có thông báo.
-        </p>
+        <EmptyState
+          title="Bạn chưa có thông báo"
+          description="Thông báo về đơn hàng, tài khoản và hỗ trợ sẽ xuất hiện tại đây."
+          icon={<BellIcon aria-hidden="true" />}
+        />
       ) : null}
       {failedPage !== null ? (
         <div
           className="flex shrink-0 items-center justify-between gap-2"
           role="status"
         >
-          <p className="text-muted-foreground">Không thể tải thông báo.</p>
+          <Typography variant="body" tone="muted">
+            Không thể tải thông báo.
+          </Typography>
           <Button
             variant="outline"
             size="sm"

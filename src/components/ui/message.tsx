@@ -5,7 +5,7 @@ function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="message-group"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn("flex min-w-0 flex-col", className)}
       {...props}
     />
   )
@@ -14,14 +14,19 @@ function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
 function Message({
   className,
   align = "start",
+  highlighted = false,
   ...props
-}: React.ComponentProps<"div"> & { align?: "start" | "end" }) {
+}: React.ComponentProps<"div"> & {
+  align?: "start" | "end"
+  highlighted?: boolean
+}) {
   return (
     <div
       data-slot="message"
       data-align={align}
+      data-highlighted={highlighted || undefined}
       className={cn(
-        "group/message relative flex w-full min-w-0 gap-2 text-sm data-[align=end]:flex-row-reverse",
+        "group/message relative flex w-full min-w-0 items-end gap-2 rounded-lg outline-none data-highlighted:bg-accent data-highlighted:ring-2 data-highlighted:ring-ring data-[align=end]:flex-row-reverse motion-safe:transition-colors",
         className
       )}
       {...props}
@@ -47,7 +52,7 @@ function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="message-content"
       className={cn(
-        "flex w-full min-w-0 flex-col gap-2.5 wrap-break-word group-data-[align=end]/message:*:data-slot:self-end",
+        "flex w-fit max-w-4/5 min-w-0 flex-col items-start gap-1 wrap-break-word group-data-[align=end]/message:items-end",
         className
       )}
       {...props}
@@ -98,7 +103,7 @@ function MessageBubble({
       data-slot="message-bubble"
       data-align={align}
       className={cn(
-        "max-w-full min-w-0 overflow-hidden rounded-2xl border shadow-xs",
+        "max-w-full min-w-0 overflow-hidden rounded-lg border",
         outgoing
           ? "border-transparent bg-action text-action-foreground"
           : "border-border/70 bg-card text-foreground",
@@ -126,7 +131,7 @@ function MessageQuote({
         variant === "draft"
           ? "max-w-sm rounded-lg border-primary/60 bg-muted/40"
           : variant === "outgoing"
-            ? "max-w-full rounded-md border-action-foreground/50 bg-action-foreground/10 text-action-foreground"
+            ? "max-w-full rounded-md border-action-foreground/50 bg-foreground/10 text-action-foreground"
             : "max-w-full rounded-md border-primary/40 bg-background/65 text-foreground/80",
         className
       )}

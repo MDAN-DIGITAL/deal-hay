@@ -15,7 +15,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -44,6 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Typography } from "@/components/ui/typography"
 import { formatCurrency, formatDate } from "@/lib/format"
 import { orderStatusLabels } from "@/modules/shop-management/lib/management-data"
 import type { ManagementTab } from "@/modules/shop-management/lib/management-navigation"
@@ -137,46 +137,22 @@ export function ShopManagementOverview({
   ] as const
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {summary.map((metric) => (
-          <StatCard
-            key={metric.label}
-            label={metric.label}
-            value={metric.value}
-            description={metric.description}
-            icon={<metric.icon />}
-            compact
-          />
-        ))}
-      </div>
-
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="space-y-8">
+      <div className="grid items-start gap-6 xl:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Công việc cần xử lý</CardTitle>
-            <CardDescription>
-              Ưu tiên vận hành và chăm sóc khách hàng.
-            </CardDescription>
+            <CardTitle as="h2" variant="section">
+              Công việc cần xử lý
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ItemGroup>
               {tasks.map((task) => (
-                <Item
-                  key={task.tab}
-                  variant="interactive"
-                  render={
-                    <Button
-                      variant="ghost"
-                      className="h-auto justify-start whitespace-normal"
-                      onClick={() => onTask(task.tab)}
-                    />
-                  }
-                >
+                <Item key={task.tab} variant="outline" size="sm">
                   <ItemMedia variant="icon">
                     <task.icon aria-hidden="true" />
                   </ItemMedia>
-                  <ItemContent>
+                  <ItemContent className="min-w-0">
                     <ItemTitle>{task.title}</ItemTitle>
                     <ItemDescription>{task.description}</ItemDescription>
                   </ItemContent>
@@ -184,134 +160,160 @@ export function ShopManagementOverview({
                     <Badge variant={task.count > 0 ? "default" : "secondary"}>
                       {task.count}
                     </Badge>
-                    <ArrowRightIcon
-                      className="size-4 text-muted-foreground"
-                      aria-hidden="true"
-                    />
+                    <Button
+                      aria-label={`Mở ${task.title.toLowerCase()}`}
+                      onClick={() => onTask(task.tab)}
+                      size="icon"
+                      tooltip={task.title}
+                      variant="ghost"
+                    >
+                      <ArrowRightIcon aria-hidden="true" />
+                    </Button>
                   </ItemActions>
                 </Item>
               ))}
             </ItemGroup>
           </CardContent>
         </Card>
-
-        <Card>
+        <Card className="min-w-0 xl:col-span-2">
           <CardHeader>
-            <CardTitle>Trải nghiệm khách hàng</CardTitle>
-            <CardDescription>Chỉ số tương tác của cửa hàng.</CardDescription>
+            <CardTitle as="h2" variant="section">
+              Đơn hàng gần đây
+            </CardTitle>
+            <CardAction>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onNavigate("orders")}
+              >
+                Xem tất cả <ArrowRightIcon aria-hidden="true" />
+              </Button>
+            </CardAction>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
-              {[
-                {
-                  label: "Người theo dõi",
-                  value: metrics?.followers_count ?? "—",
-                },
-                {
-                  label: "Tỷ lệ hài lòng",
-                  value:
-                    metrics?.satisfaction_rate == null
-                      ? "—"
-                      : `${metrics.satisfaction_rate}%`,
-                },
-                {
-                  label: "Hội thoại khách hàng",
-                  value: metrics?.customer_conversations_count ?? "—",
-                },
-                {
-                  label: "Tỷ lệ phản hồi",
-                  value:
-                    metrics?.response_rate == null
-                      ? "—"
-                      : `${metrics.response_rate}%`,
-                },
-              ].map((metric) => (
-                <div key={metric.label} className="space-y-1">
-                  <dt className="text-xs text-muted-foreground">
-                    {metric.label}
-                  </dt>
-                  <dd className="text-xl font-semibold tabular-nums">
-                    {metric.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {recentOrders.length > 0 ? (
+              <Table aria-label="Đơn hàng gần đây">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col">Mã đơn hàng</TableHead>
+                    <TableHead scope="col" className="hidden sm:table-cell">
+                      Khách hàng
+                    </TableHead>
+                    <TableHead scope="col">Trạng thái</TableHead>
+                    <TableHead scope="col" className="text-right">
+                      Tổng tiền
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentOrders.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell>
+                        <Typography variant="product">
+                          {order.order_number}
+                        </Typography>
+                        <Typography variant="metadata" tone="muted">
+                          {formatDate(order.created_at)}
+                        </Typography>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {order.customer_name}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            order.status === "completed"
+                              ? "success"
+                              : order.status === "cancelled"
+                                ? "destructive"
+                                : "secondary"
+                          }
+                        >
+                          {orderStatusLabels[order.status]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-medium tabular-nums">
+                        {formatCurrency(order.total)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <ReceiptTextIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>Chưa có đơn hàng</EmptyTitle>
+                  <EmptyDescription>
+                    Đơn hàng mới sẽ xuất hiện tại đây để bạn theo dõi và xử lý.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            )}
           </CardContent>
         </Card>
       </div>
-
-      <Card className="min-w-0">
+      <section aria-labelledby="seller-summary" className="space-y-4">
+        <Typography as="h2" id="seller-summary" variant="section">
+          Điểm qua hoạt động kinh doanh
+        </Typography>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {summary.map((metric) => (
+            <StatCard
+              key={metric.label}
+              label={metric.label}
+              value={metric.value}
+              description={metric.description}
+              icon={<metric.icon />}
+              compact
+            />
+          ))}
+        </div>
+      </section>
+      <Card>
         <CardHeader>
-          <CardTitle>Đơn hàng gần đây</CardTitle>
-          <CardDescription>Tối đa 5 đơn hàng mới nhất.</CardDescription>
-          <CardAction>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onNavigate("orders")}
-            >
-              Xem tất cả <ArrowRightIcon aria-hidden="true" />
-            </Button>
-          </CardAction>
+          <CardTitle as="h2" variant="section">
+            Trải nghiệm khách hàng
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          {recentOrders.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mã đơn hàng</TableHead>
-                  <TableHead className="hidden sm:table-cell">
-                    Khách hàng
-                  </TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Tổng tiền</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentOrders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell>
-                      <p className="font-medium">{order.order_number}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(order.created_at)}
-                      </p>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      {order.customer_name}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          order.status === "completed"
-                            ? "success"
-                            : order.status === "cancelled"
-                              ? "destructive"
-                              : "secondary"
-                        }
-                      >
-                        {orderStatusLabels[order.status]}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-medium tabular-nums">
-                      {formatCurrency(order.total)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <ReceiptTextIcon />
-                </EmptyMedia>
-                <EmptyTitle>Chưa có đơn hàng</EmptyTitle>
-                <EmptyDescription>
-                  Đơn hàng mới sẽ xuất hiện tại đây để bạn theo dõi và xử lý.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
+            {[
+              {
+                label: "Người theo dõi",
+                value: metrics?.followers_count ?? "—",
+              },
+              {
+                label: "Tỷ lệ hài lòng",
+                value:
+                  metrics?.satisfaction_rate == null
+                    ? "—"
+                    : `${metrics.satisfaction_rate}%`,
+              },
+              {
+                label: "Hội thoại khách hàng",
+                value: metrics?.customer_conversations_count ?? "—",
+              },
+              {
+                label: "Tỷ lệ phản hồi",
+                value:
+                  metrics?.response_rate == null
+                    ? "—"
+                    : `${metrics.response_rate}%`,
+              },
+            ].map((metric) => (
+              <div key={metric.label} className="space-y-1">
+                <Typography as="dt" variant="metadata" tone="muted">
+                  {metric.label}
+                </Typography>
+                <Typography as="dd" variant="store" className="tabular-nums">
+                  {metric.value}
+                </Typography>
+              </div>
+            ))}
+          </dl>
         </CardContent>
       </Card>
     </div>

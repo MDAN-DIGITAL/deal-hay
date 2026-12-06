@@ -8,7 +8,6 @@ import { siteFontVariables } from "@/components/layout/site-fonts"
 import { NavigationScroll } from "@/components/layout/navigation-scroll"
 import { SessionProvider } from "@/components/session-provider"
 import { RealtimeRoot } from "@/components/realtime-root"
-import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { SITE_URL } from "@/config/site"
@@ -67,27 +66,21 @@ export function SiteDocument({
   serverRenderedPaths?: readonly string[]
 }>) {
   return (
-    <html
-      lang="vi"
-      suppressHydrationWarning
-      className={`antialiased ${siteFontVariables}`}
-    >
+    <html lang="vi" className={`antialiased ${siteFontVariables}`}>
       <body className="min-h-svh bg-background text-foreground">
-        <ThemeProvider>
-          <TooltipProvider>
-            <SessionProvider>
-              <RealtimeRoot>
-                <Suspense fallback={null}>
-                  <NavigationScroll />
-                </Suspense>
-                <ClientRenderBoundary serverRenderedPaths={serverRenderedPaths}>
-                  <SiteShell storefront={storefront}>{children}</SiteShell>
-                </ClientRenderBoundary>
-                <Toaster position="top-right" richColors />
-              </RealtimeRoot>
-            </SessionProvider>
-          </TooltipProvider>
-        </ThemeProvider>
+        <TooltipProvider>
+          <SessionProvider>
+            <RealtimeRoot>
+              <Suspense fallback={null}>
+                <NavigationScroll />
+              </Suspense>
+              <ClientRenderBoundary serverRenderedPaths={serverRenderedPaths}>
+                <SiteShell storefront={storefront}>{children}</SiteShell>
+              </ClientRenderBoundary>
+              <Toaster position="top-right" />
+            </RealtimeRoot>
+          </SessionProvider>
+        </TooltipProvider>
       </body>
     </html>
   )

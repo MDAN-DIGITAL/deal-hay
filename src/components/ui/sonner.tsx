@@ -1,7 +1,6 @@
 "use client"
 
 import type { CSSProperties } from "react"
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import {
   CircleCheckIcon,
@@ -11,12 +10,11 @@ import {
   Loader2Icon,
 } from "lucide-react"
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
+const Toaster = (props: Omit<ToasterProps, "theme">) => {
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      {...props}
+      theme="light"
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -35,10 +33,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          success: "text-success",
+          warning: "text-warning",
+          error: "text-destructive",
+          info: "text-info",
         },
       }}
-      {...props}
     />
   )
 }

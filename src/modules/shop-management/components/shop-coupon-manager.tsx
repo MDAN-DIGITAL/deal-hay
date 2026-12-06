@@ -22,19 +22,23 @@ import {
 import { toast } from "sonner"
 
 import { AppSelect } from "@/components/app-select"
+import { EmptyState } from "@/components/layout/empty-state"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
+import { Item } from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
+import { Typography } from "@/components/ui/typography"
 import {
   saveShopCouponAction,
   removeShopCouponAction,
@@ -223,36 +227,30 @@ export function ShopCouponManager({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold">Ưu đãi từ shop</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tạo ưu đãi, chọn sản phẩm áp dụng và theo dõi lượt sử dụng.
-          </p>
-        </div>
+        <Typography as="h2" variant="section">
+          Ưu đãi từ shop
+        </Typography>
         <Button
           type="button"
           onClick={() => openForm(null)}
           disabled={pending || products.length === 0}
+          startIcon={<PlusIcon />}
         >
-          <PlusIcon />
           Tạo ưu đãi
         </Button>
       </div>
       {products.length === 0 ? (
-        <Surface
-          padding="none"
-          variant="dashed"
-          render={<p />}
-          className="p-6 text-sm text-muted-foreground"
-        >
-          Thêm sản phẩm vào cửa hàng để tạo ưu đãi.
-        </Surface>
+        <EmptyState
+          icon={<TicketPercentIcon aria-hidden="true" />}
+          title="Chưa có sản phẩm áp dụng"
+          description="Thêm sản phẩm vào cửa hàng để tạo ưu đãi."
+        />
       ) : null}
 
       {editing !== undefined ? (
         <Card>
           <CardHeader>
-            <CardTitle>
+            <CardTitle as="h3">
               {editing ? "Chỉnh sửa ưu đãi" : "Tạo ưu đãi mới"}
             </CardTitle>
             <CardDescription>
@@ -269,11 +267,7 @@ export function ShopCouponManager({
             >
               <fieldset disabled={pending} className="space-y-6">
                 {editing ? (
-                  <Surface
-                    padding="none"
-                    variant="muted"
-                    className="p-3 text-sm"
-                  >
+                  <Surface padding="sm" variant="muted">
                     <span className="text-muted-foreground">Mã hệ thống: </span>
                     <code className="break-all">{editing.code}</code>
                   </Surface>
@@ -354,24 +348,19 @@ export function ShopCouponManager({
                   <legend className="font-medium">
                     Sản phẩm áp dụng · Đã chọn {selected.length}
                   </legend>
-                  <div className="relative">
-                    <SearchIcon className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
-                    <Input
-                      startIcon={<SearchIcon />}
-                      className="pl-9"
-                      placeholder="Tìm tên hoặc SKU sản phẩm"
-                      aria-label="Tìm sản phẩm áp dụng ưu đãi"
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                    />
-                  </div>
-                  <div className="flex flex-wrap gap-3 text-xs">
+                  <Input
+                    startIcon={<SearchIcon />}
+                    placeholder="Tìm tên hoặc SKU sản phẩm"
+                    aria-label="Tìm sản phẩm áp dụng ưu đãi"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       startIcon={<ListChecksIcon />}
                       type="button"
-                      variant="link"
+                      variant="outline"
                       size="sm"
-                      className="h-auto p-0 text-xs"
                       disabled={pending}
                       onClick={() =>
                         setSelected((current) => [
@@ -387,21 +376,27 @@ export function ShopCouponManager({
                     <Button
                       startIcon={<ListXIcon />}
                       type="button"
-                      variant="link"
+                      variant="ghost"
                       size="sm"
-                      className="h-auto p-0 text-xs text-muted-foreground"
                       disabled={pending}
                       onClick={() => setSelected([])}
                     >
                       Bỏ chọn tất cả
                     </Button>
                   </div>
-                  <Surface padding="none" className="max-h-64 overflow-y-auto">
+                  <Surface
+                    padding="sm"
+                    className="grid max-h-64 gap-1 overflow-y-auto"
+                  >
                     {matching.map((product) => (
-                      <Label
+                      <Item
                         key={product.id}
-                        htmlFor={`${prefix}-product-${product.id}`}
-                        className="flex cursor-pointer items-center gap-3 border-b p-3 last:border-0 hover:bg-muted/40"
+                        render={
+                          <Label htmlFor={`${prefix}-product-${product.id}`} />
+                        }
+                        selected={selected.includes(product.id)}
+                        size="sm"
+                        variant="interactive"
                       >
                         <Checkbox
                           id={`${prefix}-product-${product.id}`}
@@ -416,16 +411,25 @@ export function ShopCouponManager({
                           }
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-medium">
+                          <Typography
+                            as="span"
+                            variant="product"
+                            className="block wrap-anywhere"
+                          >
                             {product.name}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
+                          </Typography>
+                          <Typography
+                            as="span"
+                            variant="metadata"
+                            tone="muted"
+                            className="wrap-anywhere"
+                          >
                             {product.sku || "Chưa có SKU"} ·{" "}
                             {formatCurrency(product.price)}
                             {!product.is_active ? " · Đang ẩn" : ""}
-                          </span>
+                          </Typography>
                         </span>
-                      </Label>
+                      </Item>
                     ))}
                     {!matching.length ? (
                       <p className="p-4 text-sm text-muted-foreground">
@@ -476,17 +480,19 @@ export function ShopCouponManager({
 
       <div className="grid gap-4 lg:grid-cols-2">
         {coupons.map((coupon) => (
-          <Card key={coupon.id}>
-            <CardContent className="space-y-4 pt-6">
+          <Card key={coupon.id} size="sm">
+            <CardHeader>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-semibold">{coupon.name}</h3>
-                  <p className="mt-1 text-lg font-semibold text-primary">
+                  <Typography as="h3" variant="store" className="wrap-anywhere">
+                    {coupon.name}
+                  </Typography>
+                  <Typography variant="price">
                     Giảm{" "}
                     {coupon.discount_type === "percent"
                       ? `${coupon.discount_value}%`
                       : formatCurrency(coupon.discount_value)}
-                  </p>
+                  </Typography>
                 </div>
                 <Badge
                   variant={
@@ -498,33 +504,35 @@ export function ShopCouponManager({
                   {couponStatus(coupon)}
                 </Badge>
               </div>
-              <div className="space-y-1 text-sm text-muted-foreground">
-                <p>
+            </CardHeader>
+            <CardContent className="flex-1 gap-4">
+              <div className="space-y-1">
+                <Typography variant="metadata" tone="muted">
                   Tiền hàng từ {formatCurrency(coupon.minimum_order_amount)}
                   {coupon.maximum_discount_amount !== null
                     ? ` · Giảm tối đa ${formatCurrency(coupon.maximum_discount_amount)}`
                     : ""}
-                </p>
-                <p>
+                </Typography>
+                <Typography variant="metadata" tone="muted">
                   Áp dụng cho {coupon.product_ids?.length ?? 0} sản phẩm · Đã
                   dùng {coupon.used_count}
                   {coupon.usage_limit !== null
                     ? `/${coupon.usage_limit}`
                     : " lượt"}
-                </p>
-                <p>
+                </Typography>
+                <Typography variant="metadata" tone="muted">
                   {coupon.starts_at
                     ? `Từ ${formatDate(coupon.starts_at)}`
                     : "Bắt đầu ngay"}
                   {coupon.ends_at
                     ? ` · Đến ${formatDate(coupon.ends_at)}`
                     : " · Không giới hạn thời gian"}
-                </p>
+                </Typography>
               </div>
               <Surface
-                padding="none"
+                padding="sm"
                 variant="muted"
-                className="flex items-center gap-2 p-2"
+                className="flex items-center gap-2"
               >
                 <code
                   className="min-w-0 flex-1 truncate text-xs"
@@ -552,17 +560,15 @@ export function ShopCouponManager({
                   <CopyIcon className="size-4" />
                 </Button>
               </Surface>
+            </CardContent>
+            <CardFooter divided>
               {deleteId === coupon.id ? (
-                <Surface
-                  padding="none"
-                  variant="danger"
-                  className="space-y-2 p-3"
-                >
+                <Surface padding="sm" variant="danger" className="space-y-2">
                   <p className="text-sm">
                     Xóa ưu đãi “{coupon.name}”? Ưu đãi đã có đơn hàng chỉ có thể
                     tắt.
                   </p>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       startIcon={<Trash2Icon />}
                       type="button"
@@ -586,7 +592,7 @@ export function ShopCouponManager({
                   </div>
                 </Surface>
               ) : (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
                     size="sm"
@@ -609,18 +615,16 @@ export function ShopCouponManager({
                   </Button>
                 </div>
               )}
-            </CardContent>
+            </CardFooter>
           </Card>
         ))}
       </div>
       {!coupons.length && editing === undefined && products.length > 0 ? (
-        <Surface padding="none" variant="dashed" className="p-10 text-center">
-          <TicketPercentIcon className="mx-auto mb-3 size-8 text-muted-foreground" />
-          <p className="font-medium">Chưa có ưu đãi từ shop</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tạo ưu đãi đầu tiên để khách dễ tìm và sử dụng khi đặt hàng.
-          </p>
-        </Surface>
+        <EmptyState
+          icon={<TicketPercentIcon aria-hidden="true" />}
+          title="Chưa có ưu đãi từ shop"
+          description="Tạo ưu đãi đầu tiên để khách tìm và sử dụng khi đặt hàng."
+        />
       ) : null}
     </div>
   )

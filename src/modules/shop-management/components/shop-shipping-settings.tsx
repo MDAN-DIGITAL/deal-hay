@@ -1,7 +1,5 @@
 "use client"
 
-import { Surface } from "@/components/ui/surface"
-
 import { useEffect, useState, useTransition } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
@@ -19,6 +17,7 @@ import { toast } from "sonner"
 import type { Ward } from "@/api/lookups/types"
 import { FormSelect } from "@/components/form-select"
 import { FormSubmitButton } from "@/components/form-submit-button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -37,7 +36,9 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { Surface } from "@/components/ui/surface"
 import { Switch } from "@/components/ui/switch"
+import { Typography } from "@/components/ui/typography"
 import { applyServerErrors } from "@/lib/form-utils"
 import { shippingSettingsSchema } from "@/modules/shop-management/schemas/shipping-settings"
 import {
@@ -110,8 +111,9 @@ export function ShopShippingSettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <TruckIcon className="size-5 text-primary" /> Phí vận chuyển Hà Nội
+        <CardTitle as="h2" className="flex items-center gap-2">
+          <TruckIcon aria-hidden="true" className="size-5 shrink-0" /> Phí vận
+          chuyển Hà Nội
         </CardTitle>
         <CardDescription>
           Nhập mức phí shop áp dụng. Phí riêng của phường/xã sẽ thay thế phí mặc
@@ -120,8 +122,10 @@ export function ShopShippingSettings() {
       </CardHeader>
       <CardContent>
         {loadError ? (
-          <div className="flex flex-wrap items-center gap-3" role="alert">
-            <p className="text-sm text-destructive">{loadError}</p>
+          <div className="grid justify-items-start gap-3">
+            <Alert variant="destructive">
+              <AlertDescription>{loadError}</AlertDescription>
+            </Alert>
             <Button
               startIcon={<RotateCwIcon />}
               disabled={isPending}
@@ -133,9 +137,9 @@ export function ShopShippingSettings() {
             </Button>
           </div>
         ) : !loaded ? (
-          <p className="text-sm text-muted-foreground" role="status">
+          <Typography tone="muted" role="status">
             Đang tải cài đặt phí vận chuyển...
-          </p>
+          </Typography>
         ) : (
           <Form {...form}>
             <form noValidate onSubmit={onSubmit}>
@@ -144,21 +148,28 @@ export function ShopShippingSettings() {
                   control={form.control}
                   name="enabled"
                   render={({ field }) => (
-                    <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-4">
-                      <div className="space-y-1">
-                        <FormLabel>Áp dụng phí vận chuyển tại Hà Nội</FormLabel>
-                        <FormDescription>
-                          Bật sau khi đã nhập mức phí shop áp dụng.
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          disabled={isPending}
-                          onBlur={field.onBlur}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
+                    <FormItem>
+                      <Surface
+                        variant="inset"
+                        className="flex items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1">
+                          <FormLabel>
+                            Áp dụng phí vận chuyển tại Hà Nội
+                          </FormLabel>
+                          <FormDescription>
+                            Bật sau khi đã nhập mức phí shop áp dụng.
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            disabled={isPending}
+                            onBlur={field.onBlur}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </Surface>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -196,14 +207,14 @@ export function ShopShippingSettings() {
                   )}
                 />
                 <div className="space-y-3">
-                  <p className="text-sm font-medium">
+                  <Typography as="h3" variant="product">
                     Phí riêng theo phường/xã (tùy chọn)
-                  </p>
+                  </Typography>
                   {fields.map((rate, index) => (
                     <Surface
-                      padding="none"
+                      padding="sm"
                       key={rate.id}
-                      className="grid items-start gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+                      className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
                     >
                       <FormField
                         control={form.control}

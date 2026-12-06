@@ -4,8 +4,8 @@ import { ForgotPasswordForm } from "@/modules/auth/components/forgot-password-fo
 export function ForgotPasswordPageContainer() {
   return (
     <AuthShell
-      title="Khôi phục quyền truy cập"
-      description="Gửi yêu cầu đến API Laravel để nhận email đặt lại mật khẩu và quay lại công việc thật nhanh."
+      title="Quên mật khẩu?"
+      description="Nhập email đăng ký để nhận liên kết đặt lại mật khẩu."
     >
       <ForgotPasswordForm />
     </AuthShell>

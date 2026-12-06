@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { BRAND_OPEN_GRAPH_IMAGE, BRAND_TWITTER_IMAGE } from "@/lib/seo"
 
 export const metadata: Metadata = {
@@ -30,12 +32,18 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-3xl space-y-6 text-sm leading-7">
-      <h1 className="font-heading text-3xl font-semibold">
+    <Surface
+      render={<article />}
+      padding="lg"
+      className="mx-auto max-w-3xl space-y-8 leading-7"
+    >
+      <Typography as="h1" variant="page">
         Điều khoản sử dụng Deal Hay
-      </h1>
+      </Typography>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">1. Tài khoản</h2>
+        <Typography as="h2" variant="section">
+          1. Tài khoản
+        </Typography>
         <p>
           Bạn cần cung cấp thông tin liên hệ chính xác, bảo mật mật khẩu và chịu
           trách nhiệm về hoạt động trên tài khoản của mình. Không sử dụng tài
@@ -43,9 +51,9 @@ export default function TermsPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">
+        <Typography as="h2" variant="section">
           2. Thông tin sản phẩm và đặt hàng
-        </h2>
+        </Typography>
         <p>
           Người bán chịu trách nhiệm về mô tả, hình ảnh, giá bán, tồn kho và khả
           năng giao hàng của sản phẩm. Người mua cần kiểm tra sản phẩm, giá,
@@ -70,9 +78,9 @@ export default function TermsPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">
+        <Typography as="h2" variant="section">
           3. Nội dung, đánh giá và trao đổi
-        </h2>
+        </Typography>
         <p>
           Chỉ đăng nội dung bạn có quyền sử dụng. Không đăng thông tin sai sự
           thật, nội dung vi phạm quyền của người khác, spam hoặc sử dụng tin
@@ -81,7 +89,9 @@ export default function TermsPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">4. Xử lý vi phạm và hỗ trợ</h2>
+        <Typography as="h2" variant="section">
+          4. Xử lý vi phạm và hỗ trợ
+        </Typography>
         <p>
           Deal Hay có thể xem xét nội dung bị báo cáo, gỡ nội dung hoặc khóa tài
           khoản, gian hàng vi phạm. Khi cần hỗ trợ về tài khoản, sản phẩm hoặc
@@ -99,6 +109,6 @@ export default function TermsPage() {
       <Link className="inline-block text-primary underline" href="/sign-up">
         Quay lại đăng ký
       </Link>
-    </article>
+    </Surface>
   )
 }

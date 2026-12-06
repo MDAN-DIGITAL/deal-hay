@@ -19,6 +19,10 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Item } from "@/components/ui/item"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { NotificationAppealForm } from "@/modules/notifications/components/notification-appeal-form"
 import { UserAvatar } from "@/components/user-avatar"
 import { cn } from "@/lib/utils"
@@ -65,16 +69,12 @@ export function NotificationItem({
       : Link
 
   return (
-    <li className={cn("px-1 py-3", unread && "bg-primary/5")}>
-      <div className="flex gap-3">
+    <Item render={<li />} selected={unread} size="sm" variant="outline">
+      <div className="flex w-full min-w-0 items-start gap-3">
         <div className="relative h-10 w-10 shrink-0">
           {notification.sender || sender.src ? (
             <>
-              <UserAvatar
-                className="size-10"
-                name={sender.name}
-                src={sender.src}
-              />
+              <UserAvatar name={sender.name} size="lg" src={sender.src} />
               <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-card text-primary ring-2 ring-card">
                 <CategoryIcon aria-hidden="true" className="size-3" />
               </span>
@@ -98,49 +98,45 @@ export function NotificationItem({
             data-unread={unread}
             className="min-w-0"
           >
-            <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-5 text-muted-foreground">
-              <span className="font-medium">{presentation.label}</span>
-              <span aria-hidden="true">·</span>
-              <span className="wrap-anywhere">{sender.name}</span>
-              <span className="ml-auto inline-flex shrink-0 items-center gap-1.5">
-                {unread ? (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 rounded-full bg-primary"
-                    />
-                    <span className="font-medium text-primary">Chưa đọc</span>
-                  </>
-                ) : (
-                  <span>Đã đọc</span>
-                )}
-              </span>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <Typography
+                as="span"
+                variant="metadata"
+                tone="muted"
+                className="wrap-anywhere"
+              >
+                {presentation.label} · {sender.name}
+              </Typography>
+              <Badge variant={unread ? "default" : "secondary"}>
+                {unread ? "Chưa đọc" : "Đã đọc"}
+              </Badge>
             </div>
-            <h2
-              className={cn(
-                "text-sm leading-5 wrap-anywhere text-foreground",
-                unread ? "font-semibold" : "font-medium"
-              )}
-            >
+            <Typography as="h2" variant="product" className="wrap-anywhere">
               {notification.title}
-            </h2>
-            <p className="mt-1 text-sm leading-5 wrap-anywhere whitespace-pre-line text-muted-foreground">
+            </Typography>
+            <Typography
+              variant="body"
+              tone="muted"
+              className="mt-1 wrap-anywhere whitespace-pre-line"
+            >
               {notification.body}
-            </p>
+            </Typography>
             <time
               aria-label={timestamp.exact}
-              className="mt-2 block text-xs leading-5 text-muted-foreground"
+              className="mt-2 block"
               dateTime={timestamp.dateTime}
               title={timestamp.exact}
             >
-              {timestamp.relative}
+              <Typography as="span" variant="metadata" tone="muted">
+                {timestamp.relative}
+              </Typography>
             </time>
           </div>
 
           {actionHref ? (
             <Button
               aria-label={`${presentation.actionLabel}: ${notification.title}`}
-              className="mt-2 px-0"
+              className="mt-2"
               size="sm"
               variant="link"
               nativeButton={false}
@@ -154,18 +150,16 @@ export function NotificationItem({
 
           <Accordion className="mt-1">
             <AccordionItem value="appeal">
-              <AccordionTrigger className="flex-none gap-2 py-2 text-xs font-normal text-muted-foreground">
-                Cần hỗ trợ về thông báo này?
-              </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-1">
-                <div className="rounded-lg border bg-background p-3 sm:p-4">
+              <AccordionTrigger>Cần hỗ trợ về thông báo này?</AccordionTrigger>
+              <AccordionContent>
+                <Surface variant="inset" padding="sm">
                   <NotificationAppealForm notificationId={notification.id} />
-                </div>
+                </Surface>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         </div>
       </div>
-    </li>
+    </Item>
   )
 }

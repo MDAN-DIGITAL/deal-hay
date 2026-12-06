@@ -18,14 +18,13 @@ import {
 } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
-import { cn } from "cn"
 
 import { FormSelect } from "@/components/form-select"
 import { FormSubmitButton } from "@/components/form-submit-button"
 import { ImagePreview } from "@/components/image-preview"
 import { SelectedFilePreview } from "@/components/selected-file-preview"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -45,6 +44,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Surface } from "@/components/ui/surface"
 import { Textarea } from "@/components/ui/textarea"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import {
   appendOptionalFile,
@@ -205,7 +205,7 @@ function ReviewProductForm({
                             src={review.image_url}
                             alt="Ảnh đánh giá hiện tại của bạn"
                             className="w-full"
-                            thumbnailClassName="aspect-video w-full rounded-lg"
+                            thumbnailClassName="aspect-video w-full"
                           />
                           <Button
                             disabled={isPending}
@@ -335,61 +335,53 @@ export function ProductInteractions({
       <Card>
         <CardHeader>
           <div className="flex flex-wrap gap-2">
-            <Badge
-              className="h-auto max-w-full [overflow-wrap:anywhere] whitespace-normal"
-              variant="secondary"
-            >
-              {product.category}
+            <Badge variant="secondary" className="max-w-full">
+              <span className="truncate">{product.category}</span>
             </Badge>
             {product.label ? (
-              <Badge
-                className="h-auto max-w-full [overflow-wrap:anywhere] whitespace-normal"
-                variant="outline"
-              >
-                {product.label}
+              <Badge variant="outline" className="max-w-full">
+                <span className="truncate">{product.label}</span>
               </Badge>
             ) : null}
           </div>
-          <CardTitle
-            as="h1"
-            className="font-heading text-2xl leading-tight [overflow-wrap:anywhere] sm:text-3xl"
-          >
+          <Typography as="h1" variant="page" className="wrap-anywhere">
             {product.name}
-          </CardTitle>
-          <CardDescription className="[overflow-wrap:anywhere]">
-            {selectedVariant ? "SKU biến thể" : "Mã sản phẩm"}:{" "}
-            {selectedVariant?.sku || product.sku || "Đang cập nhật"}
-          </CardDescription>
+          </Typography>
+          {selectedVariant?.sku || product.sku ? (
+            <Typography
+              variant="metadata"
+              tone="muted"
+              className="wrap-anywhere"
+            >
+              {selectedVariant ? "SKU biến thể" : "Mã sản phẩm"}:{" "}
+              {selectedVariant?.sku || product.sku}
+            </Typography>
+          ) : null}
         </CardHeader>
         <CardContent className="gap-5">
           <div aria-live="polite" className="space-y-4">
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">
-                Giá mua ngay
-              </p>
-              <p aria-label="Giá mua ngay" className="text-3xl font-semibold">
+              <Typography variant="price" className="wrap-anywhere">
+                <span className="sr-only">Giá mua ngay </span>
                 {formatCurrency(salePrice)}
-              </p>
+              </Typography>
               {originalPrice !== null ? (
-                <p className="text-sm text-muted-foreground">
-                  Giá gốc:{" "}
-                  <span className="line-through">
-                    {formatCurrency(originalPrice)}
-                  </span>
-                </p>
+                <Typography
+                  variant="metadata"
+                  tone="muted"
+                  className="wrap-anywhere"
+                >
+                  Giá gốc <s>{formatCurrency(originalPrice)}</s>
+                </Typography>
               ) : null}
             </div>
             {hasOfferPrice ? (
               <>
                 <Separator />
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">
-                    Ưu đãi khi thanh toán
-                  </p>
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    Chọn mã giảm giá hợp lệ ở bước thanh toán để xem mức giảm và
-                    số tiền cần trả.
-                  </p>
+                  <Typography variant="metadata" tone="muted">
+                    Chọn mã giảm giá ở bước thanh toán để xem số tiền cần trả.
+                  </Typography>
                 </div>
               </>
             ) : null}
@@ -398,21 +390,22 @@ export function ProductInteractions({
             <Surface
               variant="muted"
               padding="sm"
-              className="flex items-start gap-3 border-primary/20"
+              className="flex items-start gap-3"
             >
               <TicketPercentIcon
                 aria-hidden="true"
                 className="mt-0.5 size-5 shrink-0 text-primary"
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium">Đã gắn ưu đãi từ shop</p>
-                <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                  Mã{" "}
-                  <span className="font-semibold break-all text-foreground">
-                    {initialShopCouponCode}
-                  </span>{" "}
-                  sẽ được kiểm tra và tự động áp dụng khi bạn đặt hàng.
-                </p>
+                <Typography variant="body">Đã gắn ưu đãi từ shop</Typography>
+                <Typography
+                  variant="metadata"
+                  tone="muted"
+                  className="wrap-anywhere"
+                >
+                  Mã <strong>{initialShopCouponCode}</strong> sẽ được kiểm tra
+                  và tự động áp dụng khi bạn đặt hàng.
+                </Typography>
               </div>
             </Surface>
           ) : null}
@@ -421,9 +414,14 @@ export function ProductInteractions({
             padding="sm"
             className="flex flex-wrap items-center justify-between gap-3"
           >
-            <span className="flex items-center gap-2 text-sm">
-              <PackageCheckIcon className="size-4 text-primary" /> Tình trạng
-            </span>
+            <Typography
+              as="span"
+              variant="body"
+              className="flex items-center gap-2"
+            >
+              <PackageCheckIcon aria-hidden="true" className="size-4" /> Tình
+              trạng
+            </Typography>
             <Badge
               aria-live="polite"
               variant={displayedStock > 0 ? "secondary" : "destructive"}
@@ -438,8 +436,10 @@ export function ProductInteractions({
             <div className="space-y-3">
               {product.options.map((option) => (
                 <fieldset key={option.id ?? option.name} className="space-y-2">
-                  <legend className="text-sm font-medium [overflow-wrap:anywhere]">
-                    {option.name}
+                  <legend className="wrap-anywhere">
+                    <Typography as="span" variant="body">
+                      {option.name}
+                    </Typography>
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {option.values.map((value) => {
@@ -456,7 +456,7 @@ export function ProductInteractions({
                       return (
                         <Button
                           key={value}
-                          className="h-auto min-h-10 max-w-full [overflow-wrap:anywhere] whitespace-normal"
+                          size="wrap"
                           aria-pressed={isSelected}
                           disabled={!candidate}
                           type="button"
@@ -484,7 +484,7 @@ export function ProductInteractions({
                 .map((variant) => (
                   <Button
                     key={variant.id}
-                    className="h-auto min-h-10 max-w-full [overflow-wrap:anywhere] whitespace-normal"
+                    size="wrap"
                     aria-pressed={selectedVariant?.id === variant.id}
                     type="button"
                     variant={
@@ -499,134 +499,81 @@ export function ProductInteractions({
           ) : null}
 
           {hasVariants ? (
-            <p
+            <Typography
+              variant="metadata"
+              tone="muted"
               aria-live="polite"
-              className="text-sm [overflow-wrap:anywhere] text-muted-foreground"
+              className="wrap-anywhere"
             >
               {selectedVariant
                 ? `Đã chọn: ${selectedVariant.variant_label || Object.values(selectedVariant.option_values).join(" · ") || selectedVariant.sku}`
                 : "Sản phẩm chưa có biến thể đang bán."}
-            </p>
+            </Typography>
           ) : null}
 
-          <AddToCartButton
-            shopCode={shop.code}
-            productSlug={product.slug}
-            productId={product.id}
-            variantId={selectedVariant?.id}
-            disabled={checkoutDisabled}
-            variant="secondary"
-            size="lg"
-            className="h-auto min-h-11 w-full py-2.5 whitespace-normal"
-          />
-
-          {checkoutDisabled ? (
-            <div className="space-y-3">
-              {hasOfferPrice ? (
-                <Button
-                  className="h-auto min-h-12 w-full gap-3 py-3 whitespace-normal"
-                  disabled
-                  size="lg"
-                >
-                  <CirclePlayIcon />
-                  <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
-                    <span>Mua với ưu đãi</span>
-                    <span className="text-xs font-normal opacity-80">
-                      Chọn mã giảm giá từ cửa hàng
-                    </span>
-                  </span>
-                </Button>
-              ) : null}
+          <div className="grid gap-2">
+            {hasOfferPrice ? (
               <Button
-                className="h-auto min-h-12 w-full gap-3 py-3 whitespace-normal"
-                disabled
+                className="w-full"
+                disabled={checkoutDisabled}
+                nativeButton={checkoutDisabled}
+                render={
+                  checkoutDisabled ? undefined : (
+                    <Link href={offerHref} prefetch={false} />
+                  )
+                }
                 size="lg"
-                variant={hasOfferPrice ? "outline" : "default"}
+                startIcon={<CirclePlayIcon />}
               >
-                <ShoppingBagIcon />
-                <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
-                  <span>Mua ngay</span>
-                  {hasOfferPrice ? (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      Thanh toán theo giá đang bán
-                    </span>
-                  ) : null}
-                </span>
+                Mua với ưu đãi
               </Button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {hasOfferPrice ? (
-                <Link
-                  className={cn(
-                    buttonVariants({
-                      className:
-                        "h-auto min-h-12 w-full gap-3 py-3 whitespace-normal",
-                      size: "lg",
-                    })
-                  )}
-                  href={offerHref}
-                  prefetch={false}
-                >
-                  <CirclePlayIcon />
-                  <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
-                    <span>Mua với ưu đãi</span>
-                    <span className="text-xs font-normal opacity-80">
-                      Chọn mã giảm giá từ cửa hàng
-                    </span>
-                  </span>
-                </Link>
-              ) : null}
-              <Link
-                className={cn(
-                  buttonVariants({
-                    className:
-                      "h-auto min-h-12 w-full gap-3 py-3 whitespace-normal",
-                    size: "lg",
-                    variant: hasOfferPrice ? "outline" : "default",
-                  })
-                )}
-                href={checkoutHref}
-              >
-                <ShoppingBagIcon />
-                <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
-                  <span>Mua ngay</span>
-                  {hasOfferPrice ? (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      Thanh toán theo giá đang bán
-                    </span>
-                  ) : null}
-                </span>
-              </Link>
-              {hasOfferPrice ? (
-                <p className="text-xs leading-5 text-muted-foreground">
-                  Ưu đãi từ shop sẽ được kiểm tra lại khi thanh toán.
-                </p>
-              ) : null}
-            </div>
-          )}
+            ) : null}
+            <Button
+              className="w-full"
+              disabled={checkoutDisabled}
+              nativeButton={checkoutDisabled}
+              render={
+                checkoutDisabled ? undefined : <Link href={checkoutHref} />
+              }
+              size="lg"
+              startIcon={<ShoppingBagIcon />}
+              variant={hasOfferPrice ? "outline" : "default"}
+            >
+              Mua ngay
+            </Button>
+            <AddToCartButton
+              shopCode={shop.code}
+              productSlug={product.slug}
+              productId={product.id}
+              variantId={selectedVariant?.id}
+              disabled={checkoutDisabled}
+              variant="secondary"
+              size="lg"
+              className="w-full"
+            />
+          </div>
 
           <Separator />
 
           <div className="flex items-center gap-3">
-            <UserAvatar
-              className="size-11"
-              name={shop.name}
-              size="lg"
-              src={shop.avatar_url}
-            />
+            <UserAvatar name={shop.name} size="lg" src={shop.avatar_url} />
             <div className="min-w-0 flex-1">
-              <Link
-                className="flex items-center gap-1.5 font-medium hover:text-primary"
-                href={`/shops/${shop.code}`}
-              >
-                <span className="truncate">{shop.name}</span>
-                <BadgeCheckIcon className="size-4 shrink-0 text-primary" />
-              </Link>
-              <p className="text-xs text-muted-foreground">
+              <Typography variant="store" clamp={1}>
+                <Link
+                  className="inline-flex min-w-0 items-center gap-1.5"
+                  href={`/shops/${shop.code}`}
+                >
+                  <span className="truncate">{shop.name}</span>
+                  <BadgeCheckIcon
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                  />
+                </Link>
+              </Typography>
+              <Typography variant="metadata" tone="muted">
                 {shop.is_online ? "Đang hoạt động" : "Hiện không trực tuyến"} ·{" "}
                 {shop.followers_count} người theo dõi
-              </p>
+              </Typography>
             </div>
           </div>
 

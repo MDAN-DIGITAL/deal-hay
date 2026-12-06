@@ -32,6 +32,8 @@ import { toast } from "sonner"
 import { AddressFields } from "@/components/address-fields"
 import { ChatPageLink } from "@/components/chat-page-link"
 import { MediaImage } from "@/components/media-image"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -45,9 +47,11 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { PageHeading } from "@/components/ui/page-heading"
 import { Textarea } from "@/components/ui/textarea"
 import { Section } from "@/components/ui/section"
 import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { ShopOfferSelector } from "@/modules/public/components/shop-offers"
 import { loadShopOffersAction } from "@/modules/public/shop-offer-actions"
 import {
@@ -625,24 +629,22 @@ export function ProductCheckout({
         className="mx-auto max-w-2xl space-y-6 py-6 sm:py-10"
         aria-labelledby="order-success-title"
       >
-        <div className="space-y-3 text-center">
-          <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <CheckCircle2Icon className="size-8" aria-hidden="true" />
-          </span>
-          <p className="text-sm font-medium text-primary">
-            Cảm ơn bạn đã mua sắm
-          </p>
-          <h1
+        <div className="space-y-3">
+          <Typography
+            as="h1"
+            variant="page"
             id="order-success-title"
             ref={successHeading}
             tabIndex={-1}
-            className="font-heading text-3xl font-semibold outline-none"
           >
             Đặt hàng thành công
-          </h1>
-          <p className="text-muted-foreground">
-            Đơn hàng đã được gửi đến {shop.name}.
-          </p>
+          </Typography>
+          <Alert variant="success" role="status">
+            <CheckCircle2Icon aria-hidden="true" />
+            <AlertDescription>
+              Đơn hàng của bạn đã được gửi đến {shop.name}.
+            </AlertDescription>
+          </Alert>
         </div>
         <Surface padding="lg" className="space-y-5">
           <dl className="space-y-4">
@@ -658,16 +660,18 @@ export function ProductCheckout({
                   ? "Tổng thanh toán"
                   : "Tiền hàng sau giảm"}
               </dt>
-              <dd className="text-xl font-semibold text-primary">
+              <Typography as="dd" variant="price">
                 {formatCurrency(completedOrder.total)}
-              </dd>
+              </Typography>
             </div>
           </dl>
           {!completedOrder.shippingConfirmed ? (
-            <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-              Phí vận chuyển chưa được xác định. Vui lòng trao đổi với cửa hàng
-              để xác nhận phí giao hàng.
-            </p>
+            <Alert variant="info" role="status">
+              <TruckIcon aria-hidden="true" />
+              <AlertDescription>
+                Phí vận chuyển đang chờ xác nhận từ cửa hàng.
+              </AlertDescription>
+            </Alert>
           ) : null}
           <div className="space-y-1 border-t pt-4 text-sm">
             <p className="font-medium">
@@ -751,14 +755,10 @@ export function ProductCheckout({
         </span>
       </nav>
 
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">
-          Hoàn tất đơn hàng
-        </h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Kiểm tra sản phẩm, điền thông tin giao hàng và áp dụng ưu đãi của bạn.
-        </p>
-      </header>
+      <PageHeading
+        title="Hoàn tất đơn hàng"
+        description="Kiểm tra sản phẩm, thông tin giao hàng và ưu đãi trước khi đặt hàng."
+      />
 
       <Form {...form}>
         <form
@@ -768,7 +768,7 @@ export function ProductCheckout({
           }}
           className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
         >
-          <fieldset disabled={pending} className="min-w-0 space-y-5">
+          <fieldset disabled={pending} className="min-w-0 space-y-6">
             <legend className="sr-only">Thông tin đơn hàng</legend>
             <section aria-labelledby="checkout-product-title">
               <Section
@@ -788,13 +788,15 @@ export function ProductCheckout({
                   <MediaImage
                     src={product.image_url || product.images?.[0]?.image_url}
                     alt={product.name}
-                    className="size-20 shrink-0 rounded-xl sm:size-24"
-                    sizes="96px"
+                    className="size-20 shrink-0 sm:size-24"
+                    variant="thumbnail"
+                    fit="contain"
+                    sizes="(min-width: 640px) 96px, 80px"
                   />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <h3 className="leading-6 font-medium break-words">
+                    <Typography as="h3" variant="product">
                       {product.name}
-                    </h3>
+                    </Typography>
                     {variant ? (
                       <p className="text-sm text-muted-foreground">
                         {variant.variant_label ||
@@ -802,15 +804,14 @@ export function ProductCheckout({
                           variant.sku}
                       </p>
                     ) : null}
-                    <p
-                      aria-label="Giá bán mỗi sản phẩm"
-                      className="font-semibold text-primary"
-                    >
-                      {formatCurrency(salePrice)}{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
+                    <div className="flex flex-wrap items-baseline gap-1">
+                      <Typography as="span" variant="price">
+                        {formatCurrency(salePrice)}
+                      </Typography>
+                      <Typography as="span" variant="metadata" tone="muted">
                         / sản phẩm
-                      </span>
-                    </p>
+                      </Typography>
+                    </div>
                     <Link
                       href={productReturnHref}
                       className="inline-block text-xs text-muted-foreground underline underline-offset-4 hover:text-primary"
@@ -849,7 +850,7 @@ export function ProductCheckout({
                               value={field.value === 0 ? "" : field.value}
                               min={1}
                               max={maxQuantity}
-                              className="w-16 [appearance:textfield] text-center shadow-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                              variant="quantity"
                               onChange={(event) =>
                                 field.onChange(Number(event.target.value))
                               }
@@ -875,14 +876,12 @@ export function ProductCheckout({
                       </FormItem>
                     )}
                   />
-                  <p
-                    className={`flex items-center gap-1.5 pt-1 text-xs ${stock > 0 ? "text-muted-foreground" : "text-destructive"}`}
-                  >
-                    <PackageCheckIcon className="size-4" />
+                  <Badge variant={stock > 0 ? "success" : "destructive"}>
+                    <PackageCheckIcon aria-hidden="true" />
                     {stock > 0
                       ? `Còn ${stock} sản phẩm`
                       : "Sản phẩm tạm hết hàng"}
-                  </p>
+                  </Badge>
                 </div>
               </Section>
             </section>
@@ -1350,13 +1349,12 @@ export function ProductCheckout({
                     </Button>
                   </div>
                 ) : null}
-
               </Section>
             </section>
           </fieldset>
 
           <aside
-            className="min-w-0 space-y-4 lg:sticky lg:top-28"
+            className="min-w-0 space-y-4 lg:sticky lg:top-40"
             aria-labelledby="checkout-summary-title"
           >
             <Section
@@ -1427,7 +1425,7 @@ export function ProductCheckout({
                       ? "Tổng thanh toán"
                       : "Tiền hàng sau giảm"}
                   </span>
-                  <span className="text-2xl font-semibold tracking-tight text-primary">
+                  <Typography as="span" variant="price">
                     {!validQuantity ||
                     unconfirmedCodes ||
                     shippingBlocked ||
@@ -1435,7 +1433,7 @@ export function ProductCheckout({
                     shippingCodeUnconfirmed
                       ? "—"
                       : formatCurrency(finalProductTotal + shippingTotal)}
-                  </span>
+                  </Typography>
                 </div>
                 {!validQuantity ? (
                   <p className="text-sm text-destructive" role="alert">
@@ -1470,15 +1468,18 @@ export function ProductCheckout({
                 !unconfirmedCodes &&
                 finalProductTotal === 0 &&
                 summary.discount + shopDiscount > 0 ? (
-                  <p className="rounded-lg bg-primary/5 p-3 text-xs font-medium text-primary">
-                    Ưu đãi đã giảm toàn bộ tiền hàng của bạn.
-                  </p>
+                  <Alert variant="success" role="status">
+                    <TicketPercentIcon aria-hidden="true" />
+                    <AlertDescription>
+                      Ưu đãi đã giảm toàn bộ tiền hàng của bạn.
+                    </AlertDescription>
+                  </Alert>
                 ) : null}
               </div>
               <Button
                 type="submit"
                 size="lg"
-                className="h-12 w-full text-base"
+                className="w-full"
                 disabled={orderBlocked}
               >
                 {pending ? (
@@ -1495,9 +1496,6 @@ export function ProductCheckout({
                     ? "Xác nhận đặt hàng 0đ"
                     : "Xác nhận đặt hàng"}
               </Button>
-              <p className="text-center text-xs leading-5 text-muted-foreground">
-                Kiểm tra thông tin giao hàng và tổng tiền trước khi xác nhận.
-              </p>
             </Section>
             {chatHref ? (
               <ChatPageLink
@@ -1514,7 +1512,8 @@ export function ProductCheckout({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full"
+                size="lg"
+                className="w-full"
                 disabled={pending || messagePending}
                 onClick={openProductChat}
               >

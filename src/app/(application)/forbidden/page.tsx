@@ -11,17 +11,22 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { Typography } from "@/components/ui/typography"
 
 export const metadata: Metadata = { title: "Không có quyền truy cập" }
 
 export default function ForbiddenPage() {
   return (
-    <Empty className="min-h-[55svh] border bg-card">
+    <Empty className="mx-auto max-w-lg">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <ShieldXIcon />
+          <ShieldXIcon aria-hidden="true" />
         </EmptyMedia>
-        <EmptyTitle>Không có quyền truy cập</EmptyTitle>
+        <EmptyTitle>
+          <Typography as="h1" variant="page">
+            Không có quyền truy cập
+          </Typography>
+        </EmptyTitle>
         <EmptyDescription>
           Tài khoản hiện tại không được phép truy cập khu vực này.
         </EmptyDescription>

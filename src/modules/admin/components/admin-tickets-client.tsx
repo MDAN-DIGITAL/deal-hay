@@ -222,7 +222,7 @@ export function TicketForm({ ticket }: { ticket: Ticket }) {
             src={ticket.user?.avatar_url}
           />
           <div className="min-w-0 flex-1">
-            <CardTitle>{ticket.type_label}</CardTitle>
+            <CardTitle as="h3">{ticket.type_label}</CardTitle>
             <CardDescription>
               {ticket.user?.full_name ?? "Ẩn danh"}
             </CardDescription>
@@ -374,21 +374,25 @@ export function AdminTicketsClient({
       />
       <Card>
         <CardHeader>
-          <CardTitle>Danh sách yêu cầu</CardTitle>
+          <CardTitle as="h2" id="admin-list-heading">
+            Danh sách yêu cầu
+          </CardTitle>
           <CardDescription>
             {tickets.total} yêu cầu phù hợp · Ưu tiên yêu cầu chưa xử lý
           </CardDescription>
         </CardHeader>
         <CardContent>
           {tickets.data.length ? (
-            <Table className="min-w-200">
+            <Table aria-labelledby="admin-list-heading" className="min-w-200">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Yêu cầu</TableHead>
-                  <TableHead>Người gửi</TableHead>
-                  <TableHead>Ngày gửi</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead scope="col">Yêu cầu</TableHead>
+                  <TableHead scope="col">Người gửi</TableHead>
+                  <TableHead scope="col">Ngày gửi</TableHead>
+                  <TableHead scope="col">Trạng thái</TableHead>
+                  <TableHead scope="col" className="text-right">
+                    Thao tác
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -459,8 +463,8 @@ export function AdminTicketsClient({
           if (!open) select(null)
         }}
       >
-        <SheetContent className="w-full overflow-y-auto data-[side=right]:w-full sm:data-[side=right]:max-w-3xl">
-          <SheetHeader className="border-b pr-12">
+        <SheetContent size="3xl" scrollable>
+          <SheetHeader divided>
             <SheetTitle>Chi tiết yêu cầu hỗ trợ</SheetTitle>
             <SheetDescription>
               Kiểm tra thông tin trước khi đưa ra quyết định.

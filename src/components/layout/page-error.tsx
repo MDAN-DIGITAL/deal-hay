@@ -4,14 +4,7 @@ import { useEffect } from "react"
 import { RotateCwIcon, TriangleAlertIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { EmptyState } from "@/components/layout/empty-state"
 
 export default function Error({
   error,
@@ -23,22 +16,17 @@ export default function Error({
   useEffect(() => console.error(error), [error])
 
   return (
-    <Empty className="min-h-[55svh]">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <TriangleAlertIcon />
-        </EmptyMedia>
-        <EmptyTitle>Không thể tải nội dung</EmptyTitle>
-        <EmptyDescription>
-          Đã có lỗi xảy ra khi kết nối tới hệ thống. Vui lòng thử lại sau ít
-          phút.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button startIcon={<RotateCwIcon />} onClick={reset}>
-          Thử tải lại
-        </Button>
-      </EmptyContent>
-    </Empty>
+    <div className="grid min-h-96 items-center">
+      <EmptyState
+        title="Không thể tải nội dung"
+        description="Đã có lỗi xảy ra khi kết nối tới hệ thống. Vui lòng thử lại sau ít phút."
+        icon={<TriangleAlertIcon aria-hidden="true" />}
+        action={
+          <Button startIcon={<RotateCwIcon />} onClick={reset}>
+            Thử tải lại
+          </Button>
+        }
+      />
+    </div>
   )
 }

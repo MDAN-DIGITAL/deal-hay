@@ -21,19 +21,20 @@ import type {
   ChatHistoryResponse,
   ChatMessagesReadEvent,
 } from "@/api/chats/types"
+import { EmptyState } from "@/components/layout/empty-state"
 import { NotificationSoundToggle } from "@/components/layout/notification-sound-toggle"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useRealtime } from "@/components/realtime-provider"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
+import { cn } from "@/lib/utils"
 import {
   heartbeatPresenceAction,
   markConversationReadAction,
@@ -71,30 +72,25 @@ import type {
 function RealtimeStatusBadge({ status }: { status: ConnectionStatus }) {
   if (status === "connected") {
     return (
-      <Badge
-        variant="outline"
-        className="gap-1.5 border-0 bg-transparent px-0 text-[11px] font-normal text-muted-foreground"
-      >
-        <span className="size-1.5 rounded-full bg-emerald-500" /> Đã kết nối
+      <Badge variant="success">
+        <WifiIcon aria-hidden="true" /> Đã kết nối
       </Badge>
     )
   }
   if (status === "connecting" || status === "reconnecting") {
     return (
-      <Badge
-        variant="outline"
-        className="border-0 px-0 text-[11px] font-normal"
-      >
-        <LoaderCircleIcon className="animate-spin" /> Đang kết nối
+      <Badge variant="secondary">
+        <LoaderCircleIcon
+          aria-hidden="true"
+          className="motion-safe:animate-spin"
+        />{" "}
+        Đang kết nối
       </Badge>
     )
   }
   return (
-    <Badge
-      variant="destructive"
-      className="border-0 px-0 text-[11px] font-normal"
-    >
-      <WifiOffIcon /> Mất kết nối
+    <Badge variant="destructive">
+      <WifiOffIcon aria-hidden="true" /> Mất kết nối
     </Badge>
   )
 }
@@ -553,246 +549,251 @@ export function ChatsPageClient({
       <div
         ref={frameRef}
         data-chat-layout={embedded ? "embedded" : "page"}
-        className={
-          embedded
-            ? "chat-surface flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground"
-            : "chat-surface fixed inset-x-0 top-0 z-40 h-dvh overflow-hidden bg-background text-foreground"
-        }
+        className={cn(
+          "flex min-h-0 min-w-0 overflow-hidden bg-background",
+          embedded ? "h-full" : "fixed inset-x-0 top-0 z-40 h-dvh"
+        )}
       >
-        <div className="flex h-full min-h-0 w-full flex-col">
-          <Card className="min-h-0 flex-1 gap-0 overflow-hidden rounded-none border-0 bg-background py-0 shadow-none">
-            <div
-              className={`grid h-full min-h-0 overflow-hidden ${embedded ? "" : "md:grid-cols-[304px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]"}`}
-            >
-              <aside
-                className={`${activeConversation ? (embedded ? "hidden" : "hidden md:flex") : "flex"} min-h-0 flex-col overflow-hidden bg-card ${embedded ? "" : "md:border-r"}`}
-              >
-                <ChatConversationList
-                  conversations={conversationItems}
-                  selectedConversationId={activeConversation?.id}
-                  onSelect={selectConversation}
-                  embedded={embedded}
-                />
-                {!embedded ? (
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex h-full min-h-0 w-full overflow-hidden">
+          <aside
+            aria-label="Cuộc trò chuyện"
+            className={cn(
+              "min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card",
+              activeConversation
+                ? embedded
+                  ? "hidden"
+                  : "hidden md:flex"
+                : "flex",
+              !embedded && "md:w-80 md:flex-none md:border-e md:border-border"
+            )}
+          >
+            <ChatConversationList
+              conversations={conversationItems}
+              selectedConversationId={activeConversation?.id}
+              onSelect={selectConversation}
+              embedded={embedded}
+            />
+            {!embedded ? (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 pt-3 pb-safe">
+                <Link
+                  href="/"
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  <HouseIcon aria-hidden="true" /> Về DealHay
+                </Link>
+                <NotificationSoundToggle />
+              </div>
+            ) : null}
+          </aside>
+
+          <section
+            aria-label="Nội dung cuộc trò chuyện"
+            className={cn(
+              "min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+              activeConversation
+                ? "flex"
+                : embedded
+                  ? "hidden"
+                  : "hidden md:flex"
+            )}
+          >
+            {activeConversation ? (
+              <>
+                <div
+                  className={cn(
+                    "flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3 pb-3 md:px-6",
+                    embedded ? "pt-3" : "pt-safe md:pt-3"
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <Link
-                      href="/"
-                      className="flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      href="/chats"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        selectConversation()
+                      }}
+                      className={buttonVariants({
+                        className: embedded ? undefined : "md:hidden",
+                        size: "icon-lg",
+                        variant: "ghost",
+                      })}
                     >
-                      <HouseIcon className="size-4" /> Về Deal Hay
+                      <ArrowLeftIcon />
+                      <span className="sr-only">Quay lại danh sách</span>
                     </Link>
-                    <div className="flex items-center gap-1">
-                      <ThemeToggle />
-                      <NotificationSoundToggle />
+                    <UserAvatar
+                      name={activeConversation.counterpart.name}
+                      size="lg"
+                      src={activeConversation.counterpart.avatar_url}
+                    />
+                    <div className="min-w-0">
+                      <Typography
+                        as="h2"
+                        variant="store"
+                        className="flex min-w-0 items-center gap-1.5"
+                      >
+                        <span className="truncate">
+                          {activeConversation.counterpart.name}
+                        </span>
+                        {activeConversation.is_support ? (
+                          <ShieldCheckIcon
+                            className="size-3.5 shrink-0 text-primary"
+                            aria-label="Hỗ trợ chính thức"
+                          />
+                        ) : null}
+                      </Typography>
+                      <Typography
+                        variant="metadata"
+                        tone="muted"
+                        className="truncate"
+                      >
+                        {activeConversation.is_support
+                          ? activeConversation.counterpart.is_online
+                            ? "Đội ngũ hỗ trợ đang trực tuyến"
+                            : "Đội ngũ hỗ trợ khách hàng"
+                          : activeConversation.counterpart.is_online
+                            ? "Đang hoạt động"
+                            : "Không trực tuyến"}
+                        {!activeConversation.is_support &&
+                        activeConversation.participants?.some(
+                          (person) => person.is_admin
+                        )
+                          ? ` · Admin: ${activeConversation.participants
+                              .filter((person) => person.is_admin)
+                              .map((person) => person.name)
+                              .join(", ")}`
+                          : ""}
+                      </Typography>
                     </div>
                   </div>
-                ) : null}
-              </aside>
-
-              <section
-                className={`${activeConversation ? "flex" : embedded ? "hidden" : "hidden md:flex"} min-h-0 min-w-0 flex-col overflow-hidden`}
-              >
-                {activeConversation ? (
-                  <>
-                    <div
-                      className={`flex shrink-0 items-center justify-between gap-3 border-b bg-card px-3 pb-3 ${embedded ? "pt-3" : "pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-3"} md:px-6`}
-                    >
-                      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                        <Link
-                          href="/chats"
-                          onClick={(event) => {
-                            event.preventDefault()
-                            selectConversation()
-                          }}
-                          className={buttonVariants({
-                            className: embedded
-                              ? "rounded-xl"
-                              : "rounded-xl md:hidden",
-                            size: "icon-lg",
-                            variant: "ghost",
-                          })}
-                        >
-                          <ArrowLeftIcon />
-                          <span className="sr-only">Quay lại danh sách</span>
-                        </Link>
-                        <UserAvatar
-                          name={activeConversation.counterpart.name}
-                          size="lg"
-                          src={activeConversation.counterpart.avatar_url}
-                        />
-                        <div className="min-w-0">
-                          <p className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold">
-                            <span className="truncate">
-                              {activeConversation.counterpart.name}
-                            </span>
-                            {activeConversation.is_support ? (
-                              <ShieldCheckIcon
-                                className="size-3.5 shrink-0 text-primary"
-                                aria-label="Hỗ trợ chính thức"
-                              />
-                            ) : null}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {activeConversation.is_support
-                              ? activeConversation.counterpart.is_online
-                                ? "Đội ngũ hỗ trợ đang trực tuyến"
-                                : "Đội ngũ hỗ trợ khách hàng"
-                              : activeConversation.counterpart.is_online
-                                ? "Đang hoạt động"
-                                : "Không trực tuyến"}
-                            {!activeConversation.is_support &&
-                            activeConversation.participants?.some(
-                              (person) => person.is_admin
-                            )
-                              ? ` · Admin: ${activeConversation.participants
-                                  .filter((person) => person.is_admin)
-                                  .map((person) => person.name)
-                                  .join(", ")}`
-                              : ""}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <div className="hidden sm:block">
-                          <RealtimeStatusBadge status={status} />
-                        </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <Button
-                                aria-label="Tùy chọn cuộc trò chuyện"
-                                tooltip="Tùy chọn cuộc trò chuyện"
-                                title="Tùy chọn cuộc trò chuyện"
-                                size="icon-lg"
-                                variant="ghost"
-                                className="rounded-xl"
-                              />
-                            }
-                          >
-                            <MoreHorizontalIcon />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="chat-surface min-w-56"
-                          >
-                            <DropdownMenuItem onClick={() => markAsRead(true)}>
-                              <CheckCheckIcon /> Đánh dấu đã đọc
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={synchronize}>
-                              <RefreshCwIcon /> Đồng bộ tin nhắn
-                            </DropdownMenuItem>
-                            {status === "failed" ||
-                            status === "disconnected" ? (
-                              <DropdownMenuItem onClick={reconnect}>
-                                <WifiIcon /> Kết nối lại
-                              </DropdownMenuItem>
-                            ) : null}
-                            <DropdownMenuItem render={<Link href="/" />}>
-                              <HouseIcon /> Về trang chủ
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <div className="hidden sm:block">
+                      <RealtimeStatusBadge status={status} />
                     </div>
-                    {status !== "connected" || synchronizationFailed ? (
-                      <div
-                        role="status"
-                        className="flex shrink-0 items-center justify-center gap-3 border-b bg-card/70 px-4 py-2 text-xs text-muted-foreground"
-                      >
-                        <RealtimeStatusBadge status={status} />
-                        <Button
-                          startIcon={<RefreshCwIcon />}
-                          type="button"
-                          variant="link"
-                          size="sm"
-                          className="h-auto p-0 text-xs"
-                          onClick={
-                            status === "connected" ? synchronize : reconnect
-                          }
-                        >
-                          {status === "connected"
-                            ? "Đồng bộ lại"
-                            : "Thử kết nối lại"}
-                        </Button>
-                      </div>
-                    ) : null}
-
-                    <ChatMessageList
-                      key={`messages-${activeConversation.id}`}
-                      conversationSlug={activeConversation.slug}
-                      currentUserId={currentUserId}
-                      focusMessage={
-                        navigation.target?.messageId
-                          ? {
-                              id: navigation.target.messageId,
-                              requestId: navigation.requestId,
-                            }
-                          : undefined
-                      }
-                      getScrollPosition={getScrollPosition}
-                      onScrollPositionChange={saveScrollPosition}
-                      messages={activeConversation.messages}
-                      pagination={activeConversation.messages_pagination}
-                      onOlderMessages={(history) =>
-                        handleOlderMessages(activeConversation.id, history)
-                      }
-                      onReply={handleReply}
-                    />
-                  </>
-                ) : (
-                  <CardContent className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-                    <span className="flex size-20 items-center justify-center rounded-3xl border bg-card shadow-sm">
-                      <MessageCircleIcon className="size-9 text-primary" />
-                    </span>
-                    <div className="max-w-72 space-y-2">
-                      <h2 className="text-xl font-semibold tracking-tight">
-                        Cuộc trò chuyện của bạn
-                      </h2>
-                      <p className="text-sm leading-6 text-muted-foreground">
-                        Chọn một cuộc trò chuyện để nhắn tin với cửa hàng hoặc
-                        nhận hỗ trợ từ Deal Hay.
-                      </p>
-                    </div>
-                    <RealtimeStatusBadge status={status} />
-                  </CardContent>
-                )}
-                {[...openedConversationSlugs].map((slug) => {
-                  const conversation = [
-                    ...state.conversationCache.values(),
-                  ].find((item) => item.slug === slug)
-                  if (!conversation) return null
-                  const id = conversation.id
-                  return (
-                    <div
-                      key={`${currentUserId}:${id}`}
-                      hidden={activeConversation?.id !== id}
-                      className="shrink-0"
-                    >
-                      <ChatComposer
-                        admins={state.admins ?? admins}
-                        confirmedClientMessageIds={conversation.messages.flatMap(
-                          (message) =>
-                            message.client_message_id
-                              ? [message.client_message_id]
-                              : []
-                        )}
-                        conversationSlug={conversation.slug}
-                        replyTo={replyDrafts[id] ?? null}
-                        onCancelReply={() =>
-                          setReplyDrafts((current) => {
-                            const next = { ...current }
-                            delete next[id]
-                            return next
-                          })
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            aria-label="Tùy chọn cuộc trò chuyện"
+                            tooltip="Tùy chọn cuộc trò chuyện"
+                            title="Tùy chọn cuộc trò chuyện"
+                            size="icon-lg"
+                            variant="ghost"
+                          />
                         }
-                        onSent={handleSent}
-                      />
-                    </div>
-                  )
-                })}
-              </section>
-            </div>
-          </Card>
+                      >
+                        <MoreHorizontalIcon />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-56">
+                        <DropdownMenuItem onClick={() => markAsRead(true)}>
+                          <CheckCheckIcon /> Đánh dấu đã đọc
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={synchronize}>
+                          <RefreshCwIcon /> Đồng bộ tin nhắn
+                        </DropdownMenuItem>
+                        {status === "failed" || status === "disconnected" ? (
+                          <DropdownMenuItem onClick={reconnect}>
+                            <WifiIcon /> Kết nối lại
+                          </DropdownMenuItem>
+                        ) : null}
+                        <DropdownMenuItem render={<Link href="/" />}>
+                          <HouseIcon /> Về trang chủ
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+                {status !== "connected" || synchronizationFailed ? (
+                  <div
+                    role="status"
+                    className="flex shrink-0 items-center justify-center gap-3 border-b bg-card/70 px-4 py-2 text-xs text-muted-foreground"
+                  >
+                    <RealtimeStatusBadge status={status} />
+                    <Button
+                      startIcon={<RefreshCwIcon />}
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      onClick={status === "connected" ? synchronize : reconnect}
+                    >
+                      {status === "connected"
+                        ? "Đồng bộ lại"
+                        : "Thử kết nối lại"}
+                    </Button>
+                  </div>
+                ) : null}
+
+                <ChatMessageList
+                  key={`messages-${activeConversation.id}`}
+                  conversationSlug={activeConversation.slug}
+                  currentUserId={currentUserId}
+                  focusMessage={
+                    navigation.target?.messageId
+                      ? {
+                          id: navigation.target.messageId,
+                          requestId: navigation.requestId,
+                        }
+                      : undefined
+                  }
+                  getScrollPosition={getScrollPosition}
+                  onScrollPositionChange={saveScrollPosition}
+                  messages={activeConversation.messages}
+                  pagination={activeConversation.messages_pagination}
+                  onOlderMessages={(history) =>
+                    handleOlderMessages(activeConversation.id, history)
+                  }
+                  onReply={handleReply}
+                />
+              </>
+            ) : (
+              <div className="mx-auto grid w-full max-w-lg flex-1 place-items-center p-6">
+                <EmptyState
+                  title="Cuộc trò chuyện của bạn"
+                  description="Chọn một cuộc trò chuyện để nhắn tin với cửa hàng hoặc nhận hỗ trợ từ DealHay."
+                  icon={<MessageCircleIcon aria-hidden="true" />}
+                  action={
+                    status !== "connected" ? (
+                      <RealtimeStatusBadge status={status} />
+                    ) : undefined
+                  }
+                />
+              </div>
+            )}
+            {[...openedConversationSlugs].map((slug) => {
+              const conversation = [...state.conversationCache.values()].find(
+                (item) => item.slug === slug
+              )
+              if (!conversation) return null
+              const id = conversation.id
+              return (
+                <div
+                  key={`${currentUserId}:${id}`}
+                  hidden={activeConversation?.id !== id}
+                  className="shrink-0"
+                >
+                  <ChatComposer
+                    admins={state.admins ?? admins}
+                    confirmedClientMessageIds={conversation.messages.flatMap(
+                      (message) =>
+                        message.client_message_id
+                          ? [message.client_message_id]
+                          : []
+                    )}
+                    conversationSlug={conversation.slug}
+                    replyTo={replyDrafts[id] ?? null}
+                    onCancelReply={() =>
+                      setReplyDrafts((current) => {
+                        const next = { ...current }
+                        delete next[id]
+                        return next
+                      })
+                    }
+                    onSent={handleSent}
+                  />
+                </div>
+              )
+            })}
+          </section>
         </div>
       </div>
     </ChatAttachmentProvider>

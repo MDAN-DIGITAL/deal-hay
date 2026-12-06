@@ -47,11 +47,13 @@ export function AdminFilterBar({
 
   return (
     <Surface
-      variant="muted"
-      className="flex flex-col gap-3 lg:flex-row lg:items-center"
+      variant="default"
+      padding="sm"
+      className="flex flex-col gap-3 xl:flex-row xl:items-center"
     >
       {searchPlaceholder ? (
         <form
+          aria-label={searchPlaceholder}
           className="flex min-w-0 flex-1 gap-2"
           onSubmit={(event) => {
             event.preventDefault()

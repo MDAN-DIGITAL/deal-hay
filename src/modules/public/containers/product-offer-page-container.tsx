@@ -9,12 +9,12 @@ import {
   ShoppingBagIcon,
   TicketPercentIcon,
 } from "lucide-react"
-import { cn } from "cn"
 
 import { getCheckoutProduct } from "@/api/catalog/queries"
 import { EmptyState } from "@/components/layout/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { MediaImage } from "@/components/media-image"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
@@ -24,9 +24,10 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Section } from "@/components/ui/section"
 import { Separator } from "@/components/ui/separator"
+import { Typography } from "@/components/ui/typography"
 import { useApiQuery, QueryPlaceholder } from "@/hooks/use-api-query"
 import { formatCurrency } from "@/lib/format"
 import { ShopOfferSelector } from "@/modules/public/components/shop-offers"
@@ -76,12 +77,13 @@ export function ProductOfferPageContainer({
     shopCouponCode: initialShopCouponCode,
   })
   const back = (
-    <Link
-      href={backHref}
-      className={cn(buttonVariants({ variant: "outline" }))}
+    <Button
+      variant="outline"
+      render={<Link href={backHref} />}
+      nativeButton={false}
     >
       <ArrowLeftIcon /> Quay lại sản phẩm
-    </Link>
+    </Button>
   )
   if (invalidVariant) {
     return (
@@ -175,12 +177,13 @@ function ProductOfferDetails({
     shopCouponCode: selectedCode,
   })
   const back = (
-    <Link
-      href={backHref}
-      className={cn(buttonVariants({ variant: "outline" }))}
+    <Button
+      variant="outline"
+      render={<Link href={backHref} />}
+      nativeButton={false}
     >
       <ArrowLeftIcon /> Quay lại sản phẩm
-    </Link>
+    </Button>
   )
 
   useEffect(() => {
@@ -263,8 +266,8 @@ function ProductOfferDetails({
         title="Mua với ưu đãi"
         description="Chọn mã từ cửa hàng để xem mức giảm trước khi thanh toán."
       />
-      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section aria-labelledby="offer-coupons-title" className="flex min-w-0">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section aria-labelledby="offer-coupons-title" className="min-w-0">
           <Section
             title={<h2 id="offer-coupons-title">Ưu đãi từ cửa hàng</h2>}
             icon={<TicketPercentIcon aria-hidden="true" />}
@@ -273,12 +276,15 @@ function ProductOfferDetails({
           >
             {unconfirmedCode ? (
               <div className="space-y-2 text-sm" aria-live="polite">
-                <p>
-                  {pending
-                    ? "Đang kiểm tra mã"
-                    : "Mã đã chọn chưa được xác nhận"}{" "}
-                  <strong className="break-all">{selectedCode}</strong>.
-                </p>
+                <Alert variant={pending ? "info" : "warning"} role="status">
+                  <TicketPercentIcon aria-hidden="true" />
+                  <AlertDescription>
+                    {pending
+                      ? "Đang kiểm tra mã"
+                      : "Mã đã chọn chưa được xác nhận"}{" "}
+                    <strong className="break-all">{selectedCode}</strong>.
+                  </AlertDescription>
+                </Alert>
                 {!pending ? (
                   <p className="text-xs leading-5 text-muted-foreground">
                     Mã này sẽ được kiểm tra lại ở bước thanh toán. Bạn có thể
@@ -313,7 +319,10 @@ function ProductOfferDetails({
           </Section>
         </section>
 
-        <aside aria-labelledby="offer-product-title" className="flex min-w-0">
+        <aside
+          aria-labelledby="offer-product-title"
+          className="min-w-0 lg:sticky lg:top-40"
+        >
           <Section
             title={<h2 id="offer-product-title">Sản phẩm đã chọn</h2>}
             icon={<ShoppingBagIcon aria-hidden="true" />}
@@ -324,20 +333,23 @@ function ProductOfferDetails({
               <MediaImage
                 alt={product.name}
                 src={product.image_url || product.images?.[0]?.image_url}
-                className="size-24 shrink-0 rounded-lg sm:size-28"
-                imageClassName="object-contain"
-                sizes="112px"
+                className="size-20 shrink-0 sm:size-28"
+                variant="thumbnail"
+                fit="contain"
+                sizes="(min-width: 640px) 112px, 80px"
               />
               <div className="min-w-0 space-y-2">
-                <h3
+                <Typography
+                  as="h3"
+                  variant="product"
+                  clamp={2}
                   title={product.name}
-                  className="line-clamp-3 text-sm leading-5 font-medium break-words"
                 >
                   {product.name}
-                </h3>
-                <p className="truncate text-xs text-muted-foreground">
+                </Typography>
+                <Typography variant="metadata" tone="muted">
                   {shop.name}
-                </p>
+                </Typography>
                 {variant ? (
                   <p className="text-xs leading-5 break-words text-muted-foreground">
                     {variant.variant_label ||
@@ -363,12 +375,9 @@ function ProductOfferDetails({
               </div>
               <div className="flex flex-wrap items-end justify-between gap-2 border-t pt-3">
                 <dt className="text-sm text-muted-foreground">Tạm tính</dt>
-                <dd
-                  className="text-2xl font-semibold text-primary"
-                  aria-live="polite"
-                >
+                <Typography as="dd" variant="price" aria-live="polite">
                   {formatCurrency(salePrice - discount)}
-                </dd>
+                </Typography>
               </div>
             </dl>
             <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
@@ -381,17 +390,13 @@ function ProductOfferDetails({
                 : "Tạm tính cho 1 sản phẩm, chưa gồm phí vận chuyển. Mã được kiểm tra lại ở bước thanh toán."}
             </p>
             <div className="mt-auto grid gap-2">
-              <Link
-                href={checkoutHref}
-                className={cn(
-                  buttonVariants({
-                    size: "lg",
-                    className: "h-auto min-h-11 w-full whitespace-normal",
-                  })
-                )}
+              <Button
+                size="wrap"
+                nativeButton={false}
+                render={<Link href={checkoutHref} />}
               >
                 Tiếp tục thanh toán <ArrowRightIcon aria-hidden="true" />
-              </Link>
+              </Button>
               {back}
             </div>
           </Section>

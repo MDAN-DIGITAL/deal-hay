@@ -1,90 +1,73 @@
 import type { ReactNode } from "react"
-import {
-  BadgeCheckIcon,
-  MessageCircleIcon,
-  ShieldCheckIcon,
-  StoreIcon,
-} from "lucide-react"
+import Image from "next/image"
 
-import { Badge } from "@/components/ui/badge"
+import { Brand } from "@/components/ui/brand"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Surface } from "@/components/ui/surface"
-
-const benefits = [
-  {
-    icon: StoreIcon,
-    title: "Nhiều gian hàng",
-    description: "Khám phá sản phẩm từ các cửa hàng trên cùng một nền tảng.",
-  },
-  {
-    icon: MessageCircleIcon,
-    title: "Trao đổi trực tiếp",
-    description: "Hỏi người bán về sản phẩm trước khi quyết định.",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Thông tin minh bạch",
-    description: "Theo dõi đánh giá, thông báo và trạng thái tài khoản.",
-  },
-  {
-    icon: BadgeCheckIcon,
-    title: "Dễ dàng bán hàng",
-    description: "Nâng cấp tài khoản và quản lý cửa hàng tập trung.",
-  },
-]
+import { Typography } from "@/components/ui/typography"
+import { cn } from "@/lib/utils"
 
 export function AuthShell({
   title,
   description,
+  showMarketplace = false,
   children,
 }: {
   title: string
   description: string
+  showMarketplace?: boolean
   children: ReactNode
 }) {
   return (
-    <div className="mx-auto grid min-h-[calc(100svh-14rem)] max-w-6xl gap-8 py-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
-      <Surface
-        render={<section />}
-        variant="muted"
-        padding="lg"
-        className="hidden lg:block"
-      >
-        <div className="space-y-8">
-          <Badge variant="outline">Deal Hay Marketplace</Badge>
+    <div
+      className={cn(
+        "mx-auto grid w-full gap-8 py-4 sm:py-8",
+        showMarketplace
+          ? "max-w-5xl lg:grid-cols-2 lg:items-center"
+          : "max-w-lg"
+      )}
+    >
+      {showMarketplace ? (
+        <Surface
+          variant="muted"
+          padding="lg"
+          className="hidden lg:flex lg:flex-col lg:gap-8"
+        >
           <div className="space-y-4">
-            <h1 className="font-heading text-4xl leading-tight font-semibold tracking-tight text-balance">
+            <Brand />
+            <Typography as="p" variant="hero">
+              Khám phá các gian hàng trên DealHay
+            </Typography>
+            <Typography variant="body" tone="muted">
+              Tìm sản phẩm, theo dõi gian hàng và trao đổi trực tiếp với người
+              bán.
+            </Typography>
+          </div>
+          <Image
+            alt=""
+            className="h-auto w-full"
+            height={448}
+            sizes="(min-width: 1024px) 450px, 1px"
+            src="/dealhay-banner-shops.webp"
+            width={896}
+          />
+        </Surface>
+      ) : null}
+      <section
+        aria-labelledby="auth-heading"
+        className="mx-auto w-full max-w-lg"
+      >
+        <Card>
+          <CardHeader>
+            <Typography id="auth-heading" as="h1" variant="page">
               {title}
-            </h1>
-            <p className="max-w-xl text-sm leading-7 text-muted-foreground">
+            </Typography>
+            <Typography variant="body" tone="muted">
               {description}
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {benefits.map((benefit) => (
-              <Surface key={benefit.title} padding="default">
-                <div className="space-y-3">
-                  <benefit.icon className="size-5 text-primary" />
-                  <div>
-                    <p className="font-medium">{benefit.title}</p>
-                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      {benefit.description}
-                    </p>
-                  </div>
-                </div>
-              </Surface>
-            ))}
-          </div>
-        </div>
-      </Surface>
-      <section className="mx-auto w-full max-w-md">
-        <div className="mb-6 space-y-2 lg:hidden">
-          <Badge variant="secondary">Deal Hay Marketplace</Badge>
-          <h1 className="font-heading text-3xl font-semibold">{title}</h1>
-          <p className="text-sm leading-6 text-muted-foreground">
-            {description}
-          </p>
-        </div>
-        {children}
+            </Typography>
+          </CardHeader>
+          <CardContent className="gap-4">{children}</CardContent>
+        </Card>
       </section>
     </div>
   )

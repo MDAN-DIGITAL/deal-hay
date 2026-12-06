@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation"
 import { useRef, useState } from "react"
 import {
   ActivityIcon,
-  ChevronDownIcon,
   HouseIcon,
+  LayoutGridIcon,
   LogInIcon,
   MessageCircleIcon,
   ShieldCheckIcon,
@@ -23,8 +23,8 @@ import { useSession } from "@/components/session-provider"
 import { NotificationSoundDialog } from "@/components/layout/notification-sound-toggle"
 import { SignOutButton } from "@/components/layout/sign-out-button"
 import { StorefrontSearch } from "@/components/layout/storefront-search"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { UnreadNavigationLink } from "@/components/layout/unread-count-badge"
+import { Badge } from "@/components/ui/badge"
 import { Brand } from "@/components/ui/brand"
 import { SITE_CONTAINER_CLASS_NAME } from "@/components/layout/site-container"
 import { Button } from "@/components/ui/button"
@@ -37,8 +37,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import { cn } from "@/lib/utils"
+import { useCart } from "@/modules/cart/lib/cart-store"
 import { NotificationMenu } from "@/modules/notifications/components/notification-menu"
 
 type AccountLink = {
@@ -52,6 +55,12 @@ const browseItems: AccountLink[] = [
   { href: "/", label: "Khám phá sản phẩm", icon: HouseIcon },
   { href: "/cart", label: "Giỏ hàng", icon: ShoppingCartIcon },
   { href: "/shops", label: "Cửa hàng", icon: StoreIcon },
+]
+
+const marketplaceLinks: AccountLink[] = [
+  { href: "/", label: "Sản phẩm", icon: HouseIcon },
+  { href: "/#danh-muc", label: "Danh mục", icon: LayoutGridIcon },
+  { href: "/shops", label: "Gian hàng", icon: StoreIcon },
 ]
 
 const memberItems: AccountLink[] = [
@@ -78,6 +87,39 @@ const adminItems: AccountLink[] = [
   { href: "/diagnostics", label: "Chẩn đoán hệ thống", icon: ActivityIcon },
 ]
 
+function isCurrentPage(pathname: string, href: string) {
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`))
+}
+
+function CartLink({ active }: { active: boolean }) {
+  const cart = useCart()
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0)
+  const label = count > 0 ? `Giỏ hàng, ${count} sản phẩm` : "Giỏ hàng"
+
+  return (
+    <Button
+      aria-label={label}
+      className="relative"
+      nativeButton={false}
+      render={<Link href="/cart" aria-current={active ? "page" : undefined} />}
+      size="icon"
+      tooltip={label}
+      variant="navigation"
+    >
+      <ShoppingCartIcon aria-hidden="true" />
+      {count > 0 ? (
+        <Badge
+          aria-hidden="true"
+          variant="counter"
+          className="absolute -end-1 -top-1"
+        >
+          {count > 99 ? "99+" : count}
+        </Badge>
+      ) : null}
+    </Button>
+  )
+}
+
 export function SiteHeader({
   storefront = false,
 }: { storefront?: boolean } = {}) {
@@ -86,41 +128,34 @@ export function SiteHeader({
   const accountTriggerRef = useRef<HTMLButtonElement>(null)
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false)
   const items = [
-    ...browseItems,
+    ...(storefront ? [] : browseItems),
     ...(user ? memberItems : guestItems),
     ...(user?.role === "shop_owner" ? sellerItems : []),
     ...(user?.role === "administrator" ? adminItems : []),
   ]
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/90">
+    <header className="relative z-40 w-full border-b border-border bg-card md:sticky md:top-0">
       <div
         className={cn(
           SITE_CONTAINER_CLASS_NAME,
-          "items-center",
-          storefront
-            ? "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6"
-            : "flex h-16 gap-4"
+          "flex flex-wrap items-center gap-x-3 gap-y-3 py-3 md:flex-nowrap md:gap-x-6"
         )}
       >
-        <Link href="/" aria-label="Deal Hay - Trang chủ">
+        <Link href="/" aria-label="DealHay - Trang chủ" className="shrink-0">
           <Brand compact />
         </Link>
 
         {storefront ? (
-          <div className="col-span-2 row-start-2 min-w-0 pb-3 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:pb-0">
+          <div className="order-last min-w-0 basis-full md:order-none md:mx-auto md:max-w-2xl md:flex-1 md:basis-auto">
             <StorefrontSearch />
           </div>
         ) : null}
 
-        <div
-          className={cn(
-            "ml-auto flex items-center gap-0.5 xl:gap-1",
-            storefront && "col-start-2 row-start-1 h-16 sm:col-start-3"
-          )}
-        >
+        <div className="ms-auto flex shrink-0 items-center gap-1">
+          <CartLink active={pathname === "/cart"} />
           <UnreadNavigationLink
-            badgeClassName="absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px]"
+            badgeClassName="absolute -end-1 -top-1"
             className="relative"
             href="/chats"
             kind="messages"
@@ -130,7 +165,6 @@ export function SiteHeader({
             <MessageCircleIcon aria-hidden="true" />
           </UnreadNavigationLink>
           <NotificationMenu compact />
-          <ThemeToggle />
 
           {loading ? (
             <div
@@ -138,7 +172,7 @@ export function SiteHeader({
               aria-label="Đang tải tài khoản"
               className="flex size-10 shrink-0 items-center justify-center"
             >
-              <span className="size-7 animate-pulse rounded-full bg-muted" />
+              <Skeleton className="size-7" />
             </div>
           ) : (
             <DropdownMenu>
@@ -147,42 +181,37 @@ export function SiteHeader({
                   <Button
                     ref={accountTriggerRef}
                     aria-label="Mở menu tài khoản"
-                    className="px-1.5 xl:px-3"
+                    size="icon"
                     variant="ghost"
                   />
                 }
               >
                 {user ? (
-                  <>
-                    <UserAvatar
-                      className="size-7"
-                      name={user.full_name}
-                      size="sm"
-                      src={user.avatar_url}
-                    />
-                    <span className="hidden max-w-32 truncate xl:block">
-                      {user.full_name}
-                    </span>
-                    <ChevronDownIcon
-                      aria-hidden="true"
-                      className="hidden size-3.5 text-muted-foreground xl:block"
-                    />
-                  </>
+                  <UserAvatar name={user.full_name} src={user.avatar_url} />
                 ) : (
-                  <UserRoundIcon aria-hidden="true" className="size-5" />
+                  <UserRoundIcon aria-hidden="true" />
                 )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 <DropdownMenuGroup>
                   {user ? (
                     <>
-                      <DropdownMenuLabel className="space-y-1 text-sm">
-                        <span className="block truncate font-medium text-foreground">
+                      <DropdownMenuLabel>
+                        <Typography
+                          as="span"
+                          variant="product"
+                          className="block truncate"
+                        >
                           {user.full_name}
-                        </span>
-                        <span className="block truncate text-xs font-normal">
+                        </Typography>
+                        <Typography
+                          as="span"
+                          variant="metadata"
+                          tone="muted"
+                          className="block truncate"
+                        >
                           {user.email}
-                        </span>
+                        </Typography>
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
                     </>
@@ -194,10 +223,7 @@ export function SiteHeader({
                         <Link
                           href={href}
                           aria-current={
-                            pathname === href ||
-                            (href !== "/" && pathname.startsWith(`${href}/`))
-                              ? "page"
-                              : undefined
+                            isCurrentPage(pathname, href) ? "page" : undefined
                           }
                           target={newTab ? "_blank" : undefined}
                           rel={newTab ? "noopener noreferrer" : undefined}
@@ -229,6 +255,50 @@ export function SiteHeader({
           )}
         </div>
       </div>
+
+      {storefront ? (
+        <nav
+          aria-label="Mua sắm"
+          className={cn(
+            SITE_CONTAINER_CLASS_NAME,
+            "flex items-center gap-1 overflow-x-auto pt-1 pb-2 md:gap-2"
+          )}
+        >
+          {marketplaceLinks.map(({ href, label, icon: Icon }) => (
+            <Button
+              key={href}
+              nativeButton={false}
+              render={
+                href === "/#danh-muc" ? (
+                  <a href={href} />
+                ) : (
+                  <Link
+                    href={href}
+                    aria-current={
+                      isCurrentPage(pathname, href) ? "page" : undefined
+                    }
+                  />
+                )
+              }
+              size="sm"
+              variant="navigation"
+            >
+              <Icon aria-hidden="true" className="hidden sm:block" />
+              {label}
+            </Button>
+          ))}
+          <Button
+            className="ms-auto hidden sm:inline-flex"
+            nativeButton={false}
+            render={<Link href="/sell" />}
+            size="sm"
+            startIcon={<StoreIcon />}
+            variant="ghost"
+          >
+            Bán hàng cùng DealHay
+          </Button>
+        </nav>
+      ) : null}
 
       {user ? (
         <NotificationSoundDialog

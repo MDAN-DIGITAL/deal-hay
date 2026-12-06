@@ -1,18 +1,28 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
+import { AppSelect } from "@/components/app-select"
 import type { ShopProductPagination } from "@/api/catalog/types"
 import { DataPagination } from "@/components/layout/data-pagination"
 import { EmptyState } from "@/components/layout/empty-state"
+import { MARKETPLACE_PRODUCT_GRID_CLASS_NAME } from "@/components/layout/site-container"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Typography } from "@/components/ui/typography"
 import { QueryPlaceholder } from "@/hooks/use-api-query"
 import { ProductCard } from "@/modules/public/components/product-card"
+import { productPricing } from "@/modules/public/lib/product-pricing"
 import type { PublicProductSummary } from "@/types/catalog"
+
+const shopSortOptions = [
+  { value: "newest", label: "Mới nhất" },
+  { value: "price_asc", label: "Giá thấp đến cao" },
+  { value: "price_desc", label: "Giá cao đến thấp" },
+]
 
 export function ShopCategoryFilter({
   categories,
@@ -31,6 +41,29 @@ export function ShopCategoryFilter({
 }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const requestedSort = searchParams.get("sort")
+  const sort =
+    requestedSort === "price_asc" || requestedSort === "price_desc"
+      ? requestedSort
+      : "newest"
+  const sortedProducts =
+    products && sort !== "newest"
+      ? [...products].sort((first, second) => {
+          const difference =
+            productPricing(first).salePrice - productPricing(second).salePrice
+          return sort === "price_asc" ? difference : -difference
+        })
+      : products
+  const setSort = (next: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (next === "newest") params.delete("sort")
+    else params.set("sort", next)
+    const query = params.toString()
+    router.replace(`${pathname}${query ? `?${query}` : ""}#san-pham`, {
+      scroll: false,
+    })
+  }
   const visibleCategories =
     activeCategory && !categories.includes(activeCategory)
       ? [...categories, activeCategory]
@@ -76,11 +109,11 @@ export function ShopCategoryFilter({
             className="space-y-5"
           >
             <Skeleton className="h-5 w-56 max-w-full" />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            <div className={MARKETPLACE_PRODUCT_GRID_CLASS_NAME}>
               {Array.from({ length: 12 }, (_, index) => (
-                <Card key={index} className="gap-0 py-0" aria-hidden="true">
+                <Card key={index} variant="product" aria-hidden="true">
                   <Skeleton className="aspect-square w-full rounded-none" />
-                  <CardContent className="gap-3 p-3 sm:p-4">
+                  <CardContent>
                     <Skeleton className="h-4 w-3/4" />
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-5 w-1/2" />
@@ -92,21 +125,38 @@ export function ShopCategoryFilter({
         )
       ) : (
         <>
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {products.length > 0
-              ? `Hiển thị ${pagination.from}–${pagination.to} trên ${pagination.total.toLocaleString("vi-VN")} sản phẩm`
-              : `${pagination.total.toLocaleString("vi-VN")} sản phẩm${activeCategory ? " trong danh mục" : ""}`}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Typography variant="metadata" tone="muted" aria-live="polite">
+              {products.length > 0
+                ? `Hiển thị ${pagination.from}–${pagination.to} trên ${pagination.total.toLocaleString("vi-VN")} sản phẩm`
+                : `${pagination.total.toLocaleString("vi-VN")} sản phẩm${activeCategory ? " trong danh mục" : ""}`}
+            </Typography>
+            {products.length > 1 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Typography variant="metadata" tone="muted">
+                  Sắp xếp trang này
+                </Typography>
+                <AppSelect
+                  aria-label="Sắp xếp sản phẩm trên trang này"
+                  options={shopSortOptions}
+                  placeholder="Chọn cách sắp xếp"
+                  value={sort}
+                  onValueChange={setSort}
+                  className="w-48 max-w-full"
+                />
+              </div>
+            ) : null}
+          </div>
 
-          {products.length > 0 ? (
+          {sortedProducts && sortedProducts.length > 0 ? (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-                {products.map((product) => (
+              <div className={MARKETPLACE_PRODUCT_GRID_CLASS_NAME}>
+                {sortedProducts.map((product) => (
                   <ProductCard
                     key={product.id}
                     showStock
-                    eyebrow={product.label ?? "Sản phẩm đang kinh doanh"}
-                    href={`/shops/${shopUserCode}/products/${product.slug}`}
+                    cartShopCode={shopUserCode}
+                    href={`/shops/${encodeURIComponent(shopUserCode)}/products/${encodeURIComponent(product.slug)}`}
                     product={product}
                   />
                 ))}

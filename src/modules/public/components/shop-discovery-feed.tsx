@@ -1,26 +1,24 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import Link from "next/link"
-import { ArrowRightIcon, CircleCheckIcon, RotateCwIcon } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { RotateCwIcon } from "lucide-react"
 
 import { getShopDiscovery } from "@/api/catalog/queries"
 import type { ShopDiscoveryResponse } from "@/api/catalog/types"
 import { EmptyState } from "@/components/layout/empty-state"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { CardTitle } from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { Typography } from "@/components/ui/typography"
 import { Spinner } from "@/components/ui/spinner"
 import { ShopProductShelf } from "@/modules/public/components/shop-product-shelf"
 
 export function ShopDiscoveryFeed({
   initialShops,
   personalized,
-  controls,
 }: {
   initialShops: ShopDiscoveryResponse["shops"]
   personalized: boolean
-  controls: ReactNode
 }) {
   const [shops, setShops] = useState(initialShops.data)
   const [page, setPage] = useState(initialShops.current_page)
@@ -67,7 +65,14 @@ export function ShopDiscoveryFeed({
 
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || page >= lastPage || error || loading) return
+    if (
+      !sentinel ||
+      page >= lastPage ||
+      error ||
+      loading ||
+      !("IntersectionObserver" in window)
+    )
+      return
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) void loadMore()
@@ -84,43 +89,25 @@ export function ShopDiscoveryFeed({
       className="min-w-0 space-y-4"
       data-discovery-feed
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <CardTitle
-            as="h2"
-            id="shop-discovery-heading"
-            className="text-xl sm:text-2xl"
-          >
-            {personalized
-              ? "Gian hàng dành cho bạn"
-              : "Khám phá theo gian hàng"}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Xem sản phẩm gợi ý và ghé gian hàng bạn thích.
-          </p>
-        </div>
-        <Button
-          nativeButton={false}
-          render={<Link href="/shops" />}
-          variant="ghost"
-          size="sm"
-        >
-          Tất cả gian hàng
-          <ArrowRightIcon aria-hidden="true" />
-        </Button>
+      <div className="space-y-1">
+        <Typography as="h2" variant="section" id="shop-discovery-heading">
+          {personalized ? "Gian hàng dành cho bạn" : "Gian hàng và sản phẩm"}
+        </Typography>
+        <Typography variant="body" tone="muted">
+          Xem sản phẩm gợi ý và ghé gian hàng bạn thích.
+        </Typography>
       </div>
-
-      {controls}
 
       {shops.length > 0 ? (
         <>
-          <div className="min-w-0 space-y-5 sm:space-y-6">
+          <div className="min-w-0 space-y-6">
             {shops.map((shop, index) => (
               <div
                 key={shop.code}
                 data-discovery-shop={shop.code}
                 className="min-w-0 scroll-mt-36 sm:scroll-mt-24"
               >
+                {index > 0 ? <Separator className="mb-6" /> : null}
                 <ShopProductShelf shop={shop} priorityImage={index === 0} />
               </div>
             ))}
@@ -129,9 +116,9 @@ export function ShopDiscoveryFeed({
             ref={sentinelRef}
             className="flex min-h-24 flex-col items-center justify-center gap-3 py-4"
           >
-            <p aria-live="polite" className="text-sm text-muted-foreground">
+            <Typography aria-live="polite" variant="metadata" tone="muted">
               Đang hiển thị {shops.length} trong {total} gian hàng
-            </p>
+            </Typography>
             {error ? (
               <Alert variant="destructive" className="w-auto">
                 <AlertDescription>
@@ -151,17 +138,11 @@ export function ShopDiscoveryFeed({
                 <Spinner aria-hidden="true" />
                 Đang tải gian hàng…
               </span>
-            ) : page < lastPage ? (
-              <span className="sr-only">Cuộn để tải thêm gian hàng</span>
-            ) : (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CircleCheckIcon
-                  aria-hidden="true"
-                  className="size-4 text-success"
-                />
-                Bạn đã xem tất cả gian hàng.
-              </p>
-            )}
+            ) : !error && page < lastPage ? (
+              <Button variant="outline" onClick={() => void loadMore()}>
+                Xem thêm gian hàng
+              </Button>
+            ) : null}
           </div>
         </>
       ) : (

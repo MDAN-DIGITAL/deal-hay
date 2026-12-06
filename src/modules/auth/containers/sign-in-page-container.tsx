@@ -6,8 +6,9 @@ export function SignInPageContainer({ redirectTo }: { redirectTo?: string }) {
   return (
     <GuestGuard redirectTo={redirectTo}>
       <AuthShell
-        title="Đăng nhập để tiếp tục với Deal Hay"
-        description="Sử dụng tài khoản khách hàng, chủ shop hoặc quản trị viên để truy cập đúng khu vực làm việc của bạn."
+        title="Đăng nhập"
+        description="Truy cập tài khoản để quản lý hồ sơ, gian hàng và tin nhắn của bạn."
+        showMarketplace
       >
         <SignInForm redirectTo={redirectTo} />
       </AuthShell>

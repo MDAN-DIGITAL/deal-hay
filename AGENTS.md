@@ -10,8 +10,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Shared UI components
 
-- When adding or changing UI, reuse the existing components in `src/components` and their variants.
-- Compose layouts with those components and the shared design tokens. Do not create separate UI primitives or duplicate their styling in pages.
+- Read and follow [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) before adding or changing UI.
+- Follow Light Mode Only and use shared semantic tokens and existing shadcn/ui components. Define reusable styling and variants in `src/components/ui` and compose them in pages, layouts, and domain modules.
 
 ## Verification and regression safety
 

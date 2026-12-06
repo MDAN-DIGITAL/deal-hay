@@ -9,7 +9,6 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import {
   Carousel,
   CarouselContent,
@@ -17,71 +16,63 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import { ProductCard } from "@/modules/public/components/product-card"
 import type { FeaturedShop, PublicProductSummary } from "@/types/catalog"
 
-type ShopProductShelfProps = {
-  shop: FeaturedShop & { products: PublicProductSummary[] }
-  priorityImage?: boolean
-}
-
 export function ShopProductShelf({
   shop,
   priorityImage = false,
-}: ShopProductShelfProps) {
+}: {
+  shop: FeaturedShop & { products: PublicProductSummary[] }
+  priorityImage?: boolean
+}) {
   const href = `/shops/${encodeURIComponent(shop.code)}`
 
   return (
-    <Card size="sm" className="gap-4">
-      <CardHeader className="gap-3 border-b sm:flex sm:items-start sm:justify-between sm:gap-5">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Link
-            href={href}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <UserAvatar
-              name={shop.name}
-              src={shop.avatar_url}
-              className="size-11"
-            />
-          </Link>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base leading-snug font-semibold wrap-anywhere">
-              <Link href={href} className="hover:text-primary hover:underline">
-                {shop.name}
-              </Link>
-            </h3>
-            <div className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+    <section aria-label={shop.name} className="min-w-0 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <UserAvatar name={shop.name} size="lg" src={shop.avatar_url} />
+          <div className="min-w-0 space-y-1">
+            <Typography as="h3" variant="store" className="wrap-anywhere">
+              <Link href={href}>{shop.name}</Link>
+            </Typography>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
               {shop.address ? (
-                <span className="flex min-w-0 basis-full items-start gap-1.5">
+                <Typography
+                  variant="metadata"
+                  tone="muted"
+                  className="flex items-center gap-1"
+                >
                   <MapPinIcon
                     aria-hidden="true"
-                    className="mt-0.5 size-3.5 shrink-0"
+                    className="size-3.5 shrink-0"
                   />
-                  <span className="line-clamp-1 wrap-anywhere">
-                    {shop.address}
-                  </span>
-                </span>
+                  <span className="min-w-0 wrap-anywhere">{shop.address}</span>
+                </Typography>
               ) : null}
-              <span className="flex min-w-0 items-center gap-1.5">
+              <Typography
+                variant="metadata"
+                tone="muted"
+                className="flex items-center gap-1"
+              >
                 <PackageIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="wrap-anywhere">
-                  {shop.products_count.toLocaleString("vi-VN")} sản phẩm
-                </span>
-              </span>
+                {shop.products_count.toLocaleString("vi-VN")} sản phẩm
+              </Typography>
               {shop.satisfaction_rate != null ? (
-                <span className="flex min-w-0 items-center gap-1.5">
+                <Typography
+                  variant="metadata"
+                  tone="muted"
+                  className="flex items-center gap-1"
+                >
                   <ThumbsUpIcon
                     aria-hidden="true"
                     className="size-3.5 shrink-0"
                   />
-                  <span className="wrap-anywhere">
-                    {shop.satisfaction_rate}% hài lòng
-                  </span>
-                </span>
+                  {shop.satisfaction_rate}% hài lòng
+                </Typography>
               ) : null}
             </div>
           </div>
@@ -90,17 +81,16 @@ export function ShopProductShelf({
           nativeButton={false}
           render={<Link href={`${href}#san-pham`} />}
           variant="outline"
-          className="w-full text-primary sm:w-auto"
-          aria-label={`Xem thêm sản phẩm từ ${shop.name}`}
+          aria-label={`Xem gian hàng ${shop.name}`}
         >
-          Xem thêm sản phẩm
+          Xem gian hàng
           <ArrowRightIcon aria-hidden="true" />
         </Button>
-      </CardHeader>
-      <CardContent className="min-w-0">
+      </div>
+
+      {shop.products.length > 0 ? (
         <Carousel
           aria-label={`Sản phẩm của ${shop.name}`}
-          className="min-w-0"
           opts={{
             align: "start",
             slidesToScroll: "auto",
@@ -109,46 +99,35 @@ export function ShopProductShelf({
             },
           }}
         >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">
-              {shop.products.length.toLocaleString("vi-VN")} sản phẩm gợi ý
-              <span aria-hidden="true" className="sm:hidden">
-                {" · Vuốt để xem thêm"}
-              </span>
-            </p>
-            <div
-              role="group"
-              aria-label={`Duyệt sản phẩm của ${shop.name}`}
-              className="flex items-center gap-2"
-            >
-              <CarouselPrevious
-                type="button"
-                size="icon"
-                className="static m-0"
-                aria-label={`Sản phẩm trước của ${shop.name}`}
-              />
-              <CarouselNext
-                type="button"
-                size="icon"
-                className="static m-0"
-                aria-label={`Sản phẩm tiếp theo của ${shop.name}`}
-              />
-            </div>
+          <div
+            className="mb-2 flex justify-end gap-2"
+            role="group"
+            aria-label={`Duyệt sản phẩm của ${shop.name}`}
+          >
+            <CarouselPrevious
+              type="button"
+              className="static"
+              aria-label={`Sản phẩm trước của ${shop.name}`}
+            />
+            <CarouselNext
+              type="button"
+              className="static"
+              aria-label={`Sản phẩm tiếp theo của ${shop.name}`}
+            />
           </div>
           <CarouselContent
-            className="-ml-3 touch-pan-y touch-pinch-zoom py-1"
+            className="touch-pan-y touch-pinch-zoom py-1"
             onDragStart={(event) => event.preventDefault()}
           >
             {shop.products.map((product, index) => (
               <CarouselItem
                 key={product.id}
                 aria-label={`Sản phẩm ${index + 1} / ${shop.products.length}`}
-                className="basis-[72%] pl-3 sm:basis-1/2 md:basis-1/3 lg:basis-1/4 [&>div]:h-full"
+                className="basis-1/2 md:basis-1/3 lg:basis-1/4 desktop:basis-1/5"
               >
                 <ProductCard
                   product={product}
                   href={`${href}/products/${encodeURIComponent(product.slug)}`}
-                  layout="grid"
                   cartShopCode={shop.code}
                   headingAs="h4"
                   priorityImage={priorityImage && index === 0}
@@ -157,7 +136,7 @@ export function ShopProductShelf({
             ))}
           </CarouselContent>
         </Carousel>
-      </CardContent>
-    </Card>
+      ) : null}
+    </section>
   )
 }

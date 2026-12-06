@@ -49,6 +49,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { Typography } from "@/components/ui/typography"
 import { applyServerErrors, runUploadAction } from "@/lib/form-utils"
 import { prepareBrowserImage } from "@/lib/browser-image"
 import { serializeProductDescription } from "@/lib/product-description"
@@ -346,11 +347,7 @@ export function CreateProductForm({
         }}
       >
         {categories.length === 0 ? (
-          <Surface
-            padding="none"
-            variant="danger"
-            className="p-3 text-sm text-destructive"
-          >
+          <Surface padding="sm" variant="danger" role="alert">
             Chưa có danh mục hoạt động. Vui lòng liên hệ quản trị viên trước khi
             đăng sản phẩm.
           </Surface>
@@ -358,9 +355,9 @@ export function CreateProductForm({
 
         <section className="space-y-4" aria-labelledby="product-basic-heading">
           <div>
-            <h3 id="product-basic-heading" className="font-medium">
+            <Typography as="h3" id="product-basic-heading" variant="store">
               Thông tin cơ bản
-            </h3>
+            </Typography>
             <p className="text-sm text-muted-foreground">
               Tên, mã quản lý, danh mục và giá bán công khai.
             </p>
@@ -508,9 +505,9 @@ export function CreateProductForm({
 
         <section className="space-y-4" aria-labelledby="product-images-heading">
           <div>
-            <h3 id="product-images-heading" className="font-medium">
+            <Typography as="h3" id="product-images-heading" variant="store">
               Hình ảnh sản phẩm
-            </h3>
+            </Typography>
             <p className="text-sm text-muted-foreground">
               Tải 1 ảnh chính và tối đa {PRODUCT_GALLERY_LIMIT} ảnh phụ từ thiết
               bị.
@@ -628,9 +625,9 @@ export function CreateProductForm({
 
         <section className="space-y-4" aria-labelledby="product-detail-heading">
           <div>
-            <h3 id="product-detail-heading" className="font-medium">
+            <Typography as="h3" id="product-detail-heading" variant="store">
               Mô tả sản phẩm
-            </h3>
+            </Typography>
             <p className="text-sm text-muted-foreground">
               Nêu rõ tình trạng, thông số, phụ kiện và chính sách liên quan.
             </p>
@@ -679,9 +676,9 @@ export function CreateProductForm({
         <section className="space-y-4" aria-labelledby="product-stock-heading">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h3 id="product-stock-heading" className="font-medium">
+              <Typography as="h3" id="product-stock-heading" variant="store">
                 Tồn kho và biến thể
-              </h3>
+              </Typography>
               <p className="text-sm text-muted-foreground">
                 Dùng biến thể khi sản phẩm có nhiều màu, kích thước hoặc phiên
                 bản. SKU sản phẩm và SKU biến thể được hệ thống tự động tạo.
@@ -691,23 +688,29 @@ export function CreateProductForm({
               control={form.control}
               name="has_variants"
               render={({ field }) => (
-                <FormItem className="flex items-center gap-3 space-y-0 rounded-lg border px-3 py-2">
-                  <FormLabel className="cursor-pointer">
-                    Sản phẩm có biến thể
-                  </FormLabel>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onBlur={field.onBlur}
-                      onCheckedChange={(checked) => {
-                        field.onChange(checked)
-                        form.clearErrors(["stock", "options", "variants"])
-                        if (checked && optionFields.fields.length === 0) {
-                          optionFields.append({ name: "", values: "" })
-                        }
-                      }}
-                    />
-                  </FormControl>
+                <FormItem>
+                  <Surface
+                    variant="inset"
+                    padding="sm"
+                    className="flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <FormLabel className="cursor-pointer">
+                      Sản phẩm có biến thể
+                    </FormLabel>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onBlur={field.onBlur}
+                        onCheckedChange={(checked) => {
+                          field.onChange(checked)
+                          form.clearErrors(["stock", "options", "variants"])
+                          if (checked && optionFields.fields.length === 0) {
+                            optionFields.append({ name: "", values: "" })
+                          }
+                        }}
+                      />
+                    </FormControl>
+                  </Surface>
                 </FormItem>
               )}
             />
@@ -718,27 +721,29 @@ export function CreateProductForm({
               control={form.control}
               name="shared_stock"
               render={({ field }) => (
-                <FormItem className="rounded-lg border p-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <FormLabel className="cursor-pointer">
-                      Dùng chung tồn kho
-                    </FormLabel>
-                    <FormControl>
-                      <Switch
-                        checked={Boolean(field.value)}
-                        onBlur={field.onBlur}
-                        onCheckedChange={(checked) => {
-                          field.onChange(checked)
-                          form.clearErrors(["stock", "variants"])
-                        }}
-                      />
-                    </FormControl>
-                  </div>
-                  <FormDescription>
-                    Dùng khi các lựa chọn, như thời hạn bảo hành, cùng bán từ
-                    một số lượng sản phẩm.
-                  </FormDescription>
-                  <FormMessage />
+                <FormItem>
+                  <Surface variant="inset" padding="sm" className="space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <FormLabel className="cursor-pointer">
+                        Dùng chung tồn kho
+                      </FormLabel>
+                      <FormControl>
+                        <Switch
+                          checked={Boolean(field.value)}
+                          onBlur={field.onBlur}
+                          onCheckedChange={(checked) => {
+                            field.onChange(checked)
+                            form.clearErrors(["stock", "variants"])
+                          }}
+                        />
+                      </FormControl>
+                    </div>
+                    <FormDescription>
+                      Dùng khi các lựa chọn, như thời hạn bảo hành, cùng bán từ
+                      một số lượng sản phẩm.
+                    </FormDescription>
+                    <FormMessage />
+                  </Surface>
                 </FormItem>
               )}
             />
@@ -773,7 +778,7 @@ export function CreateProductForm({
             />
           ) : null}
           {hasVariants ? (
-            <Surface padding="none" className="space-y-5 p-4">
+            <Surface className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-medium">Thuộc tính</p>
@@ -989,26 +994,32 @@ export function CreateProductForm({
                             control={form.control}
                             name={`variants.${variantIndex}.is_active`}
                             render={({ field }) => (
-                              <FormItem className="rounded-lg border px-3 py-2 sm:mt-6">
-                                <div className="flex items-center justify-between gap-3">
-                                  <FormLabel className="cursor-pointer">
-                                    Đang bán
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Switch
-                                      checked={field.value}
-                                      disabled={current.is_default}
-                                      onBlur={field.onBlur}
-                                      onCheckedChange={field.onChange}
-                                    />
-                                  </FormControl>
-                                </div>
-                                {current.is_default ? (
-                                  <FormDescription>
-                                    Đổi biến thể mặc định trước khi ngừng bán.
-                                  </FormDescription>
-                                ) : null}
-                                <FormMessage />
+                              <FormItem className="sm:mt-6">
+                                <Surface
+                                  variant="inset"
+                                  padding="sm"
+                                  className="space-y-2"
+                                >
+                                  <div className="flex items-center justify-between gap-3">
+                                    <FormLabel className="cursor-pointer">
+                                      Đang bán
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Switch
+                                        checked={field.value}
+                                        disabled={current.is_default}
+                                        onBlur={field.onBlur}
+                                        onCheckedChange={field.onChange}
+                                      />
+                                    </FormControl>
+                                  </div>
+                                  {current.is_default ? (
+                                    <FormDescription>
+                                      Đổi biến thể mặc định trước khi ngừng bán.
+                                    </FormDescription>
+                                  ) : null}
+                                  <FormMessage />
+                                </Surface>
                               </FormItem>
                             )}
                           />

@@ -77,7 +77,9 @@ export function AdminUsersClient({
       />
       <Card>
         <CardHeader>
-          <CardTitle>Danh sách tài khoản</CardTitle>
+          <CardTitle as="h2" id="admin-list-heading">
+            Danh sách tài khoản
+          </CardTitle>
           <CardDescription>
             {users.total} tài khoản phù hợp · Trang {users.current_page ?? 1}/
             {users.last_page ?? 1}
@@ -85,14 +87,16 @@ export function AdminUsersClient({
         </CardHeader>
         <CardContent>
           {users.data.length ? (
-            <Table className="min-w-200">
+            <Table aria-labelledby="admin-list-heading" className="min-w-200">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Người dùng</TableHead>
-                  <TableHead>Vai trò</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Hoạt động</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead scope="col">Người dùng</TableHead>
+                  <TableHead scope="col">Vai trò</TableHead>
+                  <TableHead scope="col">Trạng thái</TableHead>
+                  <TableHead scope="col">Hoạt động</TableHead>
+                  <TableHead scope="col" className="text-right">
+                    Thao tác
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -185,8 +189,8 @@ export function AdminUsersClient({
           if (!open) setSelectedId(null)
         }}
       >
-        <SheetContent className="w-full overflow-y-auto data-[side=right]:w-full sm:data-[side=right]:max-w-xl">
-          <SheetHeader className="border-b pr-12">
+        <SheetContent size="xl" scrollable>
+          <SheetHeader divided>
             <SheetTitle>Chi tiết người dùng</SheetTitle>
             <SheetDescription>
               Thông tin tài khoản và trạng thái truy cập.

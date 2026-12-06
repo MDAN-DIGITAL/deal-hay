@@ -12,13 +12,6 @@ import { PasswordInput } from "@/components/password-input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
   Form,
   FormControl,
   FormField,
@@ -90,162 +83,150 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Đăng nhập</CardTitle>
-        <CardDescription>
-          Đăng nhập để quản lý hồ sơ, shop và tin nhắn. Bạn có thể chọn lưu
-          phiên đăng nhập trên thiết bị này.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Form {...form}>
-          <form className="space-y-4" noValidate onSubmit={onSubmit}>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
+    <div className="space-y-4">
+      <Form {...form}>
+        <form className="space-y-4" noValidate onSubmit={onSubmit}>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    startIcon={<MailIcon />}
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="you@example.com"
+                    type="text"
+                    {...field}
+                    disabled={isPending}
+                    onChange={(event) => {
+                      field.onChange(event)
+                      resetAdminVerification()
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Mật khẩu</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    autoComplete="current-password"
+                    maxLength={255}
+                    placeholder="Nhập mật khẩu"
+                    {...field}
+                    disabled={isPending}
+                    onChange={(event) => {
+                      field.onChange(event)
+                      resetAdminVerification()
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="remember"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="items-start">
                   <FormControl>
-                    <Input
-                      startIcon={<MailIcon />}
-                      autoComplete="email"
-                      inputMode="email"
-                      placeholder="you@example.com"
-                      type="text"
-                      {...field}
+                    <Checkbox
+                      checked={field.value}
                       disabled={isPending}
-                      onChange={(event) => {
-                        field.onChange(event)
-                        resetAdminVerification()
-                      }}
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mật khẩu</FormLabel>
-                  <FormControl>
-                    <PasswordInput
-                      autoComplete="current-password"
-                      maxLength={255}
-                      placeholder="Nhập mật khẩu"
-                      {...field}
-                      disabled={isPending}
-                      onChange={(event) => {
-                        field.onChange(event)
-                        resetAdminVerification()
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="remember"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="items-start">
+                  <span className="space-y-0.5">
+                    <span className="block">Ghi nhớ đăng nhập</span>
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      Chỉ lưu phiên trên thiết bị này, không lưu mật khẩu.
+                    </span>
+                  </span>
+                </FormLabel>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          {requiresAdminVerification ? (
+            <div className="space-y-2">
+              <FormField
+                control={form.control}
+                name="admin_verification_code"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mã xác minh quản trị viên</FormLabel>
                     <FormControl>
-                      <Checkbox
-                        checked={field.value}
+                      <Input
+                        startIcon={<ShieldCheckIcon />}
+                        autoComplete="one-time-code"
                         disabled={isPending}
-                        name={field.name}
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        onCheckedChange={field.onChange}
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="Nhập mã gồm 6 chữ số"
+                        type="text"
+                        {...field}
                       />
                     </FormControl>
-                    <span className="space-y-0.5">
-                      <span className="block">Ghi nhớ đăng nhập</span>
-                      <span className="block text-xs font-normal text-muted-foreground">
-                        Chỉ lưu phiên trên thiết bị này, không lưu mật khẩu.
-                      </span>
-                    </span>
-                  </FormLabel>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {requiresAdminVerification ? (
-              <div className="space-y-2">
-                <FormField
-                  control={form.control}
-                  name="admin_verification_code"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Mã xác minh quản trị viên</FormLabel>
-                      <FormControl>
-                        <Input
-                          startIcon={<ShieldCheckIcon />}
-                          autoComplete="one-time-code"
-                          disabled={isPending}
-                          inputMode="numeric"
-                          maxLength={6}
-                          placeholder="Nhập mã gồm 6 chữ số"
-                          type="text"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  startIcon={<MailIcon />}
-                  className="h-auto px-0"
-                  disabled={isPending}
-                  onClick={resendVerificationCode}
-                  type="button"
-                  variant="link"
-                >
-                  Gửi lại mã xác minh
-                </Button>
-              </div>
-            ) : null}
-            <FormSubmitButton
-              startIcon={
-                requiresAdminVerification ? <ShieldCheckIcon /> : <LogInIcon />
-              }
-              className="w-full"
-              idleText={
-                requiresAdminVerification
-                  ? "Xác minh và đăng nhập"
-                  : "Đăng nhập"
-              }
-              pending={isPending}
-              pendingText={
-                requiresAdminVerification
-                  ? "Đang xác minh..."
-                  : "Đang đăng nhập..."
-              }
-            />
-          </form>
-        </Form>
-        <div className="flex items-center justify-between text-sm">
-          <Link
-            className="text-primary underline-offset-4 hover:underline"
-            href="/forgot-password"
-          >
-            Quên mật khẩu?
-          </Link>
-          <Link
-            className="text-primary underline-offset-4 hover:underline"
-            href={getAuthPageHref("/sign-up", redirectTo)}
-          >
-            Tạo tài khoản
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                startIcon={<MailIcon />}
+                disabled={isPending}
+                onClick={resendVerificationCode}
+                type="button"
+                variant="link"
+              >
+                Gửi lại mã xác minh
+              </Button>
+            </div>
+          ) : null}
+          <FormSubmitButton
+            startIcon={
+              requiresAdminVerification ? <ShieldCheckIcon /> : <LogInIcon />
+            }
+            className="w-full"
+            idleText={
+              requiresAdminVerification ? "Xác minh và đăng nhập" : "Đăng nhập"
+            }
+            pending={isPending}
+            pendingText={
+              requiresAdminVerification
+                ? "Đang xác minh..."
+                : "Đang đăng nhập..."
+            }
+          />
+        </form>
+      </Form>
+      <div className="flex items-center justify-between text-sm">
+        <Link
+          className="text-primary underline-offset-4 hover:underline"
+          href="/forgot-password"
+        >
+          Quên mật khẩu?
+        </Link>
+        <Link
+          className="text-primary underline-offset-4 hover:underline"
+          href={getAuthPageHref("/sign-up", redirectTo)}
+        >
+          Tạo tài khoản
+        </Link>
+      </div>
+    </div>
   )
 }

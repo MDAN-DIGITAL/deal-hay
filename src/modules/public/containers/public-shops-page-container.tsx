@@ -3,21 +3,99 @@
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
-import { getShops } from "@/api/catalog/queries"
+import { getShopDiscovery, getShops } from "@/api/catalog/queries"
 import { DataPagination } from "@/components/layout/data-pagination"
 import { EmptyState } from "@/components/layout/empty-state"
-import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Typography } from "@/components/ui/typography"
 import { QueryPlaceholder, useApiQuery } from "@/hooks/use-api-query"
 import { routeQueryValue } from "@/lib/route-query"
 import { CatalogSearchForm } from "@/modules/public/components/catalog-search-form"
 import { PublicShopCard } from "@/modules/public/components/public-shop-card"
+import { ShopDiscoveryFeed } from "@/modules/public/components/shop-discovery-feed"
 import { catalogPage, catalogSearch } from "@/modules/public/lib/catalog-query"
 
 export function PublicShopsPageContainer() {
   const searchParams = useSearchParams()
-  const requestedSearch = catalogSearch(routeQueryValue(searchParams, "q"))
-  const page = catalogPage(routeQueryValue(searchParams, "page"))
+  const discovering = routeQueryValue(searchParams, "view") === "discover"
+
+  return (
+    <div
+      id="danh-sach"
+      className="min-w-0 scroll-mt-36 space-y-6 md:scroll-mt-28"
+      data-catalog-content="ready"
+    >
+      <header className="space-y-2">
+        <Typography as="h1" variant="page">
+          Gian hàng DealHay
+        </Typography>
+        <Typography variant="body" tone="muted">
+          Tìm theo tên gian hàng hoặc xem các sản phẩm gợi ý từ từng shop.
+        </Typography>
+      </header>
+      <nav aria-label="Trang gian hàng" className="flex flex-wrap gap-2">
+        <Button
+          nativeButton={false}
+          render={
+            <Link
+              href="/shops"
+              aria-current={discovering ? undefined : "page"}
+            />
+          }
+          variant={discovering ? "ghost" : "secondary"}
+        >
+          Tất cả gian hàng
+        </Button>
+        <Button
+          nativeButton={false}
+          render={
+            <Link
+              href="/shops?view=discover"
+              aria-current={discovering ? "page" : undefined}
+            />
+          }
+          variant={discovering ? "secondary" : "ghost"}
+        >
+          Khám phá theo gian hàng
+        </Button>
+      </nav>
+      {discovering ? (
+        <PublicShopDiscovery />
+      ) : (
+        <PublicShopDirectory
+          requestedSearch={catalogSearch(routeQueryValue(searchParams, "q"))}
+          page={catalogPage(routeQueryValue(searchParams, "page"))}
+        />
+      )}
+    </div>
+  )
+}
+
+function PublicShopDiscovery() {
+  const { data, error } = useApiQuery(
+    "home-shop-discovery-v2",
+    getShopDiscovery,
+    { revalidateOnMount: "authenticated" }
+  )
+
+  if (!data) return <QueryPlaceholder error={error} />
+
+  return (
+    <ShopDiscoveryFeed
+      key={JSON.stringify([data.personalized, data.shops])}
+      initialShops={data.shops}
+      personalized={data.personalized}
+    />
+  )
+}
+
+function PublicShopDirectory({
+  requestedSearch,
+  page,
+}: {
+  requestedSearch?: string
+  page?: string
+}) {
   const query = useApiQuery(
     JSON.stringify(["public-shops", requestedSearch, page]),
     () => getShops(requestedSearch, page),
@@ -33,33 +111,23 @@ export function PublicShopsPageContainer() {
     : "/shops"
 
   return (
-    <div
-      id="danh-sach"
-      className="min-w-0 scroll-mt-32 space-y-6 md:scroll-mt-20"
-    >
-      <Card className="gap-4 bg-accent/40">
-        <CardHeader>
-          <CardTitle as="h1" className="text-2xl sm:text-3xl">
-            Cửa hàng
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <CatalogSearchForm
-            key={JSON.stringify([search, shops.current_page])}
-            action="/shops"
-            search={search}
-            label="Tìm cửa hàng"
-            placeholder="Tên hoặc mã cửa hàng"
-          />
-        </CardContent>
-      </Card>
+    <div className="space-y-6">
+      <div className="max-w-xl">
+        <CatalogSearchForm
+          key={JSON.stringify([search, shops.current_page])}
+          action="/shops"
+          search={search}
+          label="Tìm gian hàng"
+          placeholder="Tên hoặc mã gian hàng"
+        />
+      </div>
       <section className="space-y-4" aria-label="Danh sách cửa hàng">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">
+          <Typography variant="body" tone="muted">
             {shops.data.length > 0
               ? `Hiển thị ${shops.from ?? 1}–${shops.to ?? shops.data.length} trên ${shops.total} cửa hàng`
               : `${shops.total} cửa hàng phù hợp`}
-          </p>
+          </Typography>
           {search && shops.data.length > 0 ? (
             <Link
               href="/shops"
@@ -71,7 +139,7 @@ export function PublicShopsPageContainer() {
         </div>
         {shops.data.length > 0 ? (
           <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 desktop:grid-cols-4">
               {shops.data.map((shop) => (
                 <PublicShopCard key={shop.code} shop={shop} />
               ))}

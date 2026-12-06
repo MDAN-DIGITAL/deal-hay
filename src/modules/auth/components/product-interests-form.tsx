@@ -1,12 +1,13 @@
 "use client"
 
-import { BadgeCheckIcon, CheckIcon, SparklesIcon } from "lucide-react"
+import { CheckIcon, SparklesIcon } from "lucide-react"
 import { useState, useTransition, type FormEvent } from "react"
 
 import { ApiError } from "@/api/client"
 import { updateProductInterests } from "@/api/profile/mutations"
 import { getProductInterests } from "@/api/profile/queries"
 import { FormSubmitButton } from "@/components/form-submit-button"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -14,11 +15,13 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FieldError, FieldLabel, FieldSet } from "@/components/ui/field"
+import { Item } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { QueryPlaceholder, useApiQuery } from "@/hooks/use-api-query"
 import { invalidateQueries } from "@/lib/query-cache"
 import { getSessionId } from "@/lib/session"
@@ -80,18 +83,11 @@ export function ProductInterestsForm({
       <Card>
         <CardHeader className="gap-2">
           {registered ? (
-            <p className="mb-1 flex items-center gap-2 font-medium text-primary">
-              <BadgeCheckIcon className="size-5" aria-hidden="true" />
-              Đăng ký thành công
-            </p>
+            <Badge variant="success">Đăng ký thành công</Badge>
           ) : null}
-          <CardTitle
-            as="h1"
-            id="interests-title"
-            className="text-2xl sm:text-3xl"
-          >
+          <Typography as="h1" id="interests-title" variant="page">
             Bạn quan tâm đến danh mục nào?
-          </CardTitle>
+          </Typography>
           <CardDescription id="interests-description">
             Chọn những danh mục bạn thích để ưu tiên sản phẩm phù hợp trên trang
             chủ.
@@ -113,12 +109,11 @@ export function ProductInterestsForm({
               <Skeleton className="h-12" />
             </div>
           ) : categories.length === 0 ? (
-            <p
-              role="status"
-              className="rounded-lg bg-muted p-4 text-muted-foreground"
-            >
-              Hiện chưa có danh mục để chọn. Bạn có thể tiếp tục ngay.
-            </p>
+            <Surface render={<div role="status" />} variant="muted">
+              <Typography tone="muted">
+                Hiện chưa có danh mục để chọn. Bạn có thể tiếp tục ngay.
+              </Typography>
+            </Surface>
           ) : (
             <>
               <FieldSet
@@ -128,10 +123,11 @@ export function ProductInterestsForm({
                 disabled={isPending}
               >
                 {categories.map(({ id, name }) => (
-                  <FieldLabel
+                  <Item
                     key={id}
-                    htmlFor={id}
-                    className="min-h-12 w-full cursor-pointer gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-muted/60 has-data-checked:hover:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50"
+                    variant="outline"
+                    selected={draft.has(id)}
+                    render={<FieldLabel htmlFor={id} />}
                   >
                     <Checkbox
                       id={id}
@@ -147,10 +143,10 @@ export function ProductInterestsForm({
                       }}
                     />
                     <span className="min-w-0 wrap-anywhere">{name}</span>
-                  </FieldLabel>
+                  </Item>
                 ))}
               </FieldSet>
-              <p role="status" className="text-muted-foreground">
+              <Typography role="status" tone="muted">
                 {selectedIds.length > 0 ? (
                   <span className="inline-flex items-center gap-1.5">
                     <CheckIcon
@@ -162,13 +158,13 @@ export function ProductInterestsForm({
                 ) : (
                   "Bạn có thể chọn nhiều danh mục."
                 )}
-              </p>
+              </Typography>
             </>
           )}
           <FieldError>{saveError}</FieldError>
         </CardContent>
 
-        <CardFooter className="flex-wrap justify-end gap-2 border-t">
+        <CardFooter divided className="flex-wrap justify-end gap-2">
           <Button
             type="button"
             variant={noCategories ? "default" : "outline"}

@@ -73,7 +73,7 @@ export function ProductPricingForm({ product }: { product: ShopProduct }) {
       >
         Giá và ưu đãi
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Giá và ưu đãi sản phẩm</DialogTitle>
           <DialogDescription>

@@ -8,11 +8,7 @@ import {
   type ApiRequestOptions,
 } from "@/api/client"
 import { catalogRoutes } from "@/api/catalog/routes"
-import type {
-  HomeResponse,
-  HomeCatalogRequest,
-  ShopDiscoveryResponse,
-} from "@/api/catalog/types"
+import type { HomeResponse, HomeCatalogRequest } from "@/api/catalog/types"
 
 export type PublicCatalogResult<T> =
   | { status: "ready"; data: T }
@@ -39,20 +35,6 @@ function isHome(value: unknown): value is HomeResponse {
   )
 }
 
-function isShopDiscovery(value: unknown): value is ShopDiscoveryResponse {
-  return (
-    object(value) &&
-    object(value.shops) &&
-    Array.isArray(value.shops.data) &&
-    value.shops.data.every(
-      (shop) => object(shop) && Array.isArray(shop.products)
-    ) &&
-    typeof value.shops.total === "number" &&
-    Array.isArray(value.categories) &&
-    typeof value.personalized === "boolean"
-  )
-}
-
 async function readPublicCatalog<T>(
   request: Pick<ApiRequestOptions, "path" | "searchParams">,
   valid: (value: unknown) => value is T
@@ -75,16 +57,6 @@ async function readPublicCatalog<T>(
 }
 
 // React cache deduplicates metadata/page reads only within the current request.
-export const getPublicShopDiscovery = cache(() =>
-  readPublicCatalog(
-    {
-      path: catalogRoutes.discover,
-      searchParams: { page: 1, discovery_schema: 2 },
-    },
-    isShopDiscovery
-  )
-)
-
 export const getPublicHome = cache(
   ({
     category,

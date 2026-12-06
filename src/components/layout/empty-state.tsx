@@ -14,17 +14,17 @@ export function EmptyState({
   title,
   description,
   action,
+  icon = <PackageOpenIcon aria-hidden="true" />,
 }: {
   title: string
   description: string
   action?: ReactNode
+  icon?: ReactNode
 }) {
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <PackageOpenIcon />
-        </EmptyMedia>
+        <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>

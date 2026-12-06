@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { EmptyState } from "@/components/layout/empty-state"
 import { MediaImage } from "@/components/media-image"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,12 +30,13 @@ import {
 } from "@/components/ui/item"
 import {
   Message,
-  MessageAvatar,
   MessageContent,
   MessageGroup,
   MessageBubble,
 } from "@/components/ui/message"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import { formatCurrency, formatDate, formatShortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -297,37 +299,33 @@ export function ChatMessageList({
       ref={containerRef}
       className="min-h-0 flex-1 overflow-hidden bg-background"
     >
-      <ScrollArea className="h-full min-h-0 [&_[data-slot=scroll-area-viewport]]:flex [&_[data-slot=scroll-area-viewport]]:flex-col [&_[data-slot=scroll-area-viewport]>div]:flex [&_[data-slot=scroll-area-viewport]>div]:flex-1 [&_[data-slot=scroll-area-viewport]>div]:flex-col">
-        <MessageGroup className="mx-auto w-full max-w-[920px] flex-1 justify-end gap-0 px-3 py-4 sm:px-6 sm:py-5">
+      <ScrollArea className="h-full min-h-0" layout="messages">
+        <MessageGroup className="mx-auto w-full max-w-4xl flex-1 justify-end px-3 py-4 sm:px-6 sm:py-5">
           {startIndex > 0 || pagination.has_more ? (
             <Button
-              className="mb-3 self-center rounded-full border-border/70 px-4 text-xs text-muted-foreground"
+              className="mb-3 self-center"
               disabled={isLoadingOlder}
               size="sm"
               variant="outline"
               onClick={loadOlder}
             >
               {isLoadingOlder ? (
-                <LoaderCircleIcon className="animate-spin" />
+                <LoaderCircleIcon
+                  className="motion-safe:animate-spin"
+                  aria-hidden="true"
+                />
               ) : null}
               {isLoadingOlder ? "Đang tải..." : "Xem tin nhắn cũ hơn"}
             </Button>
           ) : null}
 
           {messages.length === 0 ? (
-            <div className="mx-auto flex min-h-64 max-w-xs flex-col items-center justify-center gap-4 px-4 py-10 text-center">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <MessageCircleIcon className="size-7" />
-              </span>
-              <div className="space-y-1.5">
-                <h3 className="text-base font-semibold">
-                  Bắt đầu cuộc trò chuyện
-                </h3>
-                <p className="text-sm leading-6 text-muted-foreground">
-                  Gửi lời chào, đặt câu hỏi hoặc chia sẻ ảnh để trao đổi dễ dàng
-                  hơn.
-                </p>
-              </div>
+            <div className="mx-auto grid w-full max-w-md flex-1 items-center py-8">
+              <EmptyState
+                title="Bắt đầu cuộc trò chuyện"
+                description="Gửi lời chào, đặt câu hỏi hoặc chia sẻ ảnh để trao đổi dễ dàng hơn."
+                icon={<MessageCircleIcon aria-hidden="true" />}
+              />
             </div>
           ) : null}
 
@@ -359,11 +357,16 @@ export function ChatMessageList({
                       aria-hidden="true"
                       className="h-px flex-1 bg-border/60"
                     />
-                    <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+                    <Typography
+                      as="span"
+                      variant="metadata"
+                      tone="muted"
+                      className="shrink-0"
+                    >
                       {day === formatShortDate(new Date().toISOString())
                         ? "Hôm nay"
                         : day}
-                    </span>
+                    </Typography>
                     <span
                       aria-hidden="true"
                       className="h-px flex-1 bg-border/60"
@@ -377,40 +380,27 @@ export function ChatMessageList({
                     else messageElements.current.delete(message.id)
                   }}
                   align={fromCurrentUser ? "end" : "start"}
-                  className={cn(
-                    "items-end gap-2 rounded-xl text-base transition-colors outline-none sm:text-[15px]",
-                    continuesPrevious ? "mt-1" : "mt-2.5",
-                    highlightedMessageId === message.id &&
-                      "bg-primary/10 ring-2 ring-primary/30"
-                  )}
+                  className={continuesPrevious ? "mt-1" : "mt-3"}
+                  highlighted={highlightedMessageId === message.id}
                   data-message-id={message.id}
                   tabIndex={-1}
                 >
                   {!fromCurrentUser ? (
                     <div
                       className={cn(
-                        "flex w-7 shrink-0 self-end",
+                        "flex w-8 shrink-0 self-end",
                         !continuesNext && "mb-6"
                       )}
                     >
                       {!continuesNext ? (
-                        <MessageAvatar className="min-w-7 bg-transparent">
-                          <UserAvatar
-                            className="size-7"
-                            name={message.sender.name}
-                            size="sm"
-                            src={message.sender.avatar_url}
-                          />
-                        </MessageAvatar>
+                        <UserAvatar
+                          name={message.sender.name}
+                          src={message.sender.avatar_url}
+                        />
                       ) : null}
                     </div>
                   ) : null}
-                  <MessageContent
-                    className={cn(
-                      "w-fit max-w-[85%] gap-1 sm:max-w-[78%]",
-                      fromCurrentUser ? "items-end" : "items-start"
-                    )}
-                  >
+                  <MessageContent>
                     <div
                       className={cn(
                         "flex max-w-full min-w-0 items-center gap-1",
@@ -437,33 +427,33 @@ export function ChatMessageList({
                           />
                         ) : null}
                         {message.product ? (
-                          <div className="p-1.5">
-                            <Item
-                              className="max-w-sm bg-card text-foreground"
-                              render={
-                                <Link
-                                  href={`/shops/${message.product.shop_code}/products/${message.product.slug}`}
-                                />
-                              }
-                              size="sm"
-                              variant="outline"
-                            >
-                              <ItemMedia>
-                                <MediaImage
-                                  alt={message.product.name}
-                                  className="size-12 rounded-md"
-                                  fallbackLabel="Chưa có ảnh"
-                                  sizes="48px"
-                                  src={message.product.image_url}
-                                />
-                              </ItemMedia>
-                              <ItemContent>
-                                <ItemTitle>{message.product.name}</ItemTitle>
-                                <ItemDescription>
-                                  {formatCurrency(message.product.price)}
-                                </ItemDescription>
-                              </ItemContent>
-                            </Item>
+                          <div className="p-2">
+                            <Surface padding="none" className="max-w-sm">
+                              <Item
+                                render={
+                                  <Link
+                                    href={`/shops/${message.product.shop_code}/products/${message.product.slug}`}
+                                  />
+                                }
+                                size="sm"
+                              >
+                                <ItemMedia>
+                                  <MediaImage
+                                    alt={message.product.name}
+                                    className="size-12 rounded-md"
+                                    fallbackLabel="Chưa có ảnh"
+                                    sizes="48px"
+                                    src={message.product.image_url}
+                                  />
+                                </ItemMedia>
+                                <ItemContent>
+                                  <ItemTitle>{message.product.name}</ItemTitle>
+                                  <ItemDescription>
+                                    {formatCurrency(message.product.price)}
+                                  </ItemDescription>
+                                </ItemContent>
+                              </Item>
+                            </Surface>
                           </div>
                         ) : null}
 
@@ -475,9 +465,13 @@ export function ChatMessageList({
                           </div>
                         ) : null}
                         {showBody ? (
-                          <div className="px-3.5 py-2 text-base leading-relaxed wrap-break-word whitespace-pre-wrap sm:text-[15px]">
+                          <Typography
+                            as="div"
+                            variant="body"
+                            className="px-3 py-2 wrap-anywhere whitespace-pre-wrap"
+                          >
                             {message.body}
-                          </div>
+                          </Typography>
                         ) : null}
 
                         {message.attachment ? (
@@ -499,8 +493,7 @@ export function ChatMessageList({
                       <Button
                         aria-label={`Trả lời tin nhắn của ${message.sender.name}`}
                         tooltip="Trả lời"
-                        className="shrink-0 rounded-full text-muted-foreground opacity-60 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/message:opacity-100 [@media(hover:hover)]:group-hover/message:opacity-100"
-                        size="icon-sm"
+                        size="icon"
                         title="Trả lời"
                         type="button"
                         variant="ghost"
@@ -510,7 +503,7 @@ export function ChatMessageList({
                       </Button>
                     </div>
                     {!continuesNext ? (
-                      <div className="flex items-center gap-1 px-1 pb-0.5 text-[11px] leading-4 text-muted-foreground">
+                      <div className="flex items-center gap-1 px-1 pb-1">
                         <time
                           dateTime={message.created_at ?? undefined}
                           title={
@@ -519,9 +512,13 @@ export function ChatMessageList({
                               : undefined
                           }
                         >
-                          {hasTimestamp
-                            ? messageTime.format(new Date(message.created_at!))
-                            : "—"}
+                          <Typography as="span" variant="metadata" tone="muted">
+                            {hasTimestamp
+                              ? messageTime.format(
+                                  new Date(message.created_at!)
+                                )
+                              : "—"}
+                          </Typography>
                         </time>
                         {fromCurrentUser ? (
                           message.read_at ? (

@@ -10,7 +10,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { cn } from "@/lib/utils"
 import type { UnreadCounts } from "@/types/auth"
 import { ChatPageLink } from "@/components/chat-page-link"
 
@@ -29,14 +28,7 @@ export function UnreadCountBadge({
   if (unreadCount === 0) return null
 
   return (
-    <Badge
-      aria-label={`${unreadCount} chưa đọc`}
-      className={cn(
-        "min-w-5 bg-destructive px-1.5 text-white tabular-nums shadow-xs dark:text-white",
-        className
-      )}
-      variant="destructive"
-    >
+    <Badge aria-hidden="true" className={className} variant="counter">
       {unreadCount > 99 ? "99+" : unreadCount}
     </Badge>
   )

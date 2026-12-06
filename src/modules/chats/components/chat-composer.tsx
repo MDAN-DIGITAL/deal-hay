@@ -44,9 +44,10 @@ import {
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupTextarea,
 } from "@/components/ui/input-group"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { runUploadAction } from "@/lib/form-utils"
 import { getSessionId } from "@/lib/session"
 import {
@@ -281,11 +282,11 @@ export function ChatComposer({
   return (
     <Form {...form}>
       <form
-        className="shrink-0 border-t border-border/70 bg-card pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pt-3"
+        className="shrink-0 border-t border-border/70 bg-card pt-3 pb-safe"
         noValidate
         onSubmit={onSubmit}
       >
-        <div className="mx-auto w-full max-w-230 px-3 sm:px-6">
+        <div className="mx-auto w-full max-w-4xl px-3 sm:px-6">
           {outgoing.length ? (
             <ItemGroup
               aria-label="Tin nhắn chờ gửi"
@@ -310,12 +311,13 @@ export function ChatComposer({
                       </ItemDescription>
                     ) : null}
                     {batch.error ? (
-                      <ItemDescription
-                        className="text-destructive"
+                      <Typography
+                        variant="metadata"
+                        tone="destructive"
                         role="alert"
                       >
                         {batch.error}
-                      </ItemDescription>
+                      </Typography>
                     ) : null}
                   </ItemContent>
                   <ItemActions>
@@ -325,7 +327,10 @@ export function ChatComposer({
                       }
                     >
                       {batch.status === "sending" ? (
-                        <LoaderCircleIcon className="animate-spin" />
+                        <LoaderCircleIcon
+                          className="motion-safe:animate-spin"
+                          aria-hidden="true"
+                        />
                       ) : null}
                       {batch.status === "failed"
                         ? "Chưa gửi"
@@ -350,15 +355,20 @@ export function ChatComposer({
           ) : null}
           {replyTo ? (
             <ChatReplyPreview
-              className="mb-2 max-w-none"
+              className="mb-2"
               reply={replyTo}
               onCancel={onCancelReply}
             />
           ) : null}
           {form.formState.errors.reply_to_id?.message ? (
-            <p className="mb-2 text-sm text-destructive" role="alert">
+            <Typography
+              variant="metadata"
+              tone="destructive"
+              className="mb-2"
+              role="alert"
+            >
               {form.formState.errors.reply_to_id.message}
-            </p>
+            </Typography>
           ) : null}
           {attachments.length ? (
             <div className="mb-2 flex max-h-36 gap-2 overflow-auto">
@@ -403,15 +413,19 @@ export function ChatComposer({
             </div>
           ) : null}
           {showAdminPicker ? (
-            <div className="mb-2 max-h-40 space-y-1 overflow-auto rounded-xl border border-border/70 bg-background p-2">
-              <p className="px-2 text-xs text-muted-foreground">
+            <Surface
+              variant="inset"
+              padding="sm"
+              className="mb-2 max-h-40 space-y-2 overflow-auto"
+            >
+              <Typography variant="metadata" tone="muted">
                 Tag admin để mời vào cuộc trò chuyện
-              </p>
+              </Typography>
               {admins.length ? (
                 admins.map((admin) => (
                   <Label
                     key={admin.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-muted"
+                    className="flex items-center gap-2 py-1"
                   >
                     <Checkbox
                       aria-label={`@${admin.name}`}
@@ -430,16 +444,21 @@ export function ChatComposer({
                   </Label>
                 ))
               ) : (
-                <p className="px-2 py-1 text-sm text-muted-foreground">
+                <Typography variant="body" tone="muted">
                   Chưa có admin đang hoạt động.
-                </p>
+                </Typography>
               )}
-            </div>
+            </Surface>
           ) : null}
           {form.formState.errors.mention_admin_ids?.message ? (
-            <p className="mb-2 text-sm text-destructive" role="alert">
+            <Typography
+              variant="metadata"
+              tone="destructive"
+              className="mb-2"
+              role="alert"
+            >
               {form.formState.errors.mention_admin_ids.message}
-            </p>
+            </Typography>
           ) : null}
           <ImageUploadProgress
             progress={
@@ -482,46 +501,49 @@ export function ChatComposer({
               <FormItem>
                 <FormLabel className="sr-only">Nội dung tin nhắn</FormLabel>
                 <InputGroup variant="composer">
-                  <InputGroupAddon
-                    align="inline-start"
-                    className="gap-0 self-end py-0.5 pl-0.5 has-[>button]:ml-0 [&_button]:size-10 [&_button]:rounded-xl"
-                  >
-                    <InputGroupButton
+                  <InputGroupAddon align="inline-start" variant="composer">
+                    <Button
                       aria-label="Thêm ảnh, tệp hoặc tag admin"
                       tooltip="Thêm vào tin nhắn"
                       title="Thêm vào tin nhắn"
-                      className="size-10 rounded-xl text-muted-foreground sm:hidden"
-                      size="icon-sm"
+                      className="sm:hidden"
+                      size="icon"
+                      type="button"
+                      variant="ghost"
                       aria-expanded={showMoreActions}
                       onClick={() => setShowMoreActions((current) => !current)}
                     >
                       <PlusIcon />
-                    </InputGroupButton>
-                    <InputGroupButton
+                    </Button>
+                    <Button
                       aria-label="Đính kèm tệp"
                       tooltip="Đính kèm tệp"
-                      className="hidden size-10 rounded-xl text-muted-foreground hover:text-foreground sm:flex"
-                      size="icon-sm"
+                      className="hidden sm:flex"
+                      size="icon"
+                      type="button"
+                      variant="ghost"
                       title="Đính kèm tệp"
                       onClick={chooseFiles}
                     >
                       <PaperclipIcon />
-                    </InputGroupButton>
-                    <InputGroupButton
+                    </Button>
+                    <Button
                       aria-label="Tag admin"
                       tooltip="Tag admin"
                       title="Tag admin"
-                      className={
+                      className="hidden sm:flex"
+                      size="icon"
+                      type="button"
+                      variant={
                         showAdminPicker || mentionAdminIds.length
-                          ? "hidden size-10 rounded-xl bg-primary/10 text-primary sm:flex"
-                          : "hidden size-10 rounded-xl text-muted-foreground hover:text-foreground sm:flex"
+                          ? "secondary"
+                          : "ghost"
                       }
-                      size="icon-sm"
                       aria-expanded={showAdminPicker}
                       onClick={() => setShowAdminPicker((current) => !current)}
                     >
                       <AtSignIcon />
-                    </InputGroupButton>
+                    </Button>
                     <ChatEmojiPicker
                       focusTarget={textareaRef}
                       onSelect={insertEmoji}
@@ -530,7 +552,7 @@ export function ChatComposer({
                   <FormControl>
                     <InputGroupTextarea
                       aria-label="Nội dung tin nhắn"
-                      className="max-h-32 min-h-11 min-w-0 px-2 py-2.5 text-base leading-6 md:text-base"
+                      variant="composer"
                       placeholder="Nhắn tin..."
                       rows={1}
                       title="Enter để gửi · Shift + Enter để xuống dòng · Dán ảnh bằng Ctrl/⌘ + V"
@@ -553,23 +575,19 @@ export function ChatComposer({
                       }}
                     />
                   </FormControl>
-                  <InputGroupAddon
-                    align="inline-end"
-                    className="self-end py-0.5 pr-0.5 has-[>button]:mr-0"
-                  >
-                    <InputGroupButton
+                  <InputGroupAddon align="inline-end" variant="composer">
+                    <Button
                       aria-label="Gửi tin nhắn"
                       ref={sendButtonRef}
                       tooltip="Gửi tin nhắn"
-                      className="size-10 rounded-xl"
                       disabled={!canSend}
-                      size="icon-sm"
+                      size="icon"
                       title="Gửi tin nhắn"
                       type="submit"
                       variant="default"
                     >
                       <SendIcon />
-                    </InputGroupButton>
+                    </Button>
                   </InputGroupAddon>
                 </InputGroup>
                 <FormMessage />

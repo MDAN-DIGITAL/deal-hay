@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { ApiError } from "@/api/client"
 import { useSession } from "@/components/session-provider"
 import { Button } from "@/components/ui/button"
+import { Typography } from "@/components/ui/typography"
 import { getAuthPageHref } from "@/lib/auth-redirect"
 import { reactShopAction, toggleFollowAction } from "@/modules/public/actions"
 import type { PublicShop } from "@/types/catalog"
@@ -38,11 +39,11 @@ export function ShopEngagement({
 
   return (
     <div className="min-w-0 space-y-3">
-      <div className="grid min-w-0 grid-cols-3 gap-2">
+      <div className="flex min-w-0 flex-wrap gap-2">
         <Button
           aria-label={`${shop.viewer.is_following ? "Bỏ theo dõi" : "Theo dõi"} cửa hàng, ${shop.followers_count} người theo dõi`}
           aria-pressed={shop.viewer.is_following}
-          className="h-auto min-h-12 min-w-0 flex-col gap-1 px-2 py-2 whitespace-normal sm:flex-row"
+          size="wrap"
           disabled={disabled}
           type="button"
           variant={shop.viewer.is_following ? "secondary" : "outline"}
@@ -56,10 +57,8 @@ export function ShopEngagement({
           }
         >
           <HeartIcon />
-          <span className="min-w-0 text-xs leading-5">
-            {shop.viewer.is_following ? "Đã theo dõi" : "Theo dõi"}{" "}
-            <span className="tabular-nums">{shop.followers_count}</span>
-          </span>
+          {shop.viewer.is_following ? "Đã theo dõi" : "Theo dõi"}{" "}
+          <span className="tabular-nums">{shop.followers_count}</span>
         </Button>
         {(["like", "dislike"] as const).map((reaction) => {
           const selected = shop.viewer.reaction === reaction
@@ -71,7 +70,7 @@ export function ShopEngagement({
               key={reaction}
               aria-label={`${selected ? "Bỏ " : ""}${positive ? "thích" : "không thích"} cửa hàng, ${count} lượt`}
               aria-pressed={selected}
-              className="h-auto min-h-12 min-w-0 flex-col gap-1 px-2 py-2 whitespace-normal sm:flex-row"
+              size="wrap"
               disabled={disabled}
               type="button"
               variant={selected ? "secondary" : "outline"}
@@ -83,29 +82,27 @@ export function ShopEngagement({
               }
             >
               <Icon />
-              <span className="min-w-0 text-xs leading-5">
-                {positive ? "Thích" : "Không thích"}{" "}
-                <span className="tabular-nums">{count}</span>
-              </span>
+              {positive ? "Thích" : "Không thích"}{" "}
+              <span className="tabular-nums">{count}</span>
             </Button>
           )
         })}
       </div>
       {!loading && !user ? (
-        <p className="text-sm leading-6 text-muted-foreground">
+        <Typography variant="metadata" tone="muted">
           <Link
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4"
             href={getAuthPageHref("/sign-in", returnTo)}
           >
             Đăng nhập
           </Link>{" "}
           để theo dõi và thích cửa hàng.
-        </p>
+        </Typography>
       ) : null}
       {user?.user_code === shop.code ? (
-        <p className="text-sm text-muted-foreground">
+        <Typography variant="metadata" tone="muted">
           Đây là cửa hàng của bạn.
-        </p>
+        </Typography>
       ) : null}
     </div>
   )

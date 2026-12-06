@@ -29,7 +29,10 @@ import {
 
 import { useRealtime } from "@/components/realtime-provider"
 import { useSession } from "@/components/session-provider"
+import { EmptyState } from "@/components/layout/empty-state"
+import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Typography } from "@/components/ui/typography"
 import { getAuthPageHref } from "@/lib/auth-redirect"
 import { ChatPageLink } from "@/components/chat-page-link"
 
@@ -41,12 +44,9 @@ const ChatsPanel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <p
-        className="py-12 text-center text-sm text-muted-foreground"
-        role="status"
-      >
+      <Typography className="py-12 text-center" role="status" tone="muted">
         Đang mở tin nhắn...
-      </p>
+      </Typography>
     ),
   }
 )
@@ -131,31 +131,35 @@ function FloatingChatWidget({
                   ? `Mở chat, ${unread} tin nhắn chưa đọc`
                   : "Mở chat với Deal Hay"
               }
-              className="fixed right-6 bottom-6 z-40 size-16 rounded-full shadow-xl ring-4 ring-background max-sm:hidden [&_svg]:size-7 [@media(max-height:30rem)]:hidden"
+              className="fixed end-4 bottom-safe z-40 sm:end-6 sm:bottom-6 [@media(max-height:30rem)]:hidden"
+              size="icon-lg"
               title="Tin nhắn & hỗ trợ Deal Hay"
               tooltip="Tin nhắn & hỗ trợ Deal Hay"
             />
           }
         >
-          <MessageCircleIcon />
+          <MessageCircleIcon aria-hidden="true" />
           {unread > 0 ? (
-            <span className="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-semibold text-white ring-2 ring-background">
+            <Badge
+              aria-hidden="true"
+              variant="counter"
+              className="absolute -end-1 -top-1"
+            >
               {unread > 99 ? "99+" : unread}
-            </span>
+            </Badge>
           ) : null}
         </DialogTrigger>
       ) : null}
       <DialogPortal keepMounted>
         <DialogPopup ref={popup} variant="floating">
-          <div className="flex shrink-0 items-center gap-3 border-b bg-primary/5 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <MessageCircleIcon className="size-5" />
-            </span>
+          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-card px-4 pt-safe pb-3 sm:gap-3 sm:pt-3">
+            <MessageCircleIcon
+              className="size-5 shrink-0 text-primary"
+              aria-hidden="true"
+            />
             <div className="min-w-0 flex-1">
-              <DialogTitle className="font-semibold">Tin nhắn</DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Hỗ trợ & trò chuyện cùng Deal Hay
-              </DialogDescription>
+              <DialogTitle>Tin nhắn</DialogTitle>
+              <DialogDescription>Hỗ trợ và trò chuyện</DialogDescription>
             </div>
             <ChatPageLink
               aria-label="Mở trang tin nhắn đầy đủ"
@@ -193,33 +197,32 @@ function FloatingChatWidget({
                 onConversationChange={handleConversationChange}
               />
             ) : loading ? (
-              <p
-                className="py-12 text-center text-sm text-muted-foreground"
+              <Typography
+                className="py-12 text-center"
                 role="status"
+                tone="muted"
               >
                 Đang tải tài khoản...
-              </p>
+              </Typography>
             ) : (
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-                <span className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <ShieldCheckIcon className="size-8" />
-                </span>
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold">Deal Hay Admin</p>
-                  <p className="text-sm text-muted-foreground">
-                    Đăng nhập để nhắn tin với đội ngũ hỗ trợ và các cửa hàng.
-                  </p>
-                </div>
-                <Link
-                  className={buttonVariants({ size: "lg" })}
-                  href={getAuthPageHref("/sign-in", "/chats")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setExpanded(false)}
-                >
-                  <LogInIcon aria-hidden="true" />
-                  Đăng nhập để trò chuyện
-                </Link>
+              <div className="grid flex-1 place-items-center p-4 sm:p-6">
+                <EmptyState
+                  title="DealHay Admin"
+                  description="Đăng nhập để nhắn tin với đội ngũ hỗ trợ và các cửa hàng."
+                  icon={<ShieldCheckIcon aria-hidden="true" />}
+                  action={
+                    <Link
+                      className={buttonVariants()}
+                      href={getAuthPageHref("/sign-in", "/chats")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setExpanded(false)}
+                    >
+                      <LogInIcon aria-hidden="true" />
+                      Đăng nhập để trò chuyện
+                    </Link>
+                  }
+                />
               </div>
             )}
           </div>

@@ -292,13 +292,15 @@ function ShopDetails({ shopId }: { shopId: string }) {
         </TabsContent>
         <TabsContent value="products">
           {shop.products?.length ? (
-            <Table className="min-w-150">
+            <Table aria-label="Sản phẩm của cửa hàng" className="min-w-150">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Sản phẩm</TableHead>
-                  <TableHead>Giá / Tồn kho</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead scope="col">Sản phẩm</TableHead>
+                  <TableHead scope="col">Giá / Tồn kho</TableHead>
+                  <TableHead scope="col">Trạng thái</TableHead>
+                  <TableHead scope="col" className="text-right">
+                    Thao tác
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -309,7 +311,8 @@ function ShopDetails({ shopId }: { shopId: string }) {
                         <MediaImage
                           alt={product.name}
                           src={product.image_url}
-                          className="size-12 shrink-0 rounded-lg border object-cover"
+                          className="size-12 shrink-0"
+                          variant="thumbnail"
                           sizes="48px"
                         />
                         <div className="min-w-0">
@@ -448,7 +451,9 @@ export function AdminShopsClient({
       />
       <Card>
         <CardHeader>
-          <CardTitle>Danh sách cửa hàng</CardTitle>
+          <CardTitle as="h2" id="admin-list-heading">
+            Danh sách cửa hàng
+          </CardTitle>
           <CardDescription>
             {shops.total} cửa hàng phù hợp · Trang {shops.current_page ?? 1}/
             {shops.last_page ?? 1}
@@ -456,14 +461,16 @@ export function AdminShopsClient({
         </CardHeader>
         <CardContent>
           {shops.data.length ? (
-            <Table className="min-w-200">
+            <Table aria-labelledby="admin-list-heading" className="min-w-200">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Cửa hàng</TableHead>
-                  <TableHead>Chủ cửa hàng</TableHead>
-                  <TableHead>Sản phẩm</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead scope="col">Cửa hàng</TableHead>
+                  <TableHead scope="col">Chủ cửa hàng</TableHead>
+                  <TableHead scope="col">Sản phẩm</TableHead>
+                  <TableHead scope="col">Trạng thái</TableHead>
+                  <TableHead scope="col" className="text-right">
+                    Thao tác
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -544,8 +551,8 @@ export function AdminShopsClient({
           if (!open) select(null)
         }}
       >
-        <SheetContent className="w-full overflow-y-auto data-[side=right]:w-full sm:data-[side=right]:max-w-3xl">
-          <SheetHeader className="border-b pr-12">
+        <SheetContent size="3xl" scrollable>
+          <SheetHeader divided>
             <SheetTitle>Chi tiết cửa hàng</SheetTitle>
             <SheetDescription>
               Hồ sơ, sản phẩm, danh mục và lịch sử thay đổi.

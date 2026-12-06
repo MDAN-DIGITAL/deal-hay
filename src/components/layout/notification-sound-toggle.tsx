@@ -23,9 +23,12 @@ import {
   Popover,
   PopoverContent,
   PopoverDescription,
+  PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 
 const settingsTitle = "Âm thanh và thông báo"
 const settingsDescription = "Nhận tin nhắn và thông báo mới trên thiết bị này."
@@ -48,14 +51,11 @@ export function NotificationSoundToggle() {
       >
         {notificationSoundEnabled ? <Volume2Icon /> : <VolumeXIcon />}
       </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="max-h-[80dvh] w-80 max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto"
-      >
-        <div className="space-y-1">
+      <PopoverContent align="end" collisionPadding={12} size="wide">
+        <PopoverHeader>
           <PopoverTitle>{settingsTitle}</PopoverTitle>
           <PopoverDescription>{settingsDescription}</PopoverDescription>
-        </div>
+        </PopoverHeader>
         <NotificationSoundSettings />
       </PopoverContent>
     </Popover>
@@ -73,10 +73,7 @@ export function NotificationSoundDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto"
-        finalFocus={finalFocus}
-      >
+      <DialogContent finalFocus={finalFocus}>
         <DialogHeader className="pr-8">
           <DialogTitle>{settingsTitle}</DialogTitle>
           <DialogDescription>{settingsDescription}</DialogDescription>
@@ -98,9 +95,11 @@ function NotificationSoundSettings() {
 
   return (
     <>
-      <div className="space-y-2 border-t pt-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-medium">Âm báo Deal Hay</span>
+      <Surface variant="inset" padding="sm" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Typography as="h3" variant="product">
+            Âm báo DealHay
+          </Typography>
           <Button
             startIcon={
               notificationSoundEnabled ? <VolumeXIcon /> : <Volume2Icon />
@@ -114,13 +113,13 @@ function NotificationSoundSettings() {
             {notificationSoundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="metadata" tone="muted">
           {notificationSoundEnabled
             ? soundReady
               ? "Âm báo đã sẵn sàng cho tin nhắn và thông báo mới."
               : "Bấm Nghe thử để kích hoạt âm báo trên trình duyệt."
-            : "Âm báo Deal Hay đang tắt."}
-        </p>
+            : "Âm báo DealHay đang tắt."}
+        </Typography>
         <Button
           startIcon={<PlayIcon />}
           type="button"
@@ -138,10 +137,12 @@ function NotificationSoundSettings() {
         >
           Nghe thử
         </Button>
-      </div>
-      <div className="space-y-2 border-t pt-3">
-        <p className="text-sm font-medium">Thông báo khi rời web</p>
-        <p className="text-xs text-muted-foreground">
+      </Surface>
+      <Surface variant="inset" padding="sm" className="space-y-3">
+        <Typography as="h3" variant="product">
+          Thông báo khi rời web
+        </Typography>
+        <Typography variant="metadata" tone="muted">
           {background.installRequired
             ? "Trên iPhone/iPad: Chia sẻ → Thêm vào Màn hình chính, mở Deal Hay từ biểu tượng rồi bật thông báo."
             : !background.supported
@@ -153,7 +154,7 @@ function NotificationSoundSettings() {
                   : background.enabled
                     ? "Đang bật. Khi đóng tab, thông báo sẽ hiện dưới dạng thẻ im lặng."
                     : "Bấm Bật và chọn Cho phép để nhận khi dùng ứng dụng khác."}
-        </p>
+        </Typography>
         <Button
           startIcon={background.enabled ? <BellOffIcon /> : <BellIcon />}
           type="button"
@@ -179,11 +180,11 @@ function NotificationSoundSettings() {
               : "Bật thông báo nền"}
         </Button>
         {background.error ? (
-          <p className="text-xs text-destructive" role="alert">
+          <Typography variant="metadata" tone="destructive" role="alert">
             {background.error}
-          </p>
+          </Typography>
         ) : null}
-      </div>
+      </Surface>
     </>
   )
 }

@@ -7,7 +7,6 @@ import {
   ExternalLinkIcon,
   HouseIcon,
   LayoutDashboardIcon,
-  MessageCircleIcon,
   MessageSquareTextIcon,
   PackageIcon,
   PlusIcon,
@@ -18,12 +17,11 @@ import {
   UserRoundIcon,
 } from "lucide-react"
 
-import { useRealtime } from "@/components/realtime-provider"
+import { WorkspaceHeader } from "@/components/layout/workspace-header"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PageHeading } from "@/components/ui/page-heading"
-import { Separator } from "@/components/ui/separator"
+import { Typography } from "@/components/ui/typography"
 import {
   Sidebar,
   SidebarContent,
@@ -39,12 +37,10 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
-  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { apiAssetUrl } from "@/config/env"
 import { initials } from "@/lib/format"
-import { NotificationMenu } from "@/modules/notifications/components/notification-menu"
 import {
   managementHref,
   managementSections,
@@ -140,7 +136,6 @@ export function ShopManagementWorkspace({
   onCreateProduct: () => void
   children: ReactNode
 }) {
-  const { unreadCounts } = useRealtime()
   const section = managementSections.find((item) => item.value === activeTab)!
   const shopName = user.shop_name || "Cửa hàng của bạn"
 
@@ -161,10 +156,12 @@ export function ShopManagementWorkspace({
               >
                 <StoreIcon aria-hidden="true" />
                 <span className="grid gap-0.5">
-                  <span className="font-semibold">Deal Hay</span>
-                  <span className="text-xs text-muted-foreground">
+                  <Typography as="span" variant="product">
+                    DealHay
+                  </Typography>
+                  <Typography as="span" variant="metadata" tone="muted">
                     Kênh người bán
-                  </span>
+                  </Typography>
                 </span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -214,7 +211,6 @@ export function ShopManagementWorkspace({
                 render={
                   <Link
                     href="/profile"
-
                     target="_blank"
                     rel="noopener noreferrer"
                   />
@@ -232,10 +228,17 @@ export function ShopManagementWorkspace({
                   <AvatarFallback>{initials(shopName)}</AvatarFallback>
                 </Avatar>
                 <span className="grid min-w-0 gap-0.5">
-                  <span className="truncate font-medium">{shopName}</span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <Typography as="span" variant="product" className="truncate">
+                    {shopName}
+                  </Typography>
+                  <Typography
+                    as="span"
+                    variant="metadata"
+                    tone="muted"
+                    className="truncate"
+                  >
                     {user.full_name}
-                  </span>
+                  </Typography>
                 </span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -245,34 +248,9 @@ export function ShopManagementWorkspace({
       </Sidebar>
 
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4 md:px-6">
-          <SidebarTrigger />
-          <Separator orientation="vertical" className="h-4" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {shopName}
-          </span>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              aria-label={`Tin nhắn${unreadCounts.messages > 0 ? `, ${unreadCounts.messages} chưa đọc` : ""} (mở tab mới)`}
-              tooltip="Tin nhắn (mở tab mới)"
-              render={
-                <Link href="/chats" target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              <MessageCircleIcon aria-hidden="true" />
-              <span className="hidden lg:inline">Tin nhắn</span>
-              {unreadCounts.messages > 0 ? (
-                <Badge variant="secondary">{unreadCounts.messages}</Badge>
-              ) : null}
-            </Button>
-            <NotificationMenu compact />
-          </div>
-        </header>
+        <WorkspaceHeader title={shopName} />
 
-        <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 p-4 md:p-6 lg:p-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <PageHeading
             title={section.label}
             description={section.description}

@@ -7,7 +7,7 @@ import { redirect } from "next/navigation"
 
 import { getShopManage } from "@/api/profile/queries"
 import { PageHeader } from "@/components/layout/page-header"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -15,6 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { ShopOwnerUpgradeForm } from "@/modules/profile/components/shop-owner-upgrade-form"
 import { CreateProductForm } from "@/modules/shop-management/components/create-product-form"
 import type { User } from "@/types/auth"
@@ -33,26 +35,24 @@ export function SellPageContainer({ user }: { user: User }) {
     if (!data) return <QueryPlaceholder error={error} />
 
     return (
-      <div className="space-y-8">
+      <div className="mx-auto w-full max-w-6xl space-y-8">
         <PageHeader
-          title="Đăng sản phẩm bán hàng"
-          description="Thêm ảnh, giá và thông tin sản phẩm để đăng bán trên cửa hàng của bạn."
+          title="Đăng sản phẩm"
+          description="Thêm ảnh, giá và thông tin sản phẩm cho gian hàng của bạn."
           actions={
-            <Link
-              href="/shop-manage"
-              className={buttonVariants({ variant: "outline" })}
+            <Button
+              nativeButton={false}
+              render={<Link href="/shop-manage" />}
+              startIcon={<StoreIcon />}
+              variant="outline"
             >
-              <StoreIcon aria-hidden="true" />
               Quản lý cửa hàng
-            </Link>
+            </Button>
           }
         />
         <Card className="overflow-clip">
           <CardHeader>
-            <CardTitle>Thông tin sản phẩm</CardTitle>
-            <CardDescription>
-              Điền thông tin bên dưới để đăng sản phẩm mới.
-            </CardDescription>
+            <CardTitle as="h2">Thông tin sản phẩm</CardTitle>
           </CardHeader>
           <CardContent>
             <CreateProductForm
@@ -70,23 +70,38 @@ export function SellPageContainer({ user }: { user: User }) {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
       <PageHeader
         title="Đăng ký bán hàng"
         description="Hoàn tất thông tin cửa hàng để đăng ký trở thành người bán."
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>Thông tin đăng ký người bán</CardTitle>
-          <CardDescription>
-            Yêu cầu sẽ được quản trị viên xem xét. Sau khi được duyệt, bạn có
-            thể đăng sản phẩm và quản lý cửa hàng.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ShopOwnerUpgradeForm user={user} />
-        </CardContent>
-      </Card>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle as="h2">Thông tin đăng ký người bán</CardTitle>
+            <CardDescription>
+              Nhập thông tin gian hàng và người liên hệ.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ShopOwnerUpgradeForm user={user} />
+          </CardContent>
+        </Card>
+        <Surface
+          variant="muted"
+          render={<aside aria-labelledby="seller-review-heading" />}
+        >
+          <div className="space-y-2">
+            <Typography as="h2" id="seller-review-heading" variant="store">
+              Xét duyệt đăng ký
+            </Typography>
+            <Typography variant="body" tone="muted">
+              Quản trị viên sẽ xem xét yêu cầu. Sau khi được duyệt, bạn có thể
+              đăng sản phẩm và quản lý gian hàng.
+            </Typography>
+          </div>
+        </Surface>
+      </div>
     </div>
   )
 }

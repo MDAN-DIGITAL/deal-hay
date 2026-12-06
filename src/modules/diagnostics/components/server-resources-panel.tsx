@@ -3,7 +3,6 @@
 import {
   CpuIcon,
   HardDriveIcon,
-  LoaderCircleIcon,
   MemoryStickIcon,
   RefreshCwIcon,
   ServerIcon,
@@ -14,13 +13,16 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
+import { Spinner } from "@/components/ui/spinner"
 import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { useServerResources } from "@/modules/diagnostics/hooks/use-server-resources"
 import type { ResourceScope } from "@/types/server-resources"
 
@@ -63,26 +65,22 @@ export function ServerResourcesPanel() {
   const { states, refresh, loading } = useServerResources()
   return (
     <section className="space-y-4" aria-labelledby="resources-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 id="resources-heading" className="text-xl font-semibold">
+          <Typography as="h2" id="resources-heading" variant="section">
             Tài nguyên máy chủ
-          </h2>
-          <p className="text-sm text-muted-foreground">
+          </Typography>
+          <Typography variant="body" tone="muted">
             Cập nhật mỗi 5 giây từ từng máy đang phục vụ yêu cầu.
-          </p>
+          </Typography>
         </div>
         <Button
           variant="outline"
-          size="sm"
+          aria-busy={loading}
           disabled={loading}
           onClick={refresh}
+          startIcon={loading ? <Spinner role={undefined} /> : <RefreshCwIcon />}
         >
-          {loading ? (
-            <LoaderCircleIcon className="animate-spin" />
-          ) : (
-            <RefreshCwIcon />
-          )}{" "}
           Làm mới số liệu
         </Button>
       </div>
@@ -93,8 +91,8 @@ export function ServerResourcesPanel() {
           return (
             <Card key={target}>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ServerIcon className="size-4 text-primary" />
+                <CardTitle as="h3" className="flex items-center gap-2">
+                  <ServerIcon aria-hidden="true" className="size-4 shrink-0" />
                   {target === "backend" ? "DealHay Backend" : "DealHay WSS"}
                 </CardTitle>
                 <CardDescription>
@@ -103,8 +101,18 @@ export function ServerResourcesPanel() {
                     : state.loading
                       ? "Đang lấy số đo từ máy chủ…"
                       : unavailable}
-                  {state.error && data ? " · Mẫu cũ" : ""}
                 </CardDescription>
+                <CardAction>
+                  {state.error ? (
+                    <Badge variant={data ? "warning" : "destructive"}>
+                      {data ? "Mẫu cũ" : "Lỗi tải"}
+                    </Badge>
+                  ) : state.loading ? (
+                    <Badge variant="outline">Đang tải</Badge>
+                  ) : data ? (
+                    <Badge variant="success">Đã cập nhật</Badge>
+                  ) : null}
+                </CardAction>
               </CardHeader>
               <CardContent className="gap-4">
                 {state.error ? (
@@ -144,14 +152,24 @@ export function ServerResourcesPanel() {
                           padding="sm"
                           className="space-y-3"
                         >
-                          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <metric.icon className="size-4" />
+                          <Typography
+                            variant="metadata"
+                            tone="muted"
+                            className="flex items-center gap-2"
+                          >
+                            <metric.icon
+                              aria-hidden="true"
+                              className="size-4"
+                            />
                             {metric.name}
-                          </p>
-                          <p className="text-2xl font-semibold tabular-nums">
+                          </Typography>
+                          <Typography
+                            variant="section"
+                            className="tabular-nums"
+                          >
                             {numeric(metric.percent)}
                             {metric.percent === null ? "" : "%"}
-                          </p>
+                          </Typography>
                           <Progress
                             value={
                               metric.percent === null
@@ -160,9 +178,9 @@ export function ServerResourcesPanel() {
                             }
                             aria-label={`${metric.name} đã sử dụng`}
                           />
-                          <p className="text-xs text-muted-foreground">
+                          <Typography variant="metadata" tone="muted">
                             {metric.detail}
-                          </p>
+                          </Typography>
                         </Surface>
                       ))}
                     </div>
@@ -256,31 +274,32 @@ export function ServerResourcesPanel() {
                         Cửa sổ CPU: {numeric(data.sample_window_ms, 0)} ms
                       </Badge>
                     </div>
-                    <p className="text-xs break-all text-muted-foreground">
+                    <Typography
+                      variant="metadata"
+                      tone="muted"
+                      className="wrap-anywhere"
+                    >
                       Instance: {data.instance_id}
-                    </p>
+                    </Typography>
                   </>
                 ) : !state.error ? (
-                  <p
-                    role="status"
-                    className="py-6 text-sm text-muted-foreground"
-                  >
+                  <Typography role="status" tone="muted" className="py-6">
                     Đang lấy dữ liệu thực tế…
-                  </p>
+                  </Typography>
                 ) : null}
               </CardContent>
             </Card>
           )
         })}
       </div>
-      <p className="text-xs leading-5 text-muted-foreground">
+      <Typography variant="metadata" tone="muted">
         CPU là mức sử dụng trong cửa sổ lấy mẫu; giới hạn vCPU/RAM lấy từ hệ
         điều hành hoặc cgroup khi được công bố. Số liệu máy host được ghi rõ và
         không đại diện cho phần tài nguyên riêng của ứng dụng. Dung lượng
         filesystem không phải hạn mức ổ đĩa của gói hosting; hạn mức không được
         nhà cung cấp công bố sẽ hiển thị không có dữ liệu. Di chuột vào dung
         lượng để xem số byte gốc.
-      </p>
+      </Typography>
     </section>
   )
 }

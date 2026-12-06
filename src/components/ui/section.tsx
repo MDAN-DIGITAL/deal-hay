@@ -33,7 +33,10 @@ export function Section({
       {title || description || action ? (
         <CardHeader>
           {title ? (
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle
+              variant={size === "sm" ? "default" : "section"}
+              className="flex items-center gap-2"
+            >
               {icon ? (
                 <span className="text-primary [&>svg]:size-4">{icon}</span>
               ) : null}

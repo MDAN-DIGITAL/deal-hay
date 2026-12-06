@@ -1,7 +1,5 @@
 "use client"
 
-import { Surface } from "@/components/ui/surface"
-
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -18,8 +16,11 @@ import { MediaImage } from "@/components/media-image"
 import { EmptyState } from "@/components/layout/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
+import { Spinner } from "@/components/ui/spinner"
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { formatDate } from "@/lib/format"
 import {
   loadDiscountCodesAction,
@@ -70,13 +71,21 @@ export function DiscountCodesPageClient({
     })
 
   return (
-    <div className="space-y-7">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
       <PageHeader
         title="Mã giảm giá của tôi"
-        description="Quản lý các mã giảm giá đã nhận. Bạn có thể lưu mã và cộng nhiều mã cho cùng sản phẩm, giảm tiền hàng đến 0đ. Mỗi mã dùng một lần trong thời hạn ghi trên mã."
+        description="Mỗi mã dùng một lần trước ngày hết hạn. Bạn có thể cộng nhiều mã cho cùng sản phẩm, tối đa bằng tiền hàng."
         actions={
-          <Button variant="outline" disabled={pending} onClick={reload}>
-            <RefreshCwIcon className={pending ? "animate-spin" : ""} /> Tải lại
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={reload}
+            startIcon={
+              pending ? <Spinner role={undefined} /> : <RefreshCwIcon />
+            }
+            aria-busy={pending}
+          >
+            Tải lại
           </Button>
         }
       />
@@ -85,121 +94,134 @@ export function DiscountCodesPageClient({
           title="Bạn chưa có mã giảm giá"
           description="Các mã giảm giá của bạn sẽ xuất hiện tại đây để lưu và dùng cho lần mua tiếp theo."
           action={
-            <Link href="/" className={buttonVariants()}>
-              <ShoppingBagIcon aria-hidden="true" />
+            <Button
+              nativeButton={false}
+              render={<Link href="/" />}
+              startIcon={<ShoppingBagIcon />}
+            >
               Khám phá sản phẩm
-            </Link>
+            </Button>
           }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {codes.map((code) => (
-            <Card key={code.id} className="gap-0 overflow-hidden py-0">
-              <CardContent className="space-y-4 p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <MediaImage
-                    src={code.product.image_url}
-                    alt={code.product.name}
-                    className="size-20 shrink-0 rounded-lg"
-                    sizes="80px"
-                  />
-                  <div className="min-w-0 space-y-1">
-                    <p className="line-clamp-2 font-medium">
-                      {code.product.name}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {code.product.shop.name}
-                    </p>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {codes.map((code) => {
+            const canSave = discountCodeCanBeSaved(code)
+            const status = code.used_at
+              ? "Đã dùng"
+              : code.is_available
+                ? "Có thể sử dụng"
+                : canSave
+                  ? "Chưa lưu"
+                  : "Không còn hiệu lực"
+
+            return (
+              <Card key={code.id} size="sm">
+                <CardHeader>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Typography as="h2" variant="section" tone="primary">
+                      Giảm {formatDiscountCodeValue(code)}
+                    </Typography>
+                    <Badge variant={code.is_available ? "success" : "outline"}>
+                      {status}
+                    </Badge>
                   </div>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="flex items-center gap-2 text-lg font-semibold text-primary">
-                    <TicketPercentIcon className="size-5" /> Giảm{" "}
-                    {formatDiscountCodeValue(code)}
-                  </p>
-                  <Badge variant={code.is_available ? "secondary" : "outline"}>
-                    {code.used_at
-                      ? "Đã dùng"
-                      : code.is_available
-                        ? "Có thể sử dụng"
-                        : discountCodeCanBeSaved(code)
-                          ? "Chưa lưu"
-                          : "Không còn hiệu lực"}
-                  </Badge>
-                </div>
-                <Surface
-                  padding="none"
-                  variant="muted"
-                  className="flex items-center justify-between gap-2 px-3 py-2"
-                >
-                  <code className="min-w-0 text-base font-semibold break-all">
-                    {code.code}
-                  </code>
-                  <Button
-                    aria-label={`Sao chép mã ${code.code}`}
-                    tooltip={`Sao chép mã ${code.code}`}
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(code.code)
-                        toast.success("Đã sao chép mã giảm giá.")
-                      } catch {
-                        toast.error(
-                          "Không sao chép được. Bạn có thể chọn và sao chép mã trực tiếp."
-                        )
-                      }
-                    }}
+                </CardHeader>
+                <CardContent className="flex-1 gap-4">
+                  <div className="flex items-center gap-3">
+                    <MediaImage
+                      src={code.product.image_url}
+                      alt=""
+                      className="size-16 shrink-0"
+                      sizes="64px"
+                      variant="thumbnail"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <Typography variant="product" clamp={2}>
+                        {code.product.name}
+                      </Typography>
+                      <Typography variant="metadata" tone="muted" clamp={1}>
+                        {code.product.shop.name}
+                      </Typography>
+                    </div>
+                  </div>
+                  <Surface
+                    padding="sm"
+                    variant="muted"
+                    className="flex items-center justify-between gap-2"
                   >
-                    <CopyIcon />
-                  </Button>
-                </Surface>
-                <p className="text-sm text-muted-foreground">
-                  Hạn dùng: {formatDate(code.expires_at)}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Cộng dồn với mã của cùng sản phẩm, tối đa bằng tiền hàng.
-                </p>
-              </CardContent>
-              <CardFooter className="gap-2 border-t p-4 sm:px-5">
-                {code.is_available ? (
-                  <Link
-                    href={discountCodeProductHref(code)}
-                    className={buttonVariants()}
-                  >
-                    <TicketPercentIcon aria-hidden="true" />
-                    Dùng ngay
-                  </Link>
-                ) : discountCodeCanBeSaved(code) ? (
-                  <Button
-                    startIcon={<TicketPercentIcon />}
-                    disabled={pending}
-                    onClick={() => saveCode(code, true)}
-                  >
-                    Dùng ngay
-                  </Button>
-                ) : (
-                  <Button startIcon={<BanIcon />} disabled>
-                    Không thể sử dụng
-                  </Button>
-                )}
-                {discountCodeCanBeSaved(code) ? (
-                  <Button
-                    startIcon={<BookmarkIcon />}
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() => saveCode(code)}
-                  >
-                    Lưu dùng sau
-                  </Button>
-                ) : code.saved_at ? (
-                  <span className="text-xs text-muted-foreground">
-                    Đã lưu vào tài khoản
-                  </span>
-                ) : null}
-              </CardFooter>
-            </Card>
-          ))}
+                    <Typography
+                      variant="product"
+                      className="min-w-0 wrap-anywhere"
+                    >
+                      <code>{code.code}</code>
+                    </Typography>
+                    <Button
+                      aria-label={`Sao chép mã ${code.code}`}
+                      tooltip={`Sao chép mã ${code.code}`}
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(code.code)
+                          toast.success("Đã sao chép mã giảm giá.")
+                        } catch {
+                          toast.error(
+                            "Không sao chép được. Bạn có thể chọn và sao chép mã trực tiếp."
+                          )
+                        }
+                      }}
+                    >
+                      <CopyIcon />
+                    </Button>
+                  </Surface>
+                  <Typography variant="metadata" tone="muted">
+                    Hạn dùng{" "}
+                    <time dateTime={code.expires_at}>
+                      {formatDate(code.expires_at)}
+                    </time>
+                  </Typography>
+                </CardContent>
+                <CardFooter divided className="flex-wrap gap-2">
+                  {code.is_available ? (
+                    <Button
+                      nativeButton={false}
+                      render={<Link href={discountCodeProductHref(code)} />}
+                      startIcon={<TicketPercentIcon />}
+                    >
+                      Dùng ngay
+                    </Button>
+                  ) : canSave ? (
+                    <Button
+                      startIcon={<TicketPercentIcon />}
+                      disabled={pending}
+                      onClick={() => saveCode(code, true)}
+                    >
+                      Dùng ngay
+                    </Button>
+                  ) : (
+                    <Button startIcon={<BanIcon />} disabled>
+                      Không thể sử dụng
+                    </Button>
+                  )}
+                  {canSave ? (
+                    <Button
+                      startIcon={<BookmarkIcon />}
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => saveCode(code)}
+                    >
+                      Lưu dùng sau
+                    </Button>
+                  ) : code.saved_at ? (
+                    <Typography as="span" variant="metadata" tone="muted">
+                      Đã lưu vào tài khoản
+                    </Typography>
+                  ) : null}
+                </CardFooter>
+              </Card>
+            )
+          })}
         </div>
       )}
     </div>

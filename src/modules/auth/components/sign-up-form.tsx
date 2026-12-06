@@ -11,13 +11,6 @@ import { toast } from "sonner"
 import { FormSubmitButton } from "@/components/form-submit-button"
 import { PasswordInput } from "@/components/password-input"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
   Form,
   FormControl,
   FormDescription,
@@ -56,142 +49,134 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
   })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Đăng ký tài khoản</CardTitle>
-        <CardDescription>
-          Tạo tài khoản Deal Hay để theo dõi shop, nhắn tin và nhận thông báo.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Form {...form}>
-          <form className="space-y-4" noValidate onSubmit={onSubmit}>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
+    <div className="space-y-4">
+      <Form {...form}>
+        <form className="space-y-4" noValidate onSubmit={onSubmit}>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    startIcon={<MailIcon />}
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="you@example.com"
+                    type="text"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            rules={{ deps: "password_confirmation" }}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Mật khẩu</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                    maxLength={72}
+                    minLength={6}
+                    placeholder="Tạo mật khẩu"
+                    spellCheck={false}
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Ít nhất 6 ký tự, có ít nhất một chữ cái và một chữ số.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password_confirmation"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Xác nhận mật khẩu</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                    maxLength={72}
+                    minLength={6}
+                    placeholder="Nhập lại mật khẩu"
+                    spellCheck={false}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="accept_terms"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="items-start">
                   <FormControl>
-                    <Input
-                      startIcon={<MailIcon />}
-                      autoComplete="email"
-                      inputMode="email"
-                      placeholder="you@example.com"
-                      type="text"
-                      {...field}
+                    <Checkbox
+                      checked={field.value}
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              rules={{ deps: "password_confirmation" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mật khẩu</FormLabel>
-                  <FormControl>
-                    <PasswordInput
-                      autoCapitalize="none"
-                      autoComplete="new-password"
-                      maxLength={72}
-                      minLength={6}
-                      placeholder="Tạo mật khẩu"
-                      spellCheck={false}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Ít nhất 6 ký tự, có ít nhất một chữ cái và một chữ số.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password_confirmation"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Xác nhận mật khẩu</FormLabel>
-                  <FormControl>
-                    <PasswordInput
-                      autoCapitalize="none"
-                      autoComplete="new-password"
-                      maxLength={72}
-                      minLength={6}
-                      placeholder="Nhập lại mật khẩu"
-                      spellCheck={false}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="accept_terms"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="items-start">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        name={field.name}
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <span>
-                      Tôi đồng ý với{" "}
-                      <Link
-                        className="text-primary underline"
-                        href="/terms"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        điều khoản sử dụng
-                      </Link>{" "}
-                      và{" "}
-                      <Link
-                        className="text-primary underline"
-                        href="/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        chính sách bảo mật
-                      </Link>{" "}
-                      của Deal Hay.
-                    </span>
-                  </FormLabel>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormSubmitButton
-              startIcon={<UserPlusIcon />}
-              className="w-full"
-              idleText="Đăng ký"
-              pending={isPending}
-              pendingText="Đang tạo tài khoản..."
-            />
-          </form>
-        </Form>
-        <p className="text-sm text-muted-foreground">
-          Đã có tài khoản?{" "}
-          <Link
-            className="text-primary underline-offset-4 hover:underline"
-            href={getAuthPageHref("/sign-in", redirectTo)}
-          >
-            Đăng nhập ngay
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+                  <span>
+                    Tôi đồng ý với{" "}
+                    <Link
+                      className="text-primary underline"
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      điều khoản sử dụng
+                    </Link>{" "}
+                    và{" "}
+                    <Link
+                      className="text-primary underline"
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      chính sách bảo mật
+                    </Link>{" "}
+                    của Deal Hay.
+                  </span>
+                </FormLabel>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormSubmitButton
+            startIcon={<UserPlusIcon />}
+            className="w-full"
+            idleText="Đăng ký"
+            pending={isPending}
+            pendingText="Đang tạo tài khoản..."
+          />
+        </form>
+      </Form>
+      <p className="text-sm text-muted-foreground">
+        Đã có tài khoản?{" "}
+        <Link
+          className="text-primary underline-offset-4 hover:underline"
+          href={getAuthPageHref("/sign-in", redirectTo)}
+        >
+          Đăng nhập ngay
+        </Link>
+      </p>
+    </div>
   )
 }

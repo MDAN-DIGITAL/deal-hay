@@ -14,6 +14,8 @@ type MediaImageProps = {
   alt: string
   className?: string
   imageClassName?: string
+  fit?: "cover" | "contain"
+  variant?: "default" | "thumbnail"
   fallbackLabel?: string
   fetchPriority?: "high" | "low" | "auto"
   loading?: "eager" | "lazy"
@@ -27,6 +29,8 @@ export function MediaImage({
   alt,
   className,
   imageClassName,
+  fit = "cover",
+  variant = "default",
   fallbackLabel = "Chưa có ảnh",
   fetchPriority = "auto",
   loading = "lazy",
@@ -52,7 +56,11 @@ export function MediaImage({
 
   return (
     <div
-      className={cn("relative overflow-hidden bg-muted", className)}
+      className={cn(
+        "relative overflow-hidden bg-muted",
+        variant === "thumbnail" && "rounded-lg",
+        className
+      )}
       data-image-state={state}
     >
       {canRenderImage ? (
@@ -69,7 +77,8 @@ export function MediaImage({
             unoptimized={!isPublicMediaAssetUrl(normalizedSrc, env.API_URL)}
             alt={alt}
             className={cn(
-              "object-cover transition-opacity duration-200",
+              "transition-opacity duration-200",
+              fit === "contain" ? "object-contain" : "object-cover",
               loaded ? "opacity-100" : "opacity-0",
               imageClassName
             )}

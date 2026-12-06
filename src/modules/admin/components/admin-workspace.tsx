@@ -3,21 +3,14 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import {
-  HouseIcon,
-  MessageCircleIcon,
-  RefreshCwIcon,
-  ShieldCheckIcon,
-} from "lucide-react"
+import { HouseIcon, RefreshCwIcon, ShieldCheckIcon } from "lucide-react"
 import { AuthGuard } from "@/components/session-provider"
-import { useRealtime } from "@/components/realtime-provider"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { SignOutButton } from "@/components/layout/sign-out-button"
+import { WorkspaceHeader } from "@/components/layout/workspace-header"
 import { UserAvatar } from "@/components/user-avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PageHeading } from "@/components/ui/page-heading"
-import { Separator } from "@/components/ui/separator"
+import { Typography } from "@/components/ui/typography"
 import {
   Sidebar,
   SidebarFooter,
@@ -29,17 +22,14 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
-  SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { invalidateQueries } from "@/lib/query-cache"
 import { AdminNavigation } from "@/modules/admin/components/admin-navigation"
-import { NotificationMenu } from "@/modules/notifications/components/notification-menu"
 import { adminSection } from "@/modules/admin/lib/admin-navigation"
 
 export function AdminWorkspace({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const section = adminSection(pathname)
-  const { unreadCounts } = useRealtime()
 
   return (
     <AuthGuard admin>
@@ -60,10 +50,12 @@ export function AdminWorkspace({ children }: { children: ReactNode }) {
                   >
                     <ShieldCheckIcon aria-hidden="true" />
                     <span className="grid gap-0.5">
-                      <span className="font-semibold">Deal Hay</span>
-                      <span className="text-xs text-muted-foreground">
+                      <Typography as="span" variant="product">
+                        DealHay
+                      </Typography>
+                      <Typography as="span" variant="metadata" tone="muted">
                         Kênh quản trị
-                      </span>
+                      </Typography>
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -105,12 +97,21 @@ export function AdminWorkspace({ children }: { children: ReactNode }) {
                   >
                     <UserAvatar name={user.full_name} src={user.avatar_url} />
                     <span className="grid min-w-0 gap-0.5">
-                      <span className="truncate font-medium">
+                      <Typography
+                        as="span"
+                        variant="product"
+                        className="truncate"
+                      >
                         {user.full_name}
-                      </span>
-                      <span className="truncate text-xs text-muted-foreground">
+                      </Typography>
+                      <Typography
+                        as="span"
+                        variant="metadata"
+                        tone="muted"
+                        className="truncate"
+                      >
                         Quản trị viên
-                      </span>
+                      </Typography>
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -120,38 +121,8 @@ export function AdminWorkspace({ children }: { children: ReactNode }) {
             <SidebarRail />
           </Sidebar>
           <SidebarInset className="min-w-0">
-            <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4 md:px-6">
-              <SidebarTrigger />
-              <Separator orientation="vertical" className="h-4" />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                Quản trị hệ thống
-              </span>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  nativeButton={false}
-                  aria-label={`Tin nhắn${unreadCounts.messages > 0 ? `, ${unreadCounts.messages} chưa đọc` : ""} (mở tab mới)`}
-                  tooltip="Tin nhắn (mở tab mới)"
-                  render={
-                    <Link
-                      href="/chats"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                >
-                  <MessageCircleIcon aria-hidden="true" />
-                  <span className="hidden lg:inline">Tin nhắn</span>
-                  {unreadCounts.messages > 0 ? (
-                    <Badge variant="secondary">{unreadCounts.messages}</Badge>
-                  ) : null}
-                </Button>
-                <NotificationMenu compact />
-                <ThemeToggle />
-              </div>
-            </header>
-            <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 p-4 md:p-6 lg:p-8">
+            <WorkspaceHeader title="Quản trị hệ thống" />
+            <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
               <PageHeading
                 title={section.label}
                 description={section.description}

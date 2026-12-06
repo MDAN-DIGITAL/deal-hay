@@ -14,6 +14,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { Typography } from "@/components/ui/typography"
 import { browserSupport, type BrowserFamily } from "@/lib/browser-support"
 
 export const metadata: Metadata = {
@@ -110,7 +111,7 @@ export default async function BrowserUpdatePage() {
   }
 
   return (
-    <main>
+    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <Empty>
         <EmptyHeader>
           <Brand />
@@ -120,7 +121,9 @@ export default async function BrowserUpdatePage() {
           </EmptyMedia>
 
           <EmptyTitle>
-            <h1>Cập nhật trình duyệt để tiếp tục</h1>
+            <Typography as="h1" variant="page">
+              Cập nhật trình duyệt để tiếp tục
+            </Typography>
           </EmptyTitle>
 
           <EmptyDescription>{description}</EmptyDescription>

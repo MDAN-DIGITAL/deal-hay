@@ -11,7 +11,9 @@ import {
 import { getProduct } from "@/api/catalog/queries"
 import { ImagePreview } from "@/components/image-preview"
 import { EmptyState } from "@/components/layout/empty-state"
+import { MARKETPLACE_PRODUCT_GRID_CLASS_NAME } from "@/components/layout/site-container"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -29,6 +31,7 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { UserAvatar } from "@/components/user-avatar"
 import { formatDate } from "@/lib/format"
 import {
@@ -97,7 +100,7 @@ export function ProductPageContainer({
         </BreadcrumbList>
       </Breadcrumb>
 
-      <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:items-start">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
         <ProductGallery
           key={data.product.id}
           imageUrl={data.product.image_url}
@@ -117,13 +120,41 @@ export function ProductPageContainer({
         />
       </section>
 
-      <section className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
-        <Card id="chi-tiet-san-pham" className="scroll-mt-32 md:scroll-mt-20">
+      <nav aria-label="Chi tiết sản phẩm" className="flex flex-wrap gap-2">
+        <Button
+          nativeButton={false}
+          render={<Link href="#chi-tiet-san-pham" />}
+          variant="outline"
+        >
+          Mô tả sản phẩm
+        </Button>
+        <Button
+          nativeButton={false}
+          render={<Link href="#danh-gia" />}
+          variant="outline"
+        >
+          Đánh giá ({data.reviewSummary.total_count})
+        </Button>
+        {data.relatedProducts.length > 0 ? (
+          <Button
+            nativeButton={false}
+            render={<Link href="#san-pham-lien-quan" />}
+            variant="outline"
+          >
+            Sản phẩm liên quan
+          </Button>
+        ) : null}
+      </nav>
+
+      <section className="grid min-w-0 items-start gap-6 lg:grid-cols-3">
+        <Card
+          id="chi-tiet-san-pham"
+          className="scroll-mt-36 md:scroll-mt-28 lg:col-span-2"
+        >
           <CardHeader>
-            <CardTitle className="text-xl">Mô tả sản phẩm</CardTitle>
-            <CardDescription>
-              Thông tin chi tiết do cửa hàng cung cấp
-            </CardDescription>
+            <Typography as="h2" variant="section">
+              Mô tả sản phẩm
+            </Typography>
           </CardHeader>
           <CardContent>
             <ProductDescriptionContent product={data.product} />
@@ -132,7 +163,9 @@ export function ProductPageContainer({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Đánh giá tổng quan</CardTitle>
+            <Typography as="h2" variant="section">
+              Đánh giá tổng quan
+            </Typography>
             <CardDescription>
               {data.reviewSummary.total_count} lượt đánh giá đã xác thực
             </CardDescription>
@@ -140,36 +173,42 @@ export function ProductPageContainer({
           <CardContent>
             <div className="grid grid-cols-2 gap-3">
               <Surface variant="muted" className="text-center">
-                <ThumbsUpIcon className="mx-auto mb-2 size-5 text-primary" />
-                <p className="text-2xl font-semibold">
+                <ThumbsUpIcon
+                  aria-hidden="true"
+                  className="mx-auto mb-2 size-5"
+                />
+                <Typography variant="store">
                   {data.reviewSummary.likes_count}
-                </p>
-                <p className="text-xs text-muted-foreground">Hài lòng</p>
+                </Typography>
+                <Typography variant="metadata" tone="muted">
+                  Hài lòng
+                </Typography>
               </Surface>
               <Surface variant="muted" className="text-center">
-                <ThumbsDownIcon className="mx-auto mb-2 size-5 text-muted-foreground" />
-                <p className="text-2xl font-semibold">
+                <ThumbsDownIcon
+                  aria-hidden="true"
+                  className="mx-auto mb-2 size-5"
+                />
+                <Typography variant="store">
                   {data.reviewSummary.dislikes_count}
-                </p>
-                <p className="text-xs text-muted-foreground">Chưa hài lòng</p>
+                </Typography>
+                <Typography variant="metadata" tone="muted">
+                  Chưa hài lòng
+                </Typography>
               </Surface>
             </div>
           </CardContent>
         </Card>
       </section>
 
-      <section className="space-y-5" aria-labelledby="reviews-heading">
-        <div>
-          <p className="mb-1 text-sm font-medium text-primary">
-            Ý kiến người mua
-          </p>
-          <h2
-            id="reviews-heading"
-            className="font-heading text-2xl font-semibold"
-          >
-            Đánh giá sản phẩm
-          </h2>
-        </div>
+      <section
+        id="danh-gia"
+        className="scroll-mt-36 space-y-4 md:scroll-mt-28"
+        aria-labelledby="reviews-heading"
+      >
+        <Typography as="h2" variant="section" id="reviews-heading">
+          Đánh giá sản phẩm
+        </Typography>
         {data.reviews.length > 0 ? (
           <div className="grid min-w-0 items-start gap-4 md:grid-cols-2">
             {data.reviews.map((review) => (
@@ -181,7 +220,7 @@ export function ProductPageContainer({
                       src={review.customer.avatar_url}
                     />
                     <div className="min-w-0">
-                      <CardTitle className="[overflow-wrap:anywhere]">
+                      <CardTitle as="h3" className="wrap-anywhere">
                         {review.customer.name}
                       </CardTitle>
                       <CardDescription>
@@ -203,30 +242,44 @@ export function ProductPageContainer({
                   </Badge>
                 </CardHeader>
                 <CardContent>
-                  <p className="leading-6 [overflow-wrap:anywhere] whitespace-pre-wrap">
+                  <Typography
+                    variant="body"
+                    className="wrap-anywhere whitespace-pre-wrap"
+                  >
                     {review.content}
-                  </p>
+                  </Typography>
                   {review.image_url ? (
                     <ImagePreview
                       alt={`Ảnh đánh giá của ${review.customer.name}`}
-                      className="mt-2 w-full rounded-lg"
+                      className="mt-2 w-full"
                       fallbackLabel="Không thể tải ảnh đánh giá"
                       sizes="(max-width: 768px) 100vw, 50vw"
                       src={review.image_url}
-                      thumbnailClassName="aspect-video w-full rounded-lg"
+                      thumbnailClassName="aspect-video w-full"
                     />
                   ) : null}
                   {review.shop_reply ? (
                     <>
                       <Separator />
                       <Surface variant="muted" padding="sm">
-                        <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-primary">
-                          <MessageSquareTextIcon className="size-3.5" /> Phản
-                          hồi từ cửa hàng
-                        </p>
-                        <p className="text-sm leading-6 [overflow-wrap:anywhere] whitespace-pre-wrap text-muted-foreground">
+                        <Typography
+                          variant="metadata"
+                          tone="primary"
+                          className="mb-1 flex items-center gap-1.5"
+                        >
+                          <MessageSquareTextIcon
+                            aria-hidden="true"
+                            className="size-3.5"
+                          />{" "}
+                          Phản hồi từ cửa hàng
+                        </Typography>
+                        <Typography
+                          variant="body"
+                          tone="muted"
+                          className="wrap-anywhere whitespace-pre-wrap"
+                        >
                           {review.shop_reply}
-                        </p>
+                        </Typography>
                       </Surface>
                     </>
                   ) : null}
@@ -243,20 +296,19 @@ export function ProductPageContainer({
       </section>
 
       {data.relatedProducts.length > 0 ? (
-        <section className="space-y-5">
-          <div>
-            <p className="mb-1 text-sm font-medium text-primary">
-              Có thể bạn sẽ thích
-            </p>
-            <h2 className="font-heading text-2xl font-semibold">
-              Sản phẩm liên quan
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <section
+          id="san-pham-lien-quan"
+          className="scroll-mt-36 space-y-4 md:scroll-mt-28"
+        >
+          <Typography as="h2" variant="section">
+            Sản phẩm liên quan
+          </Typography>
+          <div className={MARKETPLACE_PRODUCT_GRID_CLASS_NAME}>
             {data.relatedProducts.map((product) => (
               <ProductCard
                 key={product.id}
-                href={`/shops/${shopUserCode}/products/${product.slug}`}
+                cartShopCode={data.shop.code}
+                href={productPath(shopUserCode, product.slug)}
                 product={product}
               />
             ))}

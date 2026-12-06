@@ -10,8 +10,8 @@ export function ResetPasswordPageContainer({
 }) {
   return (
     <AuthShell
-      title="Đặt lại mật khẩu mới"
-      description="Tạo mật khẩu mới để khôi phục tài khoản và tiếp tục sử dụng Deal Hay."
+      title="Đặt lại mật khẩu"
+      description="Tạo mật khẩu mới để khôi phục quyền truy cập vào tài khoản DealHay."
     >
       <ResetPasswordForm email={email} token={token} />
     </AuthShell>

@@ -1,15 +1,18 @@
 import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
+import { Typography } from "@/components/ui/typography"
 
 export function PageHeading({
   title,
   description,
+  eyebrow,
   actions,
   className,
 }: {
   title: string
   description?: string
+  eyebrow?: string
   actions?: ReactNode
   className?: string
 }) {
@@ -21,14 +24,15 @@ export function PageHeading({
         className
       )}
     >
-      <div className="max-w-3xl min-w-0 space-y-1.5">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+      <div className="max-w-3xl min-w-0 space-y-2">
+        {eyebrow ? <Typography variant="eyebrow">{eyebrow}</Typography> : null}
+        <Typography as="h1" variant="page">
           {title}
-        </h1>
+        </Typography>
         {description ? (
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          <Typography tone="muted" className="max-w-2xl">
             {description}
-          </p>
+          </Typography>
         ) : null}
       </div>
       {actions ? (

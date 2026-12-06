@@ -103,6 +103,7 @@ export function AddToCartButton({
   variantId,
   disabled,
   className,
+  compact = false,
   variant = "default",
   size = "sm",
 }: {
@@ -112,6 +113,7 @@ export function AddToCartButton({
   variantId?: string
   disabled?: boolean
   className?: string
+  compact?: boolean
   variant?: ComponentProps<typeof Button>["variant"]
   size?: ComponentProps<typeof Button>["size"]
 }) {
@@ -163,18 +165,23 @@ export function AddToCartButton({
     <>
       <Button
         ref={triggerRef}
-        startIcon={
-          pending ? <Spinner aria-hidden="true" /> : <ShoppingCartIcon />
-        }
+        startIcon={pending ? <Spinner /> : <ShoppingCartIcon />}
         className={className}
         variant={variant}
         type="button"
         size={size}
         aria-busy={pending}
+        aria-label={compact && !pending ? "Thêm vào giỏ hàng" : undefined}
         disabled={pending || disabled}
         onClick={() => checkAndAdd(variantId)}
       >
-        {pending ? "Đang kiểm tra..." : "Thêm vào giỏ hàng"}
+        {pending
+          ? compact
+            ? "Đang thêm…"
+            : "Đang kiểm tra…"
+          : compact
+            ? "Thêm vào giỏ"
+            : "Thêm vào giỏ hàng"}
       </Button>
       {picker ? (
         <Dialog

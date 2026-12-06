@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { Surface } from "@/components/ui/surface"
+import { Typography } from "@/components/ui/typography"
 import { BRAND_OPEN_GRAPH_IMAGE, BRAND_TWITTER_IMAGE } from "@/lib/seo"
 
 export const metadata: Metadata = {
@@ -30,12 +32,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <article className="mx-auto max-w-3xl space-y-6 text-sm leading-7">
-      <h1 className="font-heading text-3xl font-semibold">
+    <Surface
+      render={<article />}
+      padding="lg"
+      className="mx-auto max-w-3xl space-y-8 leading-7"
+    >
+      <Typography as="h1" variant="page">
         Chính sách bảo mật Deal Hay
-      </h1>
+      </Typography>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">1. Thông tin được cung cấp</h2>
+        <Typography as="h2" variant="section">
+          1. Thông tin được cung cấp
+        </Typography>
         <p>
           Khi sử dụng Deal Hay, bạn có thể cung cấp email, họ tên, số điện
           thoại, địa chỉ, ảnh đại diện, thông tin cửa hàng, đơn hàng, đánh giá,
@@ -47,7 +55,9 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">2. Mục đích sử dụng</h2>
+        <Typography as="h2" variant="section">
+          2. Mục đích sử dụng
+        </Typography>
         <p>
           Thông tin được dùng để đăng nhập và bảo vệ tài khoản, hiển thị hồ sơ
           và cửa hàng, xử lý đơn hàng và giao nhận, trao đổi giữa các bên, gửi
@@ -55,7 +65,9 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">3. Phạm vi hiển thị</h2>
+        <Typography as="h2" variant="section">
+          3. Phạm vi hiển thị
+        </Typography>
         <p>
           Thông tin cửa hàng, sản phẩm và đánh giá được hiển thị cho người xem
           tương ứng. Người bán nhận thông tin liên hệ và giao nhận cần thiết cho
@@ -68,7 +80,9 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">4. Quản lý thông tin</h2>
+        <Typography as="h2" variant="section">
+          4. Quản lý thông tin
+        </Typography>
         <p>
           Bạn có thể cập nhật thông tin cá nhân và đổi mật khẩu trong hồ sơ. Để
           yêu cầu hỗ trợ về dữ liệu tài khoản, hãy gửi yêu cầu qua chức năng hỗ
@@ -78,6 +92,6 @@ export default function PrivacyPage() {
       <Link className="inline-block text-primary underline" href="/sign-up">
         Quay lại đăng ký
       </Link>
-    </article>
+    </Surface>
   )
 }

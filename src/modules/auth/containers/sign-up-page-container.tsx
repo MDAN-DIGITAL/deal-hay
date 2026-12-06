@@ -6,8 +6,9 @@ export function SignUpPageContainer({ redirectTo }: { redirectTo?: string }) {
   return (
     <GuestGuard redirectTo={redirectTo}>
       <AuthShell
-        title="Tạo tài khoản Deal Hay mới"
-        description="Đăng ký để theo dõi shop, gửi đánh giá sản phẩm, nhận thông báo và trò chuyện trực tiếp với người bán."
+        title="Tạo tài khoản"
+        description="Theo dõi gian hàng, nhận thông báo và trò chuyện trực tiếp với người bán."
+        showMarketplace
       >
         <SignUpForm redirectTo={redirectTo} />
       </AuthShell>

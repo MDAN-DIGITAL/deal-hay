@@ -14,8 +14,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -30,6 +30,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { StatCard } from "@/components/ui/section"
+import { Typography } from "@/components/ui/typography"
 import { QueryPlaceholder, useApiQuery } from "@/hooks/use-api-query"
 import { formatDate } from "@/lib/format"
 
@@ -86,24 +87,63 @@ export function AdminOverview() {
     },
   ]
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <StatCard
-            key={metric.label}
-            {...metric}
-            icon={<metric.icon />}
-            compact
-          />
-        ))}
-      </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="space-y-8">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle as="h2" variant="section">
+              Yêu cầu đang chờ xử lý
+            </CardTitle>
+            <CardAction>
+              <Button
+                variant="ghost"
+                nativeButton={false}
+                render={<Link href="/admin/tickets?status=pending" />}
+              >
+                Xem tất cả <ArrowRightIcon aria-hidden="true" />
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            {data.recent_tickets.length ? (
+              <ItemGroup>
+                {data.recent_tickets.map((ticket) => (
+                  <Item
+                    key={ticket.id}
+                    variant="interactive"
+                    render={
+                      <Link
+                        href={`/admin/tickets?status=pending&ticket=${encodeURIComponent(ticket.id)}`}
+                      />
+                    }
+                  >
+                    <ItemContent>
+                      <ItemTitle>{ticket.type_label}</ItemTitle>
+                      <ItemDescription>
+                        {ticket.user_name ?? "Ẩn danh"} ·{" "}
+                        {formatDate(ticket.created_at)}
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Badge variant="warning">Chờ xử lý</Badge>
+                      <ArrowRightIcon className="size-4" aria-hidden="true" />
+                    </ItemActions>
+                  </Item>
+                ))}
+              </ItemGroup>
+            ) : (
+              <EmptyState
+                title="Đã xử lý hết yêu cầu"
+                description="Yêu cầu mới sẽ xuất hiện tại đây."
+              />
+            )}
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Công việc cần xử lý</CardTitle>
-            <CardDescription>
-              Ưu tiên hỗ trợ và kiểm soát hoạt động hệ thống.
-            </CardDescription>
+            <CardTitle as="h2" variant="section">
+              Cần chú ý
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ItemGroup>
@@ -114,7 +154,7 @@ export function AdminOverview() {
                   render={<Link href={task.href} />}
                 >
                   <ItemMedia variant="icon">
-                    <task.icon />
+                    <task.icon aria-hidden="true" />
                   </ItemMedia>
                   <ItemContent>
                     <ItemTitle>{task.label}</ItemTitle>
@@ -124,90 +164,60 @@ export function AdminOverview() {
                     <Badge variant={task.count ? "default" : "secondary"}>
                       {task.count}
                     </Badge>
-                    <ArrowRightIcon className="size-4" />
+                    <ArrowRightIcon className="size-4" aria-hidden="true" />
                   </ItemActions>
                 </Item>
               ))}
             </ItemGroup>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Quản lý nhanh</CardTitle>
-            <CardDescription>
-              Tra cứu và kiểm tra dữ liệu vận hành.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="gap-3">
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/admin/users" />}
-            >
-              <UsersIcon />
-              Quản lý người dùng
-            </Button>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/admin/shops" />}
-            >
-              <StoreIcon />
-              Quản lý cửa hàng
-            </Button>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/admin/categories" />}
-            >
-              <FolderTreeIcon />
-              Quản lý danh mục
-            </Button>
           </CardContent>
         </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Yêu cầu đang chờ xử lý</CardTitle>
-          <CardDescription>
-            Các yêu cầu mới nhất cần được quản trị viên xem xét.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {data.recent_tickets.length ? (
-            <ItemGroup>
-              {data.recent_tickets.map((ticket) => (
-                <Item
-                  key={ticket.id}
-                  variant="interactive"
-                  render={
-                    <Link
-                      href={`/admin/tickets?status=pending&ticket=${encodeURIComponent(ticket.id)}`}
-                    />
-                  }
-                >
-                  <ItemContent>
-                    <ItemTitle>{ticket.type_label}</ItemTitle>
-                    <ItemDescription>
-                      {ticket.user_name ?? "Ẩn danh"} ·{" "}
-                      {formatDate(ticket.created_at)}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <Badge variant="warning">Chờ xử lý</Badge>
-                    <ArrowRightIcon className="size-4" />
-                  </ItemActions>
-                </Item>
-              ))}
-            </ItemGroup>
-          ) : (
-            <EmptyState
-              title="Đã xử lý hết yêu cầu"
-              description="Yêu cầu mới sẽ xuất hiện tại đây."
+      <section aria-labelledby="admin-summary" className="space-y-4">
+        <Typography as="h2" id="admin-summary" variant="section">
+          Tình hình hệ thống
+        </Typography>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {metrics.map((metric) => (
+            <StatCard
+              key={metric.label}
+              {...metric}
+              icon={<metric.icon />}
+              compact
             />
-          )}
-        </CardContent>
-      </Card>
+          ))}
+        </div>
+      </section>
+      <section aria-labelledby="admin-quick-links" className="space-y-4">
+        <Typography as="h2" id="admin-quick-links" variant="section">
+          Quản lý nhanh
+        </Typography>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/admin/users" />}
+            startIcon={<UsersIcon />}
+          >
+            Người dùng
+          </Button>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/admin/shops" />}
+            startIcon={<StoreIcon />}
+          >
+            Cửa hàng
+          </Button>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/admin/categories" />}
+            startIcon={<FolderTreeIcon />}
+          >
+            Danh mục
+          </Button>
+        </div>
+      </section>
     </div>
   )
 }

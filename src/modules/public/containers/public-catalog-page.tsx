@@ -1,13 +1,10 @@
 import { notFound } from "next/navigation"
 
-import {
-  getPublicHome,
-  getPublicShopDiscovery,
-  PUBLIC_CATALOG_ERROR,
-} from "@/api/catalog/server"
+import { getPublicHome, PUBLIC_CATALOG_ERROR } from "@/api/catalog/server"
+import type { HomeCatalogRequest } from "@/api/catalog/types"
 import { HomePageContainer } from "@/modules/public/containers/home-page-container"
 import {
-  isShopDiscoveryRequest,
+  isUnfilteredCatalogRequest,
   type ParsedPublicCatalogQuery,
 } from "@/modules/public/lib/public-catalog-query"
 
@@ -18,28 +15,19 @@ export async function PublicCatalogPage({
   query: ParsedPublicCatalogQuery
   categorySlug?: string
 }) {
-  if (
-    isShopDiscoveryRequest({ categorySlug, q: query.search, ...query.filters })
-  ) {
-    const result = await getPublicShopDiscovery()
-
-    return (
-      <HomePageContainer
-        filters={query.filters}
-        initialDiscovery={result.status === "ready" ? result.data : undefined}
-        initialDiscoveryError={
-          result.status === "ready" ? undefined : PUBLIC_CATALOG_ERROR
-        }
-      />
-    )
-  }
-
-  const result = await getPublicHome({
+  const request: HomeCatalogRequest = {
     categorySlug,
     page: "1",
     q: query.search,
     ...query.filters,
-  })
+  }
+  const catalog = getPublicHome(request)
+  const trending = isUnfilteredCatalogRequest(request)
+    ? getPublicHome({ page: "1", sort: "popular", liked: true }).then(
+        (result) => (result.status === "ready" ? result.data.products.data : [])
+      )
+    : undefined
+  const result = await catalog
 
   if (
     categorySlug &&
@@ -57,6 +45,7 @@ export async function PublicCatalogPage({
       initialError={
         result.status === "ready" ? undefined : PUBLIC_CATALOG_ERROR
       }
+      trending={trending}
     />
   )
 }

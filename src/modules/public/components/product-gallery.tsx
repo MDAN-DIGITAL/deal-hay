@@ -5,7 +5,8 @@ import { ChevronLeftIcon, ChevronRightIcon, ZoomInIcon } from "lucide-react"
 
 import { MediaImage } from "@/components/media-image"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { Typography } from "@/components/ui/typography"
 import {
   Dialog,
   DialogContent,
@@ -89,12 +90,12 @@ export function ProductGallery({
   return (
     <div className="min-w-0 space-y-3">
       <Dialog>
-        <Card className="gap-0 py-0">
-          <CardContent className="relative p-0">
+        <Card variant="product">
+          <div className="relative">
             <MediaImage
               alt={`${name} — ảnh ${activeIndex + 1}`}
               className="aspect-square w-full"
-              imageClassName="object-contain"
+              fit="contain"
               fallbackLabel="Không thể tải ảnh sản phẩm"
               fetchPriority="high"
               loading="eager"
@@ -106,7 +107,7 @@ export function ProductGallery({
               <DialogTrigger
                 render={
                   <Button
-                    className="absolute right-3 bottom-3 bg-background/95"
+                    className="absolute right-3 bottom-3"
                     size="sm"
                     variant="outline"
                   />
@@ -116,7 +117,7 @@ export function ProductGallery({
                 <ZoomInIcon /> Phóng to
               </DialogTrigger>
             ) : null}
-          </CardContent>
+          </div>
         </Card>
         <DialogContent
           className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-6xl flex-col gap-3 overflow-hidden p-3 sm:max-w-6xl"
@@ -130,8 +131,9 @@ export function ProductGallery({
           </DialogDescription>
           <MediaImage
             alt={`${name} — ảnh ${activeIndex + 1}`}
-            className="h-[min(70dvh,calc(100dvh-12rem))] min-h-0 w-full shrink rounded-lg"
-            imageClassName="object-contain"
+            className="h-[min(70dvh,calc(100dvh-12rem))] min-h-0 w-full shrink"
+            variant="thumbnail"
+            fit="contain"
             fallbackLabel="Không thể tải ảnh sản phẩm"
             loading="eager"
             retryable
@@ -139,18 +141,18 @@ export function ProductGallery({
             src={activeUrl}
           />
           <div className="flex shrink-0 items-center justify-between gap-3">
-            <p aria-live="polite" className="text-sm text-muted-foreground">
+            <Typography variant="metadata" tone="muted" aria-live="polite">
               Ảnh {activeIndex + 1} / {gallery.length}
-            </p>
+            </Typography>
             {navigation}
           </div>
         </DialogContent>
       </Dialog>
       {gallery.length > 0 ? (
         <div className="flex items-center justify-between gap-3">
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <Typography variant="metadata" tone="muted" aria-live="polite">
             Ảnh {activeIndex + 1} / {gallery.length}
-          </p>
+          </Typography>
           {navigation}
         </div>
       ) : null}
@@ -166,15 +168,16 @@ export function ProductGallery({
               key={image.image_url}
               aria-label={`Xem ảnh ${index + 1} của ${name}`}
               aria-pressed={activeUrl === image.image_url}
-              className="h-auto w-16 shrink-0 overflow-hidden p-1 sm:w-20"
+              size="thumbnail"
               type="button"
               variant={activeUrl === image.image_url ? "default" : "outline"}
               onClick={() => setSelectedUrl(image.image_url)}
             >
               <MediaImage
                 alt=""
-                className="aspect-square w-full rounded-sm"
-                imageClassName="object-contain"
+                className="aspect-square w-full"
+                variant="thumbnail"
+                fit="contain"
                 fallbackLabel="Ảnh lỗi"
                 fetchPriority="low"
                 sizes="80px"
@@ -185,14 +188,16 @@ export function ProductGallery({
         </div>
       ) : null}
       {videoUrl ? (
-        <video
-          className="aspect-video w-full rounded-lg bg-black"
-          controls
-          playsInline
-          preload="metadata"
-          src={videoUrl}
-          aria-label={`Video ${name}`}
-        />
+        <Card variant="product">
+          <video
+            className="aspect-video w-full"
+            controls
+            playsInline
+            preload="metadata"
+            src={videoUrl}
+            aria-label={`Video ${name}`}
+          />
+        </Card>
       ) : null}
     </div>
   )

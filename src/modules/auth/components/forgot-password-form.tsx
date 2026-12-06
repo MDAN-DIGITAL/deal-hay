@@ -9,13 +9,6 @@ import { toast } from "sonner"
 
 import { FormSubmitButton } from "@/components/form-submit-button"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
   Form,
   FormControl,
   FormField,
@@ -57,52 +50,44 @@ export function ForgotPasswordForm() {
   })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Quên mật khẩu</CardTitle>
-        <CardDescription>
-          Nhập email để nhận hướng dẫn đặt lại mật khẩu qua email.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Form {...form}>
-          <form className="space-y-4" noValidate onSubmit={onSubmit}>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      startIcon={<MailIcon />}
-                      autoComplete="email"
-                      inputMode="email"
-                      placeholder="you@example.com"
-                      type="text"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormSubmitButton
-              startIcon={<SendIcon />}
-              className="w-full"
-              idleText="Gửi yêu cầu"
-              pending={isPending}
-              pendingText="Đang gửi..."
-            />
-          </form>
-        </Form>
-        <Link
-          className="text-sm text-primary underline-offset-4 hover:underline"
-          href="/sign-in"
-        >
-          Quay lại đăng nhập
-        </Link>
-      </CardContent>
-    </Card>
+    <div className="space-y-4">
+      <Form {...form}>
+        <form className="space-y-4" noValidate onSubmit={onSubmit}>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    startIcon={<MailIcon />}
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="you@example.com"
+                    type="text"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormSubmitButton
+            startIcon={<SendIcon />}
+            className="w-full"
+            idleText="Gửi yêu cầu"
+            pending={isPending}
+            pendingText="Đang gửi..."
+          />
+        </form>
+      </Form>
+      <Link
+        className="text-sm text-primary underline-offset-4 hover:underline"
+        href="/sign-in"
+      >
+        Quay lại đăng nhập
+      </Link>
+    </div>
   )
 }

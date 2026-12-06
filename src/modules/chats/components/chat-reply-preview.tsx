@@ -4,7 +4,7 @@ import { ReplyIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { MessageQuote } from "@/components/ui/message"
-import { cn } from "@/lib/utils"
+import { Typography } from "@/components/ui/typography"
 import type { ChatReply } from "@/types/chat"
 
 export function chatReplySummary(reply: ChatReply) {
@@ -40,11 +40,11 @@ export function ChatReplyPreview({
 }) {
   const content = (
     <>
-      <span
-        className={cn(
-          "flex items-center gap-1 text-xs font-medium",
-          variant === "draft" ? "text-primary" : "text-inherit"
-        )}
+      <Typography
+        as="span"
+        variant="metadata"
+        tone={variant === "draft" ? "primary" : "default"}
+        className="flex items-center gap-1"
       >
         {variant === "draft" ? (
           <ReplyIcon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -53,17 +53,16 @@ export function ChatReplyPreview({
           {variant === "draft" ? "Đang trả lời " : ""}
           {reply.sender.name}
         </span>
-      </span>
-      <span
-        className={cn(
-          "line-clamp-2 text-xs leading-relaxed wrap-break-word",
-          variant === "message" && outgoing
-            ? "text-action-foreground/80"
-            : "text-muted-foreground"
-        )}
+      </Typography>
+      <Typography
+        as="span"
+        variant="metadata"
+        tone={variant === "message" && outgoing ? "default" : "muted"}
+        clamp={2}
+        className="wrap-anywhere"
       >
         {chatReplySummary(reply)}
-      </span>
+      </Typography>
     </>
   )
 
@@ -76,9 +75,10 @@ export function ChatReplyPreview({
     >
       {onJump ? (
         <Button
-          variant="ghost"
+          variant="quote"
+          size="wrap"
           aria-label={`Xem tin nhắn của ${reply.sender.name}`}
-          className="h-auto min-w-0 flex-1 flex-col items-start gap-1 p-0 text-left whitespace-normal text-inherit hover:bg-transparent hover:text-inherit"
+          className="min-w-0 flex-1"
           type="button"
           onClick={onJump}
         >

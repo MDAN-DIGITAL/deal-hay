@@ -35,17 +35,21 @@ export function CatalogSearchForm({
         startIcon={<SearchIcon />}
         type="search"
       />
+      {compact ? (
+        <Button
+          aria-label="Tìm kiếm"
+          type="submit"
+          size="icon"
+          className="lg:hidden"
+        >
+          <SearchIcon aria-hidden="true" />
+        </Button>
+      ) : null}
       <Button
-        aria-label="Tìm kiếm"
         type="submit"
-        className={compact ? "size-10 px-0 lg:w-auto lg:px-4" : undefined}
+        className={compact ? "hidden lg:inline-flex" : undefined}
       >
-        {compact ? (
-          <SearchIcon aria-hidden="true" className="lg:hidden" />
-        ) : null}
-        <span className={compact ? "hidden lg:inline" : undefined}>
-          Tìm kiếm
-        </span>
+        Tìm kiếm
       </Button>
     </Form>
   )

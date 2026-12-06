@@ -89,10 +89,8 @@ export function NotificationMenu({ compact = false }: { compact?: boolean }) {
           <Button
             type="button"
             variant="ghost"
-            size={compact ? "icon-sm" : "default"}
-            className={
-              compact ? "relative" : "relative size-10 xl:w-auto xl:px-3"
-            }
+            size={compact ? "icon" : "default"}
+            className="relative"
             aria-label={label}
             tooltip={label}
           />
@@ -100,20 +98,13 @@ export function NotificationMenu({ compact = false }: { compact?: boolean }) {
       >
         <BellIcon aria-hidden="true" />
         {compact ? null : <span className="hidden xl:inline">Thông báo</span>}
-        <UnreadCountBadge
-          count={unread}
-          className={
-            compact
-              ? "absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px]"
-              : "absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px] xl:static xl:h-5"
-          }
-        />
+        <UnreadCountBadge count={unread} className="absolute -end-1 -top-1" />
       </PopoverTrigger>
       <PopoverContent
         align="end"
         collisionAvoidance={{ side: "none", align: "shift" }}
         collisionPadding={12}
-        className="max-h-[min(var(--available-height),calc(100dvh-4rem))] w-[min(26rem,calc(100dvw-1.5rem))] gap-2 overflow-y-auto overscroll-contain p-3"
+        size="wide"
       >
         {user && !loading ? (
           <NotificationMenuFeed

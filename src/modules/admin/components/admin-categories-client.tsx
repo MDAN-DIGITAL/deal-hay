@@ -230,7 +230,9 @@ export function AdminCategoriesClient({
       </Surface>
       <Card>
         <CardHeader>
-          <CardTitle>Danh mục sản phẩm</CardTitle>
+          <CardTitle as="h2" id="admin-list-heading">
+            Danh mục sản phẩm
+          </CardTitle>
           <CardDescription>
             {visible.length}/{categories.length} danh mục ·{" "}
             {categories.filter((category) => category.is_active).length} đang
@@ -245,14 +247,16 @@ export function AdminCategoriesClient({
         </CardHeader>
         <CardContent>
           {visible.length ? (
-            <Table className="min-w-160">
+            <Table aria-labelledby="admin-list-heading" className="min-w-160">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Danh mục</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Sản phẩm</TableHead>
-                  <TableHead>Cửa hàng</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead scope="col">Danh mục</TableHead>
+                  <TableHead scope="col">Trạng thái</TableHead>
+                  <TableHead scope="col">Sản phẩm</TableHead>
+                  <TableHead scope="col">Cửa hàng</TableHead>
+                  <TableHead scope="col" className="text-right">
+                    Thao tác
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -335,8 +339,8 @@ export function AdminCategoriesClient({
           if (!open) setEditor(null)
         }}
       >
-        <SheetContent className="w-full overflow-y-auto data-[side=right]:w-full sm:data-[side=right]:max-w-lg">
-          <SheetHeader className="border-b pr-12">
+        <SheetContent size="lg" scrollable>
+          <SheetHeader divided>
             <SheetTitle>
               {editor?.category ? "Chỉnh sửa danh mục" : "Thêm danh mục"}
             </SheetTitle>
