@@ -35,3 +35,12 @@ export const checkoutSchema = z.object({
 })
 
 export type CheckoutValues = z.infer<typeof checkoutSchema>
+
+export const orderPayloadSchema = checkoutSchema.extend({
+  variant_id: z.string().uuid().optional(),
+  discount_code: z.string().optional(),
+  discount_codes: z.array(z.string()).max(100).optional(),
+  shop_coupon_code: z.string().optional(),
+})
+
+export type OrderPayload = z.infer<typeof orderPayloadSchema>

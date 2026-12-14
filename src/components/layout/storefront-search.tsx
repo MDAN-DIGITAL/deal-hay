@@ -1,23 +1,27 @@
 "use client"
 
 import { Suspense } from "react"
-import { usePathname, useSearchParams } from "next/navigation"
+import { useParams, usePathname, useSearchParams } from "next/navigation"
 
 import { singleRouteQueryValue } from "@/lib/route-query"
 import { CatalogSearchForm } from "@/modules/public/components/catalog-search-form"
 import { catalogSearch } from "@/modules/public/lib/catalog-query"
+import { catalogCategorySlug } from "@/modules/public/lib/catalog-url"
 
 function ProductSearch({
   search = "",
   action = "/search",
+  categorySlug,
 }: {
   search?: string
   action?: string
+  categorySlug?: string
 }) {
   return (
     <CatalogSearchForm
       compact
       action={action}
+      categorySlug={categorySlug}
       search={search}
       label="Tìm sản phẩm"
       placeholder="Tìm theo tên hoặc mã sản phẩm"
@@ -27,20 +31,21 @@ function ProductSearch({
 
 function CurrentProductSearch() {
   const pathname = usePathname()
+  const { categorySlug } = useParams<{ categorySlug?: string }>()
   const params = useSearchParams()
-  const onCategory = /^\/categories\/[^/]+$/.test(pathname)
   const onSearch = pathname === "/search"
   const search =
-    onCategory || onSearch
+    categorySlug || onSearch
       ? catalogSearch(singleRouteQueryValue(params, "q"))
       : undefined
-  const action = onCategory ? pathname : "/search"
+  const action = categorySlug ? pathname : "/search"
 
   return (
     <ProductSearch
       key={JSON.stringify([pathname, search, action])}
       search={search}
       action={action}
+      categorySlug={categorySlug && catalogCategorySlug(categorySlug)}
     />
   )
 }

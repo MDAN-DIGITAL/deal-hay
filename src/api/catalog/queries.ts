@@ -9,6 +9,7 @@ import type {
   ShopResponse,
   ShopDiscoveryResponse,
 } from "@/api/catalog/types"
+import type { FeaturedShop, HomeProduct } from "@/types/catalog"
 
 export function getShopDiscovery(page = 1): Promise<ShopDiscoveryResponse> {
   return apiFetch({
@@ -76,6 +77,42 @@ export function getShops(
     path: catalogRoutes.shops,
     searchParams: { q, page, catalog_schema: 3 },
   })
+}
+
+type ProductSuggestion = Pick<
+  HomeProduct,
+  "slug" | "name" | "price" | "display_price" | "shop"
+>
+
+export async function getProductSuggestions(
+  q: string,
+  categorySlug: string | undefined,
+  signal: AbortSignal
+): Promise<ProductSuggestion[]> {
+  const { products } = await apiFetch<{
+    products: { data: ProductSuggestion[] }
+  }>({
+    path: catalogRoutes.home,
+    credentials: "omit",
+    searchParams: { q, category_slug: categorySlug, view: "suggestions" },
+    signal,
+  })
+  return products.data
+}
+
+export async function getShopSuggestions(
+  q: string,
+  signal: AbortSignal
+): Promise<Pick<FeaturedShop, "code" | "name">[]> {
+  const { shops } = await apiFetch<{
+    shops: { data: Pick<FeaturedShop, "code" | "name">[] }
+  }>({
+    path: catalogRoutes.shops,
+    credentials: "omit",
+    searchParams: { q, view: "suggestions" },
+    signal,
+  })
+  return shops.data
 }
 
 export function getProduct(

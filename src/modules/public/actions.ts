@@ -15,66 +15,79 @@ import {
 import type { ActionState } from "@/types/forms"
 import { reviewProductUploadSchema } from "@/modules/public/schemas/reviews"
 import {
-  checkoutSchema,
-  type CheckoutValues,
+  orderPayloadSchema,
+  type OrderPayload,
 } from "@/modules/public/schemas/checkout"
 
-type OrderPayload = CheckoutValues & {
-  variant_id?: string
-  discount_code?: string
-  discount_codes?: string[]
-  shop_coupon_code?: string
+export type CheckoutReceipt = {
+  id: string
+  order_number: string
+  total: number
+  status: string
+  shipping_fee_confirmed: boolean | null
+  customer_name: string
+  customer_phone: string
+  shipping_address: string
+  item: {
+    product_id: string
+    product_name: string
+    variant_id: string | null
+    variant_name: string | null
+    quantity: number
+  } | null
+}
+
+export async function getCheckoutReceipt(
+  shopUserCode: string,
+  key: string,
+  session: string
+): Promise<CheckoutReceipt | null> {
+  const { order } = await apiFetch<{ order: CheckoutReceipt | null }>({
+    path: `/shops/${encodeURIComponent(shopUserCode)}/orders/checkout/${key}`,
+    headers: { "X-Dealhay-Session": session },
+    expectedSession: session,
+    signal: AbortSignal.timeout(12_000),
+  })
+  if (order === undefined || getSessionId() !== session) {
+    throw new Error("Chưa thể kiểm tra trạng thái đơn hàng.")
+  }
+  return order
 }
 
 export async function orderProductAction(
   shopUserCode: string,
   productSlug: string,
   values: OrderPayload,
-  idempotencyKey: string
-): Promise<
-  ActionState & {
-    data?: {
-      order_number: string
-      total: number
-      shipping_fee?: number
-      shipping_total?: number
-      redeemed_discount_codes?: string[]
-    }
-  }
-> {
-  const parsed = checkoutSchema.safeParse(values)
+  idempotencyKey: string,
+  session: string
+): Promise<ActionState & { data?: CheckoutReceipt; rejected?: boolean }> {
+  const parsed = orderPayloadSchema.safeParse(values)
   if (!parsed.success)
     return {
       success: false,
+      rejected: true,
       message: "Vui lòng kiểm tra thông tin giao hàng.",
       errors: parsed.error.flatten().fieldErrors,
     }
   try {
     const response = await apiFetch<{
       message: string
-      order: {
-        order_number: string
-        total: number
-        shipping_fee?: number
-        shipping_total?: number
-        redeemed_discount_codes?: string[]
-      }
+      order: CheckoutReceipt
     }>({
       method: "POST",
       path: `/shops/${encodeURIComponent(shopUserCode)}/products/${encodeURIComponent(productSlug)}/orders`,
       headers: { "Idempotency-Key": idempotencyKey },
-      body: {
-        ...parsed.data,
-        variant_id: values.variant_id,
-        discount_code: values.discount_code,
-        discount_codes: values.discount_codes,
-        shop_coupon_code: values.shop_coupon_code,
-      },
+      body: parsed.data,
+      expectedSession: session,
+      signal: AbortSignal.timeout(20_000),
     })
     invalidateQueries()
     return { success: true, message: response.message, data: response.order }
   } catch (error) {
-    return normalizeError(error)
+    return {
+      ...normalizeError(error),
+      rejected: error instanceof ApiError && error.status === 422,
+    }
   }
 }
 

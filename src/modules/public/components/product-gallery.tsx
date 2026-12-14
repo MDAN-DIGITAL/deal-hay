@@ -90,7 +90,7 @@ export function ProductGallery({
   return (
     <div className="min-w-0 space-y-3">
       <Dialog>
-        <Card variant="product">
+        <Card className="h-auto" variant="product">
           <div className="relative">
             <MediaImage
               alt={`${name} — ảnh ${activeIndex + 1}`}
@@ -188,7 +188,7 @@ export function ProductGallery({
         </div>
       ) : null}
       {videoUrl ? (
-        <Card variant="product">
+        <Card className="h-auto" variant="product">
           <video
             className="aspect-video w-full"
             controls

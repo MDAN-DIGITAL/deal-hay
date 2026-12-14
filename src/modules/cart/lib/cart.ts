@@ -4,6 +4,7 @@ export const cartQuantityLimit = 9999
 export const cartHref = "/cart"
 
 export type CartLine = {
+  generation?: string
   productId: string
   productSlug: string
   productName: string
@@ -95,17 +96,11 @@ function isCartLine(value: unknown): value is CartLine {
   )
 }
 
-export function readCartLines(raw: string | null): CartLine[] {
-  if (!raw) return []
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (!Array.isArray(value)) return []
-    const lines = new Map<string, CartLine>()
-    for (const item of value) {
-      if (isCartLine(item)) lines.set(cartLineKey(item), item)
-    }
-    return [...lines.values()]
-  } catch {
-    return []
+export function readCartLines(value: unknown): CartLine[] {
+  if (!Array.isArray(value)) return []
+  const lines = new Map<string, CartLine>()
+  for (const item of value) {
+    if (isCartLine(item)) lines.set(cartLineKey(item), item)
   }
+  return [...lines.values()]
 }

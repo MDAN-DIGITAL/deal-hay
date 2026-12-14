@@ -81,6 +81,7 @@ async function csrfToken(refresh = false): Promise<string> {
     cache: "no-store",
     redirect: "error",
     headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(12_000),
   })
     .then((response) => {
       if (!response.ok) throw new ApiError(response.status, {})

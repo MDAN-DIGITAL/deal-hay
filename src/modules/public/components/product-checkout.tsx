@@ -13,8 +13,6 @@ import {
   CheckIcon,
   ListChecksIcon,
   ArrowLeftIcon,
-  ArrowRightIcon,
-  CheckCircle2Icon,
   ChevronRightIcon,
   LoaderCircleIcon,
   MapPinIcon,
@@ -66,7 +64,9 @@ import {
   productCheckoutHref,
   productDetailHref,
 } from "@/modules/public/lib/product-checkout"
-import { orderProductAction, startChatAction } from "@/modules/public/actions"
+import { startChatAction } from "@/modules/public/actions"
+import { CheckoutRecoveryNotice } from "@/modules/public/components/checkout-recovery-notice"
+import type { useCheckoutAttempt } from "@/modules/public/lib/use-checkout-attempt"
 import {
   checkoutSchema,
   type CheckoutValues,
@@ -75,8 +75,6 @@ import { applyServerErrors } from "@/lib/form-utils"
 import { formatCurrency, formatDate } from "@/lib/format"
 import { getAuthPageHref } from "@/lib/auth-redirect"
 import { getSessionId } from "@/lib/session"
-import { cartHref } from "@/modules/cart/lib/cart"
-import { removeCartItem } from "@/modules/cart/lib/cart-store"
 import { reserveChatPage } from "@/modules/chats/lib/chat-navigation"
 import {
   loadDiscountCodesAction,
@@ -96,6 +94,7 @@ import type {
 } from "@/types/catalog"
 
 export function ProductCheckout({
+  attempt,
   shop,
   product,
   variant,
@@ -105,6 +104,7 @@ export function ProductCheckout({
   initialDiscountCode,
   initialShopCouponCode,
 }: {
+  attempt: ReturnType<typeof useCheckoutAttempt>
   shop: CheckoutShop
   product: CheckoutProduct
   variant?: PublicProductVariant
@@ -117,18 +117,7 @@ export function ProductCheckout({
   const [pending, startTransition] = useTransition()
   const [messagePending, startMessageTransition] = useTransition()
   const [chatHref, setChatHref] = useState<string | null>(null)
-  const [completedOrder, setCompletedOrder] = useState<{
-    number: string
-    total: number
-    shippingConfirmed: boolean
-    customerName: string
-    customerPhone: string
-    address: string
-    quantity: number
-    variantLabel?: string
-  } | null>(null)
   const submitting = useRef(false)
-  const successHeading = useRef<HTMLHeadingElement>(null)
   const [selectedCodes, setSelectedCodes] = useState<string[]>(
     initialDiscountCode ? [initialDiscountCode] : []
   )
@@ -163,7 +152,6 @@ export function ProductCheckout({
   } | null>(null)
   const [shippingPending, startShippingTransition] = useTransition()
   const [reloadShipping, setReloadShipping] = useState(0)
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
@@ -270,7 +258,11 @@ export function ProductCheckout({
   })
   const maxQuantity = Math.min(stock, 9999)
   const shippingConfirmed = currentShippingQuote?.data?.fee != null
+  const attemptAllowsOrder =
+    attempt.status.kind === "ready" ||
+    (attempt.status.kind === "unconfirmed" && !attempt.status.hasDraft)
   const orderBlocked =
+    !attemptAllowsOrder ||
     pending ||
     codesPending ||
     !validQuantity ||
@@ -371,11 +363,6 @@ export function ProductCheckout({
       }
     })
   }
-
-  useEffect(() => {
-    if (!completedOrder) return
-    successHeading.current?.focus({ preventScroll: true })
-  }, [completedOrder])
 
   useEffect(() => {
     if (!shippingCodeId || !shippingCodeExpiresAt) return
@@ -499,61 +486,76 @@ export function ProductCheckout({
     })
   }
 
-  const submit = (values: CheckoutValues) =>
+  const submit = (values?: CheckoutValues) =>
     startTransition(async () => {
-      if (submitting.current || completedOrder) return
-      if (!validQuantity) {
-        form.setError("quantity", {
-          message: `Vui lòng chọn từ 1 đến ${maxQuantity} sản phẩm.`,
-        })
-        return
-      }
-      if (codesPending) {
-        toast.error("Vui lòng chờ xác nhận mã giảm giá trước khi đặt hàng.")
-        return
-      }
-      if (shippingBlocked) {
-        toast.error(
-          "Vui lòng chờ hoặc tải lại phí vận chuyển trước khi đặt hàng."
-        )
-        return
-      }
-      if (shippingCodeUnconfirmed) {
-        toast.error("Vui lòng chờ xác nhận mã vận chuyển trước khi đặt hàng.")
-        return
-      }
-      if (unconfirmedCodes) {
-        toast.error(
-          "Chưa xác nhận được tất cả mã đã chọn. Vui lòng tải lại mã hoặc bỏ mã không hợp lệ trước khi đặt hàng."
-        )
-        return
-      }
-      if (shopCouponUnconfirmed) {
-        toast.error(
-          "Ưu đãi từ shop chưa được xác nhận hoặc không còn đủ điều kiện. Vui lòng tải lại hoặc bỏ chọn ưu đãi."
-        )
-        return
+      if (submitting.current) return
+      if (values) {
+        if (!attemptAllowsOrder) return
+        if (!validQuantity) {
+          form.setError("quantity", {
+            message: `Vui lòng chọn từ 1 đến ${maxQuantity} sản phẩm.`,
+          })
+          return
+        }
+        if (codesPending) {
+          toast.error("Vui lòng chờ xác nhận mã giảm giá trước khi đặt hàng.")
+          return
+        }
+        if (shippingBlocked) {
+          toast.error(
+            "Vui lòng chờ hoặc tải lại phí vận chuyển trước khi đặt hàng."
+          )
+          return
+        }
+        if (shippingCodeUnconfirmed) {
+          toast.error("Vui lòng chờ xác nhận mã vận chuyển trước khi đặt hàng.")
+          return
+        }
+        if (unconfirmedCodes) {
+          toast.error(
+            "Chưa xác nhận được tất cả mã đã chọn. Vui lòng tải lại mã hoặc bỏ mã không hợp lệ trước khi đặt hàng."
+          )
+          return
+        }
+        if (shopCouponUnconfirmed) {
+          toast.error(
+            "Ưu đãi từ shop chưa được xác nhận hoặc không còn đủ điều kiện. Vui lòng tải lại hoặc bỏ chọn ưu đãi."
+          )
+          return
+        }
       }
       submitting.current = true
       try {
-        const state = await orderProductAction(
-          shop.code,
-          product.slug,
-          {
-            ...values,
-            variant_id: variant?.id,
-            discount_codes: selectedCodes.length ? selectedCodes : undefined,
-            shop_coupon_code: selectedShopOffer?.code,
-            shipping_discount_code: appliedShippingCode?.code,
-            quoted_shipping_fee:
-              currentShippingQuote?.data?.configured &&
-              currentShippingQuote.data.eligible
-                ? shippingFee
-                : undefined,
-          },
-          idempotencyKey
-        )
+        const state = values
+          ? await attempt.submit(
+              {
+                ...values,
+                variant_id: variant?.id,
+                discount_codes: selectedCodes.length
+                  ? selectedCodes
+                  : undefined,
+                shop_coupon_code: selectedShopOffer?.code,
+                shipping_discount_code: appliedShippingCode?.code,
+                quoted_shipping_fee:
+                  currentShippingQuote?.data?.configured &&
+                  currentShippingQuote.data.eligible
+                    ? shippingFee
+                    : undefined,
+              },
+              cartQuantity === undefined
+                ? undefined
+                : {
+                    productId: product.id,
+                    variantId: variant?.id ?? null,
+                  }
+            )
+          : await attempt.submit()
+        if (!state) return
         if (!state.success || !state.data) {
+          if (!values && state.rejected) {
+            form.reset(state.payload)
+            setSelectedCodes(state.payload.discount_codes ?? [])
+          }
           const hasErrors = applyServerErrors(state.errors, form.setError)
           const discountCodeError = Object.entries(state.errors ?? {}).find(
             ([name]) =>
@@ -590,152 +592,10 @@ export function ProductCheckout({
         toast.success(
           `${state.message} Mã đơn: ${state.data.order_number}. Tổng: ${formatCurrency(state.data.total)}`
         )
-        if (cartQuantity !== undefined) {
-          try {
-            await removeCartItem(
-              { productId: product.id, variantId: variant?.id ?? null },
-              values.quantity
-            )
-          } catch {
-            toast.warning(
-              "Đơn đã được đặt. Chưa thể cập nhật giỏ hàng trên trình duyệt này."
-            )
-          }
-        }
-        setCompletedOrder({
-          number: state.data.order_number,
-          total: state.data.total,
-          shippingConfirmed,
-          customerName: values.customer_name,
-          customerPhone: values.customer_phone,
-          address: values.shipping_address,
-          quantity: values.quantity,
-          variantLabel: variant
-            ? variant.variant_label ||
-              Object.values(variant.option_values).join(" · ") ||
-              variant.sku
-            : undefined,
-        })
-      } catch {
-        toast.error("Chưa thể xác nhận đơn hàng. Vui lòng thử lại.")
       } finally {
         submitting.current = false
       }
     })
-
-  if (completedOrder) {
-    return (
-      <section
-        className="mx-auto max-w-2xl space-y-6 py-6 sm:py-10"
-        aria-labelledby="order-success-title"
-      >
-        <div className="space-y-3">
-          <Typography
-            as="h1"
-            variant="page"
-            id="order-success-title"
-            ref={successHeading}
-            tabIndex={-1}
-          >
-            Đặt hàng thành công
-          </Typography>
-          <Alert variant="success" role="status">
-            <CheckCircle2Icon aria-hidden="true" />
-            <AlertDescription>
-              Đơn hàng của bạn đã được gửi đến {shop.name}.
-            </AlertDescription>
-          </Alert>
-        </div>
-        <Surface padding="lg" className="space-y-5">
-          <dl className="space-y-4">
-            <div className="flex flex-wrap justify-between gap-2">
-              <dt className="text-muted-foreground">Mã đơn hàng</dt>
-              <dd className="font-semibold break-all">
-                {completedOrder.number}
-              </dd>
-            </div>
-            <div className="flex flex-wrap justify-between gap-2 border-t pt-4">
-              <dt>
-                {completedOrder.shippingConfirmed
-                  ? "Tổng thanh toán"
-                  : "Tiền hàng sau giảm"}
-              </dt>
-              <Typography as="dd" variant="price">
-                {formatCurrency(completedOrder.total)}
-              </Typography>
-            </div>
-          </dl>
-          {!completedOrder.shippingConfirmed ? (
-            <Alert variant="info" role="status">
-              <TruckIcon aria-hidden="true" />
-              <AlertDescription>
-                Phí vận chuyển đang chờ xác nhận từ cửa hàng.
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          <div className="space-y-1 border-t pt-4 text-sm">
-            <p className="font-medium">
-              {completedOrder.customerName} · {completedOrder.customerPhone}
-            </p>
-            <p className="text-muted-foreground">{completedOrder.address}</p>
-            <p className="pt-2">
-              {product.name}
-              {completedOrder.variantLabel
-                ? ` · ${completedOrder.variantLabel}`
-                : ""}
-              {` · Số lượng: ${completedOrder.quantity}`}
-            </p>
-          </div>
-          {chatHref ? (
-            <ChatPageLink
-              href={chatHref}
-              className={buttonVariants({
-                variant: "outline",
-                size: "lg",
-                className: "w-full",
-              })}
-            >
-              <MessageCircleIcon /> Mở tin nhắn trong tab mới
-            </ChatPageLink>
-          ) : (
-            <Button
-              className="w-full"
-              size="lg"
-              variant="outline"
-              disabled={messagePending}
-              onClick={openProductChat}
-            >
-              {messagePending ? (
-                <LoaderCircleIcon className="animate-spin" />
-              ) : (
-                <MessageCircleIcon />
-              )}
-              {messagePending
-                ? "Đang mở cuộc trò chuyện..."
-                : "Nhắn với shop về đơn hàng"}
-            </Button>
-          )}
-        </Surface>
-        <Button
-          variant="link"
-          nativeButton={false}
-          className="w-full"
-          render={
-            <Link
-              href={
-                cartQuantity !== undefined
-                  ? cartHref
-                  : `/shops/${encodeURIComponent(shop.code)}`
-              }
-            />
-          }
-        >
-          {cartQuantity !== undefined ? "Về giỏ hàng" : "Tiếp tục mua sắm"}
-          <ArrowRightIcon aria-hidden="true" />
-        </Button>
-      </section>
-    )
-  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
@@ -760,6 +620,12 @@ export function ProductCheckout({
         description="Kiểm tra sản phẩm, thông tin giao hàng và ưu đãi trước khi đặt hàng."
       />
 
+      <CheckoutRecoveryNotice
+        attempt={attempt}
+        retry={() => submit()}
+        submitting={pending}
+      />
+
       <Form {...form}>
         <form
           noValidate
@@ -768,7 +634,10 @@ export function ProductCheckout({
           }}
           className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
         >
-          <fieldset disabled={pending} className="min-w-0 space-y-6">
+          <fieldset
+            disabled={pending || !attemptAllowsOrder}
+            className="min-w-0 space-y-6"
+          >
             <legend className="sr-only">Thông tin đơn hàng</legend>
             <section aria-labelledby="checkout-product-title">
               <Section
