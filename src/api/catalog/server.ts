@@ -4,7 +4,7 @@ import { cache } from "react"
 import {
   API_UNAVAILABLE_MESSAGE,
   ApiError,
-  apiFetch,
+  publicApiFetch,
   type ApiRequestOptions,
 } from "@/api/client"
 import { catalogRoutes } from "@/api/catalog/routes"
@@ -15,6 +15,7 @@ import type {
   PublicShopsResponse,
   ShopResponse,
 } from "@/api/catalog/types"
+import { env, parseApiUrl } from "@/config/env"
 import { catalogCategorySlug } from "@/modules/public/lib/catalog-url"
 
 export type PublicCatalogResult<T> =
@@ -24,6 +25,26 @@ export type PublicCatalogResult<T> =
 
 export const PUBLIC_CATALOG_TIMEOUT_MS = 5000
 export const PUBLIC_CATALOG_ERROR = API_UNAVAILABLE_MESSAGE
+
+function publicCatalogOrigin() {
+  const configured = process.env.API_SERVER_URL?.trim()
+  if (configured) return parseApiUrl(configured)
+
+  // Server-side public reads can reach Render directly. Browsers keep the
+  // API domain used by CORS, cookies and authenticated requests.
+  return env.API_URL === "https://api.dealhay.store/api"
+    ? "https://deal-hay-api.onrender.com/api"
+    : env.API_URL
+}
+
+export function fetchPublicCatalog(
+  request: Pick<ApiRequestOptions, "path" | "searchParams">
+): Promise<unknown> {
+  return publicApiFetch(publicCatalogOrigin(), {
+    ...request,
+    signal: AbortSignal.timeout(PUBLIC_CATALOG_TIMEOUT_MS),
+  })
+}
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
@@ -73,14 +94,7 @@ async function readPublicCatalog<T>(
   valid: (value: unknown) => value is T
 ): Promise<PublicCatalogResult<T>> {
   try {
-    const data = await apiFetch<unknown>({
-      ...request,
-      // Public snapshots must never depend on a browser account or cached identity.
-      credentials: "omit",
-      // The API caches catalog reads and invalidates them after category writes.
-      cache: "no-store",
-      signal: AbortSignal.timeout(PUBLIC_CATALOG_TIMEOUT_MS),
-    })
+    const data = await fetchPublicCatalog(request)
     return valid(data) ? { status: "ready", data } : { status: "unavailable" }
   } catch (error) {
     return error instanceof ApiError && error.status === 404

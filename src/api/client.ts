@@ -98,22 +98,47 @@ async function csrfToken(refresh = false): Promise<string> {
   return token
 }
 
-export async function apiFetch<T>({
-  method = "GET",
-  path,
-  searchParams,
-  body,
-  headers,
-  credentials = typeof document === "undefined" ? "omit" : "include",
-  expectedSession,
-  cache = "no-store",
-  next,
-  signal,
-}: ApiRequestOptions): Promise<T> {
+export function apiFetch<T>(options: ApiRequestOptions): Promise<T> {
+  return fetchApi<T>(env.API_URL, options)
+}
+
+export function publicApiFetch<T>(
+  baseUrl: string,
+  {
+    path,
+    searchParams,
+    signal,
+  }: Pick<ApiRequestOptions, "path" | "searchParams" | "signal">
+): Promise<T> {
+  // Some server runtimes reject redirect: "error" before making the request.
+  // Manual redirects still fail the response.ok check without being followed.
+  return fetchApi<T>(
+    baseUrl,
+    { path, searchParams, signal, credentials: "omit" },
+    "manual"
+  )
+}
+
+async function fetchApi<T>(
+  baseUrl: string,
+  {
+    method = "GET",
+    path,
+    searchParams,
+    body,
+    headers,
+    credentials = typeof document === "undefined" ? "omit" : "include",
+    expectedSession,
+    cache = "no-store",
+    next,
+    signal,
+  }: ApiRequestOptions,
+  redirect: RequestRedirect = "error"
+): Promise<T> {
   const session =
     credentials === "include" ? (expectedSession ?? getSessionId()) : null
   const requestHeaders = new Headers(headers)
-  const url = `${env.API_URL}${path}${toQueryString(searchParams)}`
+  const url = `${baseUrl}${path}${toQueryString(searchParams)}`
 
   if (!requestHeaders.has("Accept")) {
     requestHeaders.set("Accept", "application/json")
@@ -151,7 +176,7 @@ export async function apiFetch<T>({
       body: requestBody,
       cache,
       next,
-      redirect: "error",
+      redirect,
       credentials,
       signal,
     })

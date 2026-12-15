@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-import { apiFetch } from "@/api/client"
 import { catalogRoutes } from "@/api/catalog/routes"
+import { fetchPublicCatalog } from "@/api/catalog/server"
 import { absoluteSiteUrl, productPath, shopPath } from "@/lib/seo"
 import { catalogCategorySlug } from "@/modules/public/lib/catalog-url"
 
@@ -9,6 +9,7 @@ const MAX_URLS = 50_000
 const MAX_XML_SIZE = 50 * 1024 * 1024
 const XML_START = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
 const XML_END = "</urlset>\n"
+const xmlEncoder = new TextEncoder()
 const catalogSitemap = z.object({
   categories: z.array(z.string()).max(MAX_URLS),
   shops: z.array(z.string()).max(MAX_URLS),
@@ -30,7 +31,7 @@ function validPathSegment(segment: string): boolean {
 
 function renderSitemap(paths: Set<string>): string {
   const entries: string[] = []
-  let size = Buffer.byteLength(XML_START + XML_END)
+  let size = xmlEncoder.encode(XML_START + XML_END).byteLength
 
   for (const path of paths) {
     if (entries.length >= MAX_URLS) break
@@ -44,7 +45,7 @@ function renderSitemap(paths: Set<string>): string {
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&apos;")
     const entry = `  <url><loc>${location}</loc></url>\n`
-    size += Buffer.byteLength(entry)
+    size += xmlEncoder.encode(entry).byteLength
     if (size > MAX_XML_SIZE) break
 
     entries.push(entry)
@@ -56,12 +57,7 @@ function renderSitemap(paths: Set<string>): string {
 export async function GET(): Promise<Response> {
   try {
     const catalog = catalogSitemap.parse(
-      await apiFetch<unknown>({
-        path: catalogRoutes.sitemap,
-        credentials: "omit",
-        cache: "no-store",
-        signal: AbortSignal.timeout(5000),
-      })
+      await fetchPublicCatalog({ path: catalogRoutes.sitemap })
     )
 
     const paths = new Set(["/", "/shops", "/privacy", "/terms"])

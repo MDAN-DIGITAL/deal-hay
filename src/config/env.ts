@@ -12,9 +12,14 @@ const apiUrl = z
       !url.search &&
       !url.hash
     )
-  }, "NEXT_PUBLIC_API_URL must be an HTTP(S) URL without credentials, query or fragment.")
+  }, "API URL must be an HTTP(S) URL without credentials, query or fragment.")
+
+export function parseApiUrl(value: string | undefined): string {
+  return apiUrl.parse(value).replace(/\/+$/, "")
+}
+
 export const env = {
-  API_URL: apiUrl.parse(process.env.NEXT_PUBLIC_API_URL).replace(/\/+$/, ""),
+  API_URL: parseApiUrl(process.env.NEXT_PUBLIC_API_URL),
 }
 export function apiAssetUrl(
   value: string | null | undefined
